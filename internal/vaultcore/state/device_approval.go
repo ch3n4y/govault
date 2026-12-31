@@ -60,6 +60,12 @@ var (
 type tdeSignIn struct {
 	approvingDevice bool
 	masterPassword  bool
+	// remember asks the unlock to trust this device for later sign-ins, as
+	// the approval screen's "Remember this device" says. It starts true.
+	remember bool
+	// trustHandled marks an unlock path that trusts the device itself:
+	// another device's approval, or trusted-device keys that decrypted.
+	trustHandled bool
 	// token is the SSO access token. The vault is locked, so asking the
 	// server about an approval request uses it directly instead of the
 	// session's token.
@@ -111,7 +117,7 @@ func (s *Service) tdeUnlockWithDeviceKey(gen uint64) bool {
 	s.mu.RLock()
 	tde, snap, accountID := s.tde, s.snapshot, s.accountID
 	s.mu.RUnlock()
-	if tde == nil || snap == nil || tde.encryptedPrivateKey == "" || tde.encryptedUserKey == "" {
+	if tde == nil || snap == nil {
 		return false
 	}
 	deviceKey, err := s.loadDeviceKey(accountID, snap.ServerURL)
@@ -119,6 +125,14 @@ func (s *Service) tdeUnlockWithDeviceKey(gen uint64) bool {
 		return false
 	}
 	defer deviceKey.Zero()
+	if tde.encryptedPrivateKey == "" || tde.encryptedUserKey == "" {
+		// This device holds a device key but the server sent none of its
+		// own. Tell the server, as Bitwarden's clients do, so it drops
+		// whatever it still keeps, and let the master password or an
+		// approval unlock the vault.
+		s.reportDeviceTrustLoss(tde)
+		return false
+	}
 	userKey, err := decryptUserKeyWithDeviceKey(deviceKey, tde.encryptedPrivateKey, tde.encryptedUserKey)
 	if err != nil {
 		// The kept device key no longer opens this vault (a master
@@ -128,7 +142,60 @@ func (s *Service) tdeUnlockWithDeviceKey(gen uint64) bool {
 		return false
 	}
 	defer userKey.Zero()
+	s.mu.Lock()
+	tde.trustHandled = true
+	s.mu.Unlock()
 	return s.unlockSnapshot(userKey, gen, snap) == nil
+}
+
+// reportDeviceTrustLoss tells the server that this device still holds a
+// device key while the server has no keys for it, so the server forgets any
+// it kept. Failure is not the user's problem: the unlock falls back to the
+// master password or an approval either way.
+func (s *Service) reportDeviceTrustLoss(tde *tdeSignIn) {
+	s.mu.RLock()
+	client := s.apiClient
+	s.mu.RUnlock()
+	if client == nil || tde.token == "" {
+		return
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	_ = client.PostDeviceTrustLoss(ctx, tde.token, client.DeviceID())
+}
+
+// SetDeviceTrust says whether unlocking this Trusted Device Encryption
+// sign-in should trust this device for later SSO sign-ins, as the approval
+// screen's "Remember this device" choice. It applies while the vault is
+// locked with such a sign-in.
+func (s *Service) SetDeviceTrust(remember bool) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if s.tde != nil {
+		s.tde.remember = remember
+	}
+}
+
+// trustDeviceLater trusts this device in the background once an unlock that
+// was not another device's approval completes, for a sign-in that asked to
+// remember the device. A failure leaves the device untrusted, and the next
+// SSO sign-in asks for an approval again.
+func (s *Service) trustDeviceLater() {
+	s.mu.RLock()
+	var raw [64]byte
+	if s.userKey != nil {
+		raw = s.userKey.Bytes()
+	}
+	s.mu.RUnlock()
+	key, err := crypto.SymmetricKeyFromBytes(raw[:])
+	crypto.ZeroBytes(raw[:])
+	if err != nil {
+		return
+	}
+	go func() {
+		defer key.Zero()
+		_ = s.trustDevice(context.Background(), key)
+	}()
 }
 
 // decryptUserKeyWithDeviceKey unwraps the device's private key with the
@@ -270,12 +337,20 @@ func (s *Service) PollDeviceApproval(ctx context.Context) error {
 		return err
 	}
 	defer userKey.Zero()
+	// Approving from another device trusts this one itself.
+	s.mu.Lock()
+	tde.trustHandled = true
+	remember := tde.remember
+	s.mu.Unlock()
 	if err := s.unlockSnapshot(userKey, gen, snap); err != nil {
 		return err
 	}
 	// The approval is spent and the request cannot be used again. Keep
-	// this device trusted so the next SSO sign-in needs no other device.
-	_ = s.trustDevice(ctx, userKey)
+	// this device trusted so the next SSO sign-in needs no other device,
+	// unless the user unticked "Remember this device".
+	if remember {
+		_ = s.trustDevice(ctx, userKey)
+	}
 	return nil
 }
 

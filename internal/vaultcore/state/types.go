@@ -378,6 +378,7 @@ type VaultService interface {
 	BeginDeviceApproval(ctx context.Context) (*DeviceApprovalRequest, error)
 	PollDeviceApproval(ctx context.Context) error
 	CancelDeviceApproval()
+	SetDeviceTrust(remember bool)
 	EnableBiometricUnlock(secrets store.SecretStore) error
 	DisableBiometricUnlock(secrets store.SecretStore) error
 	Lock()

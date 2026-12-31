@@ -115,6 +115,7 @@ twoFactorRememberedDevice: 記憶済みデバイス
 twoFactorOtherProvider: "方法 {number, number, integer}"
 verificationCode: 認証コード
 rememberDevice: このデバイスを記憶する
+uncheckIfPublicDevice: 公共のデバイスではチェックを外してください。
 backToSignIn: ログインに戻る
 sendCode: コードを送信
 resendCode: コードを再送信

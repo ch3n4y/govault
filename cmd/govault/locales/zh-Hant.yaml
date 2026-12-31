@@ -115,6 +115,7 @@ twoFactorRememberedDevice: 已記住的裝置
 twoFactorOtherProvider: "方式 {number, number, integer}"
 verificationCode: 驗證碼
 rememberDevice: 記住此裝置
+uncheckIfPublicDevice: 在公用裝置上請取消勾選。
 backToSignIn: 返回登入
 sendCode: 傳送驗證碼
 resendCode: 重新傳送驗證碼

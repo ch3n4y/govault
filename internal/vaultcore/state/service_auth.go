@@ -292,6 +292,7 @@ func (s *Service) LoginSSO(ctx context.Context, req SSOLoginRequest) error {
 			s.tde = &tdeSignIn{
 				approvingDevice:     tde.HasLoginApprovingDevice,
 				masterPassword:      hasMasterPassword,
+				remember:            true,
 				token:               tok.AccessToken,
 				encryptedPrivateKey: tde.EncryptedPrivateKey,
 				encryptedUserKey:    tde.EncryptedUserKey,

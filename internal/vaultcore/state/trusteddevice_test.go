@@ -4,7 +4,9 @@ import (
 	"context"
 	"errors"
 	"strings"
+	"sync"
 	"testing"
+	"time"
 
 	"github.com/ch3n4y/govault/internal/fakeserver"
 	"github.com/ch3n4y/govault/internal/vaultcore/state"
@@ -240,6 +242,187 @@ func TestTrustedDeviceKeyStaysWithItsServer(t *testing.T) {
 	ssoSignIn(t, next, srv)
 	if next.Status() != state.StatusLocked {
 		t.Fatalf("status = %v, want locked: a foreign device key must not unlock the vault", next.Status())
+	}
+	if opts, ok := next.DeviceApprovalOptions(); !ok || !opts.OtherDevice {
+		t.Fatalf("DeviceApprovalOptions() = %+v, %v; want the approval options", opts, ok)
+	}
+}
+
+// lockedSecrets is a secret store safe to read while another goroutine
+// writes the device key.
+type lockedSecrets struct {
+	mu sync.Mutex
+	m  map[string]string
+}
+
+func (s *lockedSecrets) Get(k string) (string, bool, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	v, ok := s.m[k]
+	return v, ok, nil
+}
+
+func (s *lockedSecrets) Set(k, v string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.m[k] = v
+	return nil
+}
+
+func (s *lockedSecrets) Delete(k string) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	delete(s.m, k)
+	return nil
+}
+
+func (s *lockedSecrets) has(k string) bool {
+	_, ok, _ := s.Get(k)
+	return ok
+}
+
+func waitForCondition(t *testing.T, timeout time.Duration, cond func() bool, msg string) {
+	t.Helper()
+	deadline := time.Now().Add(timeout)
+	for time.Now().Before(deadline) {
+		if cond() {
+			return
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	t.Fatal(msg)
+}
+
+// Unticking "Remember this device" approves the sign-in without trusting
+// the device: nothing is registered or kept, and the next SSO sign-in asks
+// another device again.
+func TestTrustedDeviceApprovalNotRemembered(t *testing.T) {
+	srv := newTrustedDeviceServer(t)
+	st := store.NewFileStore(t.TempDir())
+	sec := &lockedSecrets{m: map[string]string{}}
+	cfg := func(accountID string) state.ServiceConfig {
+		return state.ServiceConfig{
+			Store: st, Secrets: sec, AccountID: accountID,
+			DeviceID: "dev-tde-4", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+		}
+	}
+	first, err := state.NewService(cfg(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, first, srv)
+	first.SetDeviceTrust(false)
+	req, err := first.BeginDeviceApproval(context.Background())
+	if err != nil {
+		t.Fatalf("BeginDeviceApproval: %v", err)
+	}
+	if err := srv.ApproveAuthRequest(req.ID); err != nil {
+		t.Fatalf("ApproveAuthRequest: %v", err)
+	}
+	if err := first.PollDeviceApproval(context.Background()); err != nil {
+		t.Fatalf("PollDeviceApproval: %v", err)
+	}
+	if first.Status() != state.StatusUnlocked {
+		t.Fatalf("status = %v, want unlocked", first.Status())
+	}
+	if srv.DeviceKeysRegistered("dev-tde-4") {
+		t.Fatal("an unremembered approval registered the device's keys")
+	}
+	if sec.has("device_key:" + fakeserver.UserID) {
+		t.Fatal("an unremembered approval kept a device key")
+	}
+	next, err := state.NewService(cfg(fakeserver.UserID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, next, srv)
+	if next.Status() != state.StatusLocked {
+		t.Fatalf("status = %v, want locked: the device was not remembered", next.Status())
+	}
+	if opts, ok := next.DeviceApprovalOptions(); !ok || !opts.OtherDevice {
+		t.Fatalf("DeviceApprovalOptions() = %+v, %v; want the approval options", opts, ok)
+	}
+}
+
+// Unlocking a Trusted Device Encryption sign-in with the master password
+// trusts the device too when "Remember this device" is on, so the next SSO
+// sign-in unlocks without asking anyone.
+func TestTrustedDevicePasswordUnlockRemembersDevice(t *testing.T) {
+	srv := newTrustedDeviceServer(t)
+	st := store.NewFileStore(t.TempDir())
+	sec := &lockedSecrets{m: map[string]string{}}
+	cfg := func(accountID string) state.ServiceConfig {
+		return state.ServiceConfig{
+			Store: st, Secrets: sec, AccountID: accountID,
+			DeviceID: "dev-tde-5", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+		}
+	}
+	first, err := state.NewService(cfg(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, first, srv)
+	if err := first.UnlockWithPassword(context.Background(), []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword: %v", err)
+	}
+	waitForCondition(t, 5*time.Second, func() bool {
+		return srv.DeviceKeysRegistered("dev-tde-5") && sec.has("device_key:"+fakeserver.UserID)
+	}, "unlocking with the master password did not trust the device")
+
+	next, err := state.NewService(cfg(fakeserver.UserID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, next, srv)
+	if next.Status() != state.StatusUnlocked {
+		t.Fatalf("status after a trusted SSO sign-in = %v, want unlocked", next.Status())
+	}
+}
+
+// A device that still holds a device key while the server has none for it
+// reports the trust loss, and the sign-in falls back to the master password
+// or another device.
+func TestTrustedDeviceTrustLossReported(t *testing.T) {
+	srv := newTrustedDeviceServer(t)
+	st := store.NewFileStore(t.TempDir())
+	sec := &lockedSecrets{m: map[string]string{}}
+	cfg := func(accountID string) state.ServiceConfig {
+		return state.ServiceConfig{
+			Store: st, Secrets: sec, AccountID: accountID,
+			DeviceID: "dev-tde-6", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+		}
+	}
+	first, err := state.NewService(cfg(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, first, srv)
+	req, err := first.BeginDeviceApproval(context.Background())
+	if err != nil {
+		t.Fatalf("BeginDeviceApproval: %v", err)
+	}
+	if err := srv.ApproveAuthRequest(req.ID); err != nil {
+		t.Fatalf("ApproveAuthRequest: %v", err)
+	}
+	if err := first.PollDeviceApproval(context.Background()); err != nil {
+		t.Fatalf("PollDeviceApproval: %v", err)
+	}
+	if !srv.DeviceKeysRegistered("dev-tde-6") {
+		t.Fatal("the approved device did not register its trusted-device keys")
+	}
+	// The server lost the device's keys while the device kept its own.
+	srv.ForgetDeviceKeys("dev-tde-6")
+
+	next, err := state.NewService(cfg(fakeserver.UserID))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ssoSignIn(t, next, srv)
+	if next.Status() != state.StatusLocked {
+		t.Fatalf("status = %v, want locked", next.Status())
+	}
+	if n := srv.DeviceTrustLosses(); n != 1 {
+		t.Fatalf("lost-trust reports = %d, want 1", n)
 	}
 	if opts, ok := next.DeviceApprovalOptions(); !ok || !opts.OtherDevice {
 		t.Fatalf("DeviceApprovalOptions() = %+v, %v; want the approval options", opts, ok)

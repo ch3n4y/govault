@@ -39,7 +39,7 @@ func startDeviceApprovalApp(t *testing.T, svc *mockVaultService) (*nsgotest.App,
 		return MainWindowView(cx, m)
 	}, nsgotest.Size(1100, 900))
 	app.Post(func() {
-		m.DeviceApproval.Set(&DeviceApprovalPrompt{})
+		m.DeviceApproval.Set(&DeviceApprovalPrompt{Remember: true})
 		m.LockState.Set(state.StatusLocked)
 	})
 	app.WaitFor("id:device-approval-screen", 2*time.Second)
@@ -132,5 +132,27 @@ func TestDeviceApprovalCancel(t *testing.T) {
 	app.WaitFor("id:device-approval-screen", 2*time.Second)
 	if svc.approvalCancels != 1 {
 		t.Fatalf("cancels = %d, want 1", svc.approvalCancels)
+	}
+}
+
+// "Remember this device" starts ticked and its choice reaches the service.
+func TestDeviceApprovalRememberDeviceChoice(t *testing.T) {
+	svc := newMockVaultService(state.StatusLocked)
+	svc.approvalOK = true
+	svc.approvalOpts = state.DeviceApprovalOptions{OtherDevice: true, MasterPassword: true}
+	app, m, _, _ := startDeviceApprovalApp(t, svc)
+
+	app.WaitFor("id:device-approval-remember", 2*time.Second)
+	if p := m.DeviceApproval.Get(); p == nil || !p.Remember {
+		t.Fatal("\"Remember this device\" did not start ticked")
+	}
+	app.Press("id:device-approval-remember")
+	app.WaitUntil(2*time.Second, func() bool {
+		svc.mu.RLock()
+		defer svc.mu.RUnlock()
+		return len(svc.trustSet) == 1 && !svc.trustSet[0]
+	})
+	if p := m.DeviceApproval.Get(); p == nil || p.Remember {
+		t.Fatal("the unticked choice did not reach the screen's state")
 	}
 }

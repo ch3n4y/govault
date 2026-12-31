@@ -100,6 +100,9 @@ type mockVaultService struct {
 	approvalPollErrs []error
 	approvalPolls    int
 	approvalCancels  int
+	// trustSet records each SetDeviceTrust call, the "Remember this
+	// device" choice.
+	trustSet []bool
 }
 
 func newMockVaultService(initial state.LockStatus) *mockVaultService {
@@ -345,6 +348,12 @@ func (m *mockVaultService) CancelDeviceApproval() {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.approvalCancels++
+}
+
+func (m *mockVaultService) SetDeviceTrust(remember bool) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.trustSet = append(m.trustSet, remember)
 }
 
 func (m *mockVaultService) EnableBiometricUnlock(_ store.SecretStore) error  { return nil }

@@ -93,6 +93,7 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 	}
 	s.stopRealtimeLocked()
 	s.startSessionLocked()
+	tde := s.tde
 	s.clearTDELocked()
 	if s.userKey != nil {
 		s.userKey.Zero()
@@ -118,6 +119,12 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 
 	s.notifyStatus(StatusUnlocked, gen)
 	s.notifyUpdated()
+	// A Trusted Device Encryption sign-in that asked to remember this
+	// device is trusted once it unlocked, unless the unlock was another
+	// device's approval or trusted-device keys, which trust it themselves.
+	if tde != nil && tde.remember && !tde.trustHandled {
+		s.trustDeviceLater()
+	}
 	return nil
 }
 

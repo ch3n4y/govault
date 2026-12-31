@@ -183,6 +183,7 @@ func (s *Service) PollDeviceApproval(context.Context) error {
 }
 
 func (s *Service) CancelDeviceApproval()                          {}
+func (s *Service) SetDeviceTrust(bool)                            {}
 func (s *Service) EnableBiometricUnlock(store.SecretStore) error  { return nil }
 func (s *Service) DisableBiometricUnlock(store.SecretStore) error { return nil }
 

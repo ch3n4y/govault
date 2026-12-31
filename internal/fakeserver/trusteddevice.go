@@ -205,3 +205,33 @@ func (s *Server) DeviceKeysRegistered(deviceID string) bool {
 	_, ok := s.deviceKeys[deviceID]
 	return ok
 }
+
+// postDeviceTrustLoss serves POST /api/devices/lost-trust: the device tells
+// the server it still holds a device key while the server has none for it,
+// so the server drops any keys it kept. Vaultwarden takes no body and reads
+// the device from the Device-Identifier header.
+func (s *Server) postDeviceTrustLoss(w http.ResponseWriter, r *http.Request) {
+	deviceID := r.Header.Get("Device-Identifier")
+	s.mu.Lock()
+	s.trustLosses++
+	if deviceID != "" {
+		delete(s.deviceKeys, deviceID)
+	}
+	s.mu.Unlock()
+	w.WriteHeader(200)
+}
+
+// DeviceTrustLosses returns how many lost-trust reports the server received.
+func (s *Server) DeviceTrustLosses() int {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.trustLosses
+}
+
+// ForgetDeviceKeys drops the trusted-device keys the server keeps for
+// deviceID, as if it had lost track of them.
+func (s *Server) ForgetDeviceKeys(deviceID string) {
+	s.mu.Lock()
+	delete(s.deviceKeys, deviceID)
+	s.mu.Unlock()
+}

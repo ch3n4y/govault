@@ -178,6 +178,7 @@ twoFactorOtherProvider:
   description: A two-step login method GoVault does not know, by its number.
 verificationCode: Verification Code
 rememberDevice: Remember this device
+uncheckIfPublicDevice: Uncheck this on a public device.
 backToSignIn: Back to Sign In
 sendCode: Send Code
 resendCode: Resend Code

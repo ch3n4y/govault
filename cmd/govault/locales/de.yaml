@@ -115,6 +115,7 @@ twoFactorRememberedDevice: Gemerktes Gerät
 twoFactorOtherProvider: "Methode {number, number, integer}"
 verificationCode: Verifizierungscode
 rememberDevice: Dieses Gerät merken
+uncheckIfPublicDevice: Auf öffentlichen Geräten deaktivieren.
 backToSignIn: Zurück zur Anmeldung
 sendCode: Code senden
 resendCode: Code erneut senden

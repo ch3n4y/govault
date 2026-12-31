@@ -26,6 +26,9 @@ type DeviceApprovalPrompt struct {
 	Busy bool
 	// Error says why the last attempt did not unlock the vault.
 	Error string
+	// Remember: trust this device for later SSO sign-ins, the "Remember
+	// this device" choice. It starts true.
+	Remember bool
 }
 
 // deviceApprovalPollInterval is how often the waiting screen asks the
@@ -47,7 +50,8 @@ func (m *AppModel) startDeviceApproval() {
 	if p == nil || p.Busy || p.Waiting {
 		return
 	}
-	m.setDeviceApproval(&DeviceApprovalPrompt{Busy: true})
+	remember := p.Remember
+	m.setDeviceApproval(&DeviceApprovalPrompt{Busy: true, Remember: remember})
 	ctx := state.WithAuthAttempt(context.Background(), m.Core.AuthAttempt())
 	gen := m.LockGeneration()
 	go func() {
@@ -57,10 +61,10 @@ func (m *AppModel) startDeviceApproval() {
 				return
 			}
 			if err != nil {
-				m.setDeviceApproval(&DeviceApprovalPrompt{Error: m.errorText(err)})
+				m.setDeviceApproval(&DeviceApprovalPrompt{Error: m.errorText(err), Remember: remember})
 				return
 			}
-			m.setDeviceApproval(&DeviceApprovalPrompt{Waiting: true, Phrase: req.Phrase})
+			m.setDeviceApproval(&DeviceApprovalPrompt{Waiting: true, Phrase: req.Phrase, Remember: remember})
 			m.scheduleDeviceApprovalPoll(gen)
 		})
 	}()
@@ -110,16 +114,19 @@ func (m *AppModel) pollDeviceApproval(gen uint64) {
 // the approval options.
 func (m *AppModel) cancelDeviceApproval() {
 	m.Core.CancelDeviceApproval()
-	m.setDeviceApproval(&DeviceApprovalPrompt{})
+	m.setDeviceApproval(&DeviceApprovalPrompt{Remember: m.rememberChoice()})
 }
 
 // useMasterPasswordForApproval shows the lock screen instead of the
 // approval options.
 func (m *AppModel) useMasterPasswordForApproval() {
-	if m.DeviceApproval.Get() == nil {
+	p := m.DeviceApproval.Get()
+	if p == nil {
 		return
 	}
-	m.setDeviceApproval(&DeviceApprovalPrompt{UsePassword: true})
+	np := *p
+	np.UsePassword = true
+	m.setDeviceApproval(&np)
 }
 
 // backToDeviceApproval returns from the lock screen to the approval options.
@@ -128,7 +135,27 @@ func (m *AppModel) backToDeviceApproval() {
 		return
 	}
 	m.Core.CancelDeviceApproval()
-	m.setDeviceApproval(&DeviceApprovalPrompt{})
+	m.setDeviceApproval(&DeviceApprovalPrompt{Remember: m.rememberChoice()})
+}
+
+// rememberChoice is the "Remember this device" value the screen last held.
+func (m *AppModel) rememberChoice() bool {
+	p := m.DeviceApproval.Get()
+	return p != nil && p.Remember
+}
+
+// rememberDevice records the "Remember this device" choice for this
+// sign-in, whether another device approves it or the master password
+// unlocks it.
+func (m *AppModel) rememberDevice(remember bool) {
+	p := m.DeviceApproval.Get()
+	if p == nil {
+		return
+	}
+	np := *p
+	np.Remember = remember
+	m.setDeviceApproval(&np)
+	m.Core.SetDeviceTrust(remember)
 }
 
 // deviceApprovalView is the Trusted Device Encryption screen of an SSO
@@ -183,6 +210,19 @@ func deviceApprovalView(cx *core.Scope, m *AppModel, p *DeviceApprovalPrompt) co
 			When: func() bool { return p.Error != "" },
 			Then: func(cx *core.Scope) core.Node {
 				return errorBanner("device-approval-error", func() string { return p.Error })
+			},
+		},
+		core.View{
+			Class: "gap-1",
+			Children: []core.Node{
+				ui.Checkbox{
+					TestID:   "device-approval-remember",
+					Text:     locales.RememberDevice(cx),
+					Checked:  func() bool { return p.Remember },
+					OnChange: m.rememberDevice,
+					Disabled: func() bool { return p.Busy },
+				},
+				core.Text{Class: "text-[11.5px] text-gv-fg3", Content: locales.UncheckIfPublicDevice(cx)},
 			},
 		},
 		core.View{Class: "gap-3", Children: buttons},

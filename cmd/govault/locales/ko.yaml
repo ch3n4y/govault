@@ -115,6 +115,7 @@ twoFactorRememberedDevice: 기억된 기기
 twoFactorOtherProvider: "방법 {number, number, integer}"
 verificationCode: 인증 코드
 rememberDevice: 이 기기 기억
+uncheckIfPublicDevice: 공용 기기에서는 선택을 해제하세요.
 backToSignIn: 로그인으로 돌아가기
 sendCode: 코드 전송
 resendCode: 코드 재전송

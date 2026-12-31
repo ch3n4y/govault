@@ -115,6 +115,7 @@ twoFactorRememberedDevice: Запомненное устройство
 twoFactorOtherProvider: "Способ {number, number, integer}"
 verificationCode: Код подтверждения
 rememberDevice: Запомнить устройство
+uncheckIfPublicDevice: Снимите этот флажок на общедоступном устройстве.
 backToSignIn: Назад ко входу
 sendCode: Отправить код
 resendCode: Отправить повторно

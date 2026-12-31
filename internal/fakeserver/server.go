@@ -146,6 +146,7 @@ type Server struct {
 	deviceKeys     map[string]deviceKeysRecord
 	authRequests   map[string]*authRequestRecord
 	authRequestSeq int
+	trustLosses    int
 }
 
 // Option configures a server before it starts.
@@ -412,6 +413,8 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request, path string) {
 		s.getAuthRequest(w, parts[2])
 	case r.Method == http.MethodPut && len(parts) == 4 && parts[1] == "devices" && parts[3] == "keys":
 		s.putDeviceKeys(w, r, parts[2])
+	case r.Method == http.MethodPost && path == "/api/devices/lost-trust":
+		s.postDeviceTrustLoss(w, r)
 	default:
 		if !s.write(w, r, parts) {
 			writeJSON(w, 404, obj{"message": "Not found"})

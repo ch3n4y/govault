@@ -336,7 +336,7 @@ func (m *AppModel) finishSSOLogin(serverURL string) {
 	}
 	m.LockState.Set(state.StatusLocked)
 	if opts, ok := m.Core.DeviceApprovalOptions(); ok && opts.OtherDevice {
-		m.DeviceApproval.Set(&DeviceApprovalPrompt{})
+		m.DeviceApproval.Set(&DeviceApprovalPrompt{Remember: true})
 	}
 	m.ReleaseSecureInput()
 }
