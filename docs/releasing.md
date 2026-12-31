@@ -54,28 +54,3 @@ appstreamcli validate --no-net cmd/govault/linux/share/metainfo/com.ch3n4y.govau
 ```
 
 On Windows, upgrade an existing installation with the new `-setup.exe`. Check that `gv --version` works in a new shell, the install folder appears only once on Path and the old `WinSparkle.dll` is gone. NSGo's setup no longer generates an NSIS script.
-
-## Homebrew cask
-
-The tap's `govault` cask links `gv` with the cask `binary` stanza, so Homebrew creates and removes `$(brew --prefix)/bin/gv` and every cask upgrade updates it with the app. It installs the DMG of the Mac's architecture:
-
-```ruby
-cask "govault" do
-  arch arm: "arm64", intel: "x64"
-
-  version "<version>"
-  sha256 arm:   "<sha256 of govault-<version>-macos-arm64.dmg>",
-         intel: "<sha256 of govault-<version>-macos-x64.dmg>"
-
-  url "https://github.com/txchen/govault/releases/download/v#{version}/govault-#{version}-macos-#{arch}.dmg"
-  # name, desc, homepage, auto_updates and zap as today
-  depends_on macos: :ventura
-
-  app "GoVault.app"
-  binary "#{appdir}/GoVault.app/Contents/MacOS/gv"
-end
-```
-
-A build of both macOS targets together writes this form to `dist/releases/homebrew/govault.rb`, with both checksums, but with `depends_on :macos` and NSGo's description; keep the tap's `depends_on macos: :ventura`, `desc` and `zap`. A build of one target writes a single-architecture cask (`depends_on arch:`), which must not replace the tap's.
-
-Add the stanza with the first release built this way, whose DMG carries `GoVault.app/Contents/MacOS/gv`; `brew install` fails on a `binary` whose source is missing, so the casks of earlier releases must not have it.

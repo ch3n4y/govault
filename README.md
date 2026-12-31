@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/txchen/govault/releases/latest"><img src="https://img.shields.io/github/v/release/txchen/govault?label=release" alt="Latest release"></a>
-  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/txchen/govault" alt="Go version"></a>
+  <a href="https://github.com/ch3n4y/govault/releases/latest"><img src="https://img.shields.io/github/v/release/ch3n4y/govault?label=release" alt="Latest release"></a>
+  <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/ch3n4y/govault" alt="Go version"></a>
   <img src="https://img.shields.io/badge/CGO-zero-2ea44f" alt="Zero CGO">
   <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-0a84ff" alt="macOS, Linux and Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
@@ -46,29 +46,25 @@
 **Free vs. Premium.** GoVault computes TOTP codes (desktop and `gv get totp`) and runs Vault Health locally, even on free bitwarden.com accounts. The official apps reserve these features for Premium. Attachments, Archive, YubiKey and Duo setup, emergency access and file Sends still require Premium on Bitwarden’s servers.
 
 ## Install
-**macOS 13+** · [Homebrew](https://brew.sh) (recommended):
-```sh
-brew install --cask txchen/tap/govault
-```
-Or download a DMG from [Releases](https://github.com/txchen/govault/releases/latest): `govault-<version>-macos-arm64.dmg` (Apple silicon) or `govault-<version>-macos-x64.dmg` (Intel). The app is signed with Developer ID and notarized by Apple. **GoVault → Check for Updates…** works before sign-in.
+**macOS 13+** (Apple silicon): download the DMG from [Releases](https://github.com/ch3n4y/govault/releases/latest): `govault-<version>-macos-arm64.dmg`. These builds are ad hoc signed, not notarized: right-click GoVault and choose **Open** the first time. **GoVault → Check for Updates…** works before sign-in.
 
 **Linux (x86_64 and arm64)** · Shell:
 ```sh
-curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.10.4/scripts/install-linux.sh | sh
+curl -fsSL https://raw.githubusercontent.com/ch3n4y/govault/v0.10.4/scripts/install-linux.sh | sh
 ```
 Requires GTK 4, OpenSSH 8.1+ for verification and FUSE 2 for AppImage. The script uses pacman (`.pkg.tar.gz` on Arch, Manjaro and EndeavourOS), apt (`.deb` on Debian, Ubuntu and derivatives) or AppImage with a launcher and icon elsewhere. Before installation, the script verifies `checksums.txt` with `ssh-keygen` and the [pinned release key](scripts/release-signing-key.pub), then checks the download’s SHA-256 against the signed list.
 
-**Linux options** after `sh -s --`: `--version v0.10.4` (signed releases from v0.3.0; default: latest), `--appimage` (any distribution), `--system` (AppImage under `/usr/local` for all users), `--uninstall` (keeps cache and settings).<br>Example: `curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.10.4/scripts/install-linux.sh | sh -s -- --appimage`
+**Linux options** after `sh -s --`: `--version v0.10.4` (signed releases from v0.3.0; default: latest), `--appimage` (any distribution), `--system` (AppImage under `/usr/local` for all users), `--uninstall` (keeps cache and settings).<br>Example: `curl -fsSL https://raw.githubusercontent.com/ch3n4y/govault/v0.10.4/scripts/install-linux.sh | sh -s -- --appimage`
 
 **Windows (x64 and arm64)** · PowerShell:
 ```powershell
-irm https://github.com/txchen/govault/releases/latest/download/install.ps1 | iex
+irm https://github.com/ch3n4y/govault/releases/latest/download/install.ps1 | iex
 ```
-The script detects your architecture, verifies SHA-256 and installs for your account. Or run `govault-<version>-windows-x64-setup.exe` or `govault-<version>-windows-arm64-setup.exe` from [Releases](https://github.com/txchen/govault/releases/latest). The unsigned installer may trigger SmartScreen (**More info → Run anyway**). **Check for Updates…** is in the tray and GoVault menu (Alt).
+The script detects your architecture, verifies SHA-256 and installs for your account. Or run `govault-<version>-windows-x64-setup.exe` from [Releases](https://github.com/ch3n4y/govault/releases/latest). The unsigned installer may trigger SmartScreen (**More info → Run anyway**). **Check for Updates…** is in the tray and GoVault menu (Alt).
 
 **Build from source or try the demo** · See [`go.mod`](go.mod) for the Go version.
 ```sh
-git clone https://github.com/txchen/govault && cd govault
+git clone https://github.com/ch3n4y/govault && cd govault
 go run ./cmd/govault --demo        # built-in sample vault, separate settings, no server needed
 CGO_ENABLED=0 go build ./cmd/govault
 go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
@@ -133,7 +129,6 @@ gv lock
 | Linux AppImage via script | `~/.local/bin/gv` or `/usr/local/bin/gv` with `--system`; follows updates, no FUSE needed | `install-linux.sh --uninstall` |
 | Debian or pacman package | `/usr/bin/gv` | Remove package |
 | Signed Mac app in `/Applications` | **Settings → Command Line → Install** links `/usr/local/bin/gv` to the app (admin password once) | **Settings → Command Line → Uninstall** |
-| Homebrew | Automatic with cask | `brew uninstall --cask govault` |
 </details>
 
 `gv` supports password login, 2FA, SSO/OIDC, personal API keys, sync, item and folder CRUD, collection membership, TOTP, attachments, import/export and password generation. Unlike the desktop app, it cannot yet transfer personal items to organizations; it also lacks organization administration and Send.
@@ -148,7 +143,7 @@ gv lock
 - **Privacy:** Search excludes masked bank identifiers, PINs and document numbers. Edits preserve passkeys and undisplayed fields. Collection members may gain access to transferred secrets and attachments.
 - **UI-free core:** [`internal/vaultcore`](internal/vaultcore) handles cryptography, server communication and vault logic without GUI or platform imports.
 
-[Architecture](docs/architecture.md) · [Vault core specification](docs/vaultcore-spec.md) · [UI and state machine](docs/ui-and-state-machine.md) · [Protocol research](docs/research/official-client-and-protocol.md) · [Report issues](https://github.com/txchen/govault/issues)
+[Architecture](docs/architecture.md) · [Vault core specification](docs/vaultcore-spec.md) · [UI and state machine](docs/ui-and-state-machine.md) · [Protocol research](docs/research/official-client-and-protocol.md) · [Report issues](https://github.com/ch3n4y/govault/issues)
 
 ## License
 GoVault is released under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`LicenseRef-MITNC-1.0`). Built with [NSGo](https://nsgo.dev) (Apache License 2.0). Passphrases use the [EFF large wordlist](https://www.eff.org/dice) by the Electronic Frontier Foundation, licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/) (dice numbers removed).

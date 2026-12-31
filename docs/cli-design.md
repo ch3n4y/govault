@@ -119,7 +119,6 @@ Success exits 0, handled failure normally exits 1 and prints to stderr. With `--
 | Distribution | Installation and upgrade |
 | --- | --- |
 | macOS DMG | Stage executable `GoVault.app/Contents/MacOS/gv`, sign the helper with Developer ID, hardened runtime and timestamp, then sign the enclosing app. Verify nested signatures before notarizing and stapling final deliverables. Dragging an app cannot install a PATH entry, so Settings offers **Install command-line tool**: one administrator authorization creates `/usr/local/bin/gv -> <app bundle>/Contents/MacOS/gv`. Settings shows the state (installed, installed by Homebrew, broken link, another `gv` on PATH) with Install, Repair and Uninstall, and never replaces a foreign `gv`. The link points into the bundle, so in-app updates and Homebrew upgrades update `gv` with the app. |
-| Homebrew cask | Install the same app and declare `binary "#{appdir}/GoVault.app/Contents/MacOS/gv"`. Homebrew owns the link under its prefix. [Cask binary stanza](https://docs.brew.sh/Cask-Cookbook#stanza-binary) |
 | Debian and Arch | Package `/opt/govault/gv` and a package-owned `/usr/bin/gv` link. |
 | AppImage | `scripts/install-linux.sh` installs a launcher beside the image. It extracts `gv` from the image root without FUSE, caching by image digest so an in-app update also updates the CLI. It never replaces another program’s `gv`. |
 | Windows setup | Install console-subsystem `gv.exe` beside the app. `windows.path` adds the directory to the user’s Path once and broadcasts `WM_SETTINGCHANGE`. Uninstall removes the entry only if setup added it. |
@@ -185,7 +184,7 @@ Every API request of both GoVault clients sends `Bitwarden-Client-Name` (`deskto
 
 ## Decisions
 
-1. **macOS PATH:** no installer package in the DMG. Settings installs, repairs and uninstalls the `/usr/local/bin/gv` link into the app bundle, as described under Packaging, and Homebrew's cask links it with the `binary` stanza. The README documents both installs and their removal.
+1. **macOS PATH:** no installer package in the DMG. Settings installs, repairs and uninstalls the `/usr/local/bin/gv` link into the app bundle, as described under Packaging. The README documents the install and its removal.
 2. **Keyring-free hosts:** credentials are sealed under a key derived from the vault user key. Online sync while locked therefore needs an unlock (`BW_SESSION`) or re-supplied API credentials (`BW_CLIENTID`, `BW_CLIENTSECRET`); `sync --last` and all cached reads stay local.
 3. **Independent clients:** the desktop app and `gv` keep separate sign-in and data in v1.
 
