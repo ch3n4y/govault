@@ -1,0 +1,63 @@
+name: Release
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+      - name: Build macOS (Apple silicon) and Windows (x64)
+        env:
+          NSGO_UPDATES_KEY: ${{ secrets.NSGO_UPDATES_KEY }}
+        run: scripts/build-release.sh -installers
+      - name: Release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          python3 - "$version" > notes.md <<'PY'
+          import io, sys
+          version = sys.argv[1]
+          text = io.open("CHANGELOG.md", encoding="utf-8").read()
+          marker = f"## {version}"
+          start = text.find(marker)
+          if start >= 0:
+              nxt = text.find("\n## ", start + len(marker))
+              section = text[start:] if nxt < 0 else text[start:nxt]
+              body = section.split("\n", 1)[1].strip()
+              if body:
+                  print(body)
+                  print()
+          PY
+          printf 'These builds are ad hoc signed, not notarized or Authenticode signed: on macOS, right-click GoVault and choose **Open** the first time; on Windows, SmartScreen may ask you to confirm.\n' >> notes.md
+      - name: Publish the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          if ! gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+              --title "GoVault $version" --notes-file notes.md --latest
+          fi
+          assets=(
+            "dist/releases/govault-${version}-macos-arm64.dmg"
+            "dist/releases/govault-${version}-macos-arm64.dmg.sha256"
+            "dist/releases/govault-${version}-windows-x64-setup.exe"
+            "dist/releases/govault-${version}-windows-x64-setup.exe.sha256"
+            "dist/releases/nsgo-update.yaml"
+            "dist/releases/nsgo-update.yaml.sha256"
+            "dist/releases/appcast-macos_arm64.xml"
+            "dist/releases/appcast-macos_arm64.xml.sha256"
+            "dist/releases/appcast-windows_x64.xml"
+            "dist/releases/appcast-windows_x64.xml.sha256"
+            "dist/releases/install.sh"
+            "dist/releases/install.ps1"
+          )
+          gh release upload "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --clobber "${assets[@]}"
