@@ -48,7 +48,7 @@ func TestHelloReceiptOnlyRevocation(t *testing.T) {
 	const id = "abc"
 	candidate := []byte("0123456789abcdef")
 	account, _ := helloAccountFor(server, id)
-	for _, version := range []byte{1, 2} {
+	for _, version := range []byte{1, 2, 3, 4} {
 		t.Run(fmt.Sprintf("v%d", version), func(t *testing.T) {
 			var removed []byte
 			s := helloStore{dir: t.TempDir(), server: func(string) string { return "" }, remove: func(a helloAccount, e []byte) error {
@@ -59,7 +59,7 @@ func TestHelloReceiptOnlyRevocation(t *testing.T) {
 				return nil
 			}}
 			receipt := bytes.Clone(candidate)
-			if version == 2 {
+			for i := byte(1); i < version; i++ {
 				receipt = append(receipt, 0)
 			}
 			if err := os.WriteFile(s.receipt(id), append(receipt, server...), 0600); err != nil {
@@ -93,7 +93,7 @@ func TestHelloEnrollmentLifecycle(t *testing.T) {
 			name, err := a.keyName(e)
 			return bytes.Clone(keys[name]), err
 		}, remove: func(a helloAccount, e []byte) error {
-			if e[4] != 3 {
+			if e[4] != 4 {
 				t.Fatalf("unexpected candidate version %d", e[4])
 			}
 			if deleteFails {
@@ -183,7 +183,7 @@ func TestHelloUnlockMalformedLength(t *testing.T) {
 }
 func TestHelloV3Envelope(t *testing.T) {
 	a := helloAccount{1, 2, 3}
-	e := a.header([]byte("0123456789abcdef"))
+	e := a.headerVersion([]byte("0123456789abcdef"), 3)
 	name, err := a.keyName(e)
 	if err != nil || name != "0102030000000000-3031323334353637" || len(e) != 401 {
 		t.Fatal(name, len(e), err)
@@ -206,5 +206,40 @@ func TestHelloV3Envelope(t *testing.T) {
 	}
 	if got, err := openHello(e, kek[:16]); got != nil || err != errHelloUnwrap {
 		t.Fatal("accepted short KEK")
+	}
+}
+
+func TestHelloV4Envelope(t *testing.T) {
+	a := helloAccount{1, 2, 3}
+	e := a.header([]byte("0123456789abcdef"))
+	name, err := a.keyName(e)
+	if err != nil || name != "0102030000000000-3031323334353637" || len(e) != helloEnvelopeSizeV4 {
+		t.Fatal(name, len(e), err)
+	}
+	kek := bytes.Repeat([]byte{3}, 32)
+	// A V2 encoded user key is longer than 64 bytes; a V1 key also fits.
+	for _, n := range []int{64, 71, 255} {
+		raw := bytes.Repeat([]byte{7}, n)
+		env := bytes.Clone(e)
+		if err := sealHello(env, kek, raw); err != nil {
+			t.Fatal(n, err)
+		}
+		got, err := openHello(env, kek)
+		if err != nil || !bytes.Equal(got, raw) {
+			t.Fatal("round trip", n, err)
+		}
+		for i := range env {
+			env[i] ^= 1
+			if got, err := openHello(env, kek); got != nil || err != errHelloUnwrap {
+				t.Fatalf("accepted mutation at %d", i)
+			}
+			env[i] ^= 1
+		}
+	}
+	if err := sealHello(bytes.Clone(e), kek, bytes.Repeat([]byte{7}, 256)); err == nil {
+		t.Fatal("sealed an oversized key")
+	}
+	if err := sealHello(bytes.Clone(e), kek, bytes.Repeat([]byte{7}, 32)); err == nil {
+		t.Fatal("sealed an undersized key")
 	}
 }

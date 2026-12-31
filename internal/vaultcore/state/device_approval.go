@@ -182,14 +182,9 @@ func (s *Service) SetDeviceTrust(remember bool) {
 // SSO sign-in asks for an approval again.
 func (s *Service) trustDeviceLater() {
 	s.mu.RLock()
-	var raw [64]byte
-	if s.userKey != nil {
-		raw = s.userKey.Bytes()
-	}
+	key := s.userKey.Clone()
 	s.mu.RUnlock()
-	key, err := crypto.SymmetricKeyFromBytes(raw[:])
-	crypto.ZeroBytes(raw[:])
-	if err != nil {
+	if key == nil {
 		return
 	}
 	go func() {
@@ -413,11 +408,11 @@ func (s *Service) trustDevice(ctx context.Context, userKey *crypto.SymmetricKey)
 	if err != nil {
 		return err
 	}
-	encPublicKey, err := crypto.EncryptBytes(publicDER, userKey)
+	encPublicKey, err := crypto.EncryptBytesWithFormat(publicDER, userKey, crypto.FormatSPKIPublicKey)
 	if err != nil {
 		return err
 	}
-	encPrivateKey, err := crypto.EncryptBytes(privateDER, deviceKey)
+	encPrivateKey, err := crypto.EncryptBytesWithFormat(privateDER, deviceKey, crypto.FormatPkcs8PrivateKey)
 	if err != nil {
 		return err
 	}

@@ -18,12 +18,7 @@ func decryptCipher(enc *api.EncryptedCipher, userKey *crypto.SymmetricKey) (*Cip
 
 	activeKey := userKey
 	if enc.Key != nil && *enc.Key != "" {
-		rawKey, err := decryptBytesFromString(*enc.Key, userKey)
-		if err != nil {
-			return nil, err
-		}
-		cipherKey, err := crypto.SymmetricKeyFromBytes(rawKey)
-		crypto.ZeroBytes(rawKey)
+		cipherKey, err := unwrapKeyFromString(*enc.Key, userKey)
 		if err != nil {
 			return nil, err
 		}
@@ -213,12 +208,7 @@ func encryptCipherPayload(c *Cipher, userKey *crypto.SymmetricKey) (*api.CipherP
 	}
 	activeKey := userKey
 	if c.Key != nil && *c.Key != "" {
-		rawKey, err := decryptBytesFromString(*c.Key, userKey)
-		if err != nil {
-			return nil, err
-		}
-		cipherKey, err := crypto.SymmetricKeyFromBytes(rawKey)
-		crypto.ZeroBytes(rawKey)
+		cipherKey, err := unwrapKeyFromString(*c.Key, userKey)
 		if err != nil {
 			return nil, err
 		}
@@ -642,6 +632,16 @@ func encryptSSHKey(k *SSHKey, key *crypto.SymmetricKey, sl *sealer) (*api.Encryp
 		out[i] = ev
 	}
 	return &api.EncryptedSSHKey{PrivateKey: out[0], PublicKey: out[1], KeyFingerprint: out[2], Extra: sl.keep(k.Extra), Shape: cloneShape(k.Shape)}, nil
+}
+
+// unwrapKeyFromString unwraps a per-item or attachment key stored as an
+// EncString under key, in whichever wrapping form the account uses.
+func unwrapKeyFromString(encStr string, key *crypto.SymmetricKey) (*crypto.SymmetricKey, error) {
+	parsed, err := crypto.ParseEncString(encStr)
+	if err != nil {
+		return nil, err
+	}
+	return crypto.UnwrapKey(key, parsed)
 }
 
 func decryptBytesFromString(encStr string, key *crypto.SymmetricKey) ([]byte, error) {

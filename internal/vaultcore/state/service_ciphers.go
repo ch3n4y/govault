@@ -82,6 +82,7 @@ func (s *Service) SaveCipher(ctx context.Context, c *Cipher) (*Cipher, error) {
 		return nil, err
 	}
 	payload.EncryptedFor = &userID
+	payload.EncryptedByKeyID = encryptedByKeyID(key)
 
 	encResp, err := withAuth(o, func(ctx context.Context, tok string) (*api.EncryptedCipher, error) {
 		if c.ID == "" {

@@ -59,12 +59,14 @@ func iso(t time.Time) string { return t.UTC().Format("2006-01-02T15:04:05.000000
 
 // keys holds the fixture account's key material.
 type keys struct {
-	masterKey [32]byte
-	userKey   *crypto.SymmetricKey
-	orgKey    *crypto.SymmetricKey
-	itemKey   *crypto.SymmetricKey
-	attKey    *crypto.SymmetricKey
-	userPriv  *rsa.PrivateKey
+	masterKey  [32]byte
+	userKey    *crypto.SymmetricKey
+	orgKey     *crypto.SymmetricKey
+	itemKey    *crypto.SymmetricKey
+	attKey     *crypto.SymmetricKey
+	userPriv   *rsa.PrivateKey
+	v2         bool
+	signingKey *crypto.SigningKey
 }
 
 func mustKey(seed byte) *crypto.SymmetricKey {
@@ -91,18 +93,80 @@ func parsePriv(b64 string) *rsa.PrivateKey {
 	return k.(*rsa.PrivateKey)
 }
 
-func newKeys(salt, password string, iterations int) *keys {
+func newKeys(salt, password string, iterations int, v2 bool) *keys {
 	mk, err := crypto.DeriveKeyFromPassword([]byte(password), salt, crypto.KDFConfig{Type: crypto.KDFPBKDF2, Iterations: uint32(iterations)})
 	if err != nil {
 		panic(err)
 	}
-	return &keys{
+	k := &keys{
 		masterKey: mk,
 		userKey:   mustKey(1),
 		orgKey:    mustKey(70),
 		itemKey:   mustKey(140),
 		attKey:    mustKey(200),
 		userPriv:  parsePriv(userPrivateKeyB64),
+		v2:        v2,
+	}
+	if v2 {
+		material := make([]byte, 32)
+		for i := range material {
+			material[i] = byte(1 + i)
+		}
+		userKey, err := crypto.NewXAes256GcmKey(material, []byte("govault-v2-keyid"))
+		if err != nil {
+			panic(err)
+		}
+		k.userKey = userKey
+		seed := make([]byte, 32)
+		for i := range seed {
+			seed[i] = byte(0xa0 + i)
+		}
+		signingKey, err := crypto.SigningKeyFromSeed(seed, []byte("govault-v2-sign!"))
+		if err != nil {
+			panic(err)
+		}
+		k.signingKey = signingKey
+	}
+	return k
+}
+
+// accountKeys is the accountKeys object of the token response and the
+// sync profile. A V2 account carries the full signed key material.
+func (k *keys) accountKeys() obj {
+	pair := obj{"wrappedPrivateKey": k.encPrivateKey(), "publicKey": publicKeyB64(k.userPriv), "Object": "publicKeyEncryptionKeyPair"}
+	if !k.v2 {
+		return obj{"publicKeyEncryptionKeyPair": pair, "Object": "privateKeys"}
+	}
+	wrappedSigning, err := crypto.EncryptBytesWithFormat(k.signingKey.COSEBytes(), k.userKey, crypto.FormatCOSEKey)
+	if err != nil {
+		panic(err)
+	}
+	der, err := x509.MarshalPKIXPublicKey(&k.userPriv.PublicKey)
+	if err != nil {
+		panic(err)
+	}
+	signedPub, err := k.signingKey.SignPublicKey(0, 0, der)
+	if err != nil {
+		panic(err)
+	}
+	pair["signedPublicKey"] = base64.StdEncoding.EncodeToString(signedPub)
+	state, err := k.signingKey.SignSecurityState(2)
+	if err != nil {
+		panic(err)
+	}
+	return obj{
+		"signatureKeyPair": obj{
+			"wrappedSigningKey": wrappedSigning.String(),
+			"verifyingKey":      base64.StdEncoding.EncodeToString(k.signingKey.VerifyingKey().COSEBytes()),
+			"Object":            "signatureKeyPair",
+		},
+		"publicKeyEncryptionKeyPair": pair,
+		"securityState": obj{
+			"securityState":   base64.StdEncoding.EncodeToString(state),
+			"securityVersion": 2,
+			"Object":          "securityState",
+		},
+		"Object": "privateKeys",
 	}
 }
 
@@ -124,7 +188,7 @@ func (k *keys) encPrivateKey() string {
 	if err != nil {
 		panic(err)
 	}
-	enc, err := crypto.EncryptBytes(der, k.userKey)
+	enc, err := crypto.EncryptBytesWithFormat(der, k.userKey, crypto.FormatPkcs8PrivateKey)
 	if err != nil {
 		panic(err)
 	}
@@ -157,8 +221,7 @@ func enc(plain string, key *crypto.SymmetricKey) any {
 }
 
 func wrap(inner, outer *crypto.SymmetricKey) string {
-	raw := inner.Bytes()
-	e, err := crypto.EncryptBytes(raw[:], outer)
+	e, err := crypto.WrapKey(outer, inner)
 	if err != nil {
 		panic(err)
 	}
@@ -360,11 +423,8 @@ func (s *Server) syncBody() []byte {
 		"key": k.protectedUserKey(), "privateKey": k.encPrivateKey(), "securityStamp": "stamp",
 		"organizations": []obj{org}, "providers": []obj{}, "providerOrganizations": []obj{},
 		"forcePasswordReset": false, "avatarColor": nil, "usesKeyConnector": false, "creationDate": iso(created),
-		"object": "profile",
-		"accountKeys": obj{
-			"publicKeyEncryptionKeyPair": obj{"wrappedPrivateKey": k.encPrivateKey(), "publicKey": publicKeyB64(k.userPriv), "Object": "publicKeyEncryptionKeyPair"},
-			"Object":                     "privateKeys",
-		},
+		"object":      "profile",
+		"accountKeys": k.accountKeys(),
 	}
 	collections := s.collections(cfg)
 	ciphers := s.items
@@ -383,6 +443,8 @@ func (s *Server) syncBody() []byte {
 	var userKeyID any
 	if s.userKeyID != "" {
 		userKeyID = s.userKeyID
+	} else if k.v2 {
+		userKeyID = k.userKey.KeyIDHex()
 	}
 	policies := []obj{}
 	for _, p := range cfg.Policies {

@@ -39,6 +39,97 @@ type TokenResponse struct {
 	TwoFactorToken        string                 `json:"TwoFactorToken"`
 	ForcePasswordReset    bool                   `json:"ForcePasswordReset,omitempty"`
 	UserDecryptionOptions *UserDecryptionOptions `json:"UserDecryptionOptions,omitempty"`
+	AccountKeys           *AccountKeys           `json:"AccountKeys,omitempty"`
+}
+
+// AccountKeys is the account's asymmetric key material: the encryption
+// key pair, and for V2 accounts the signing key pair, the signed public
+// key, and the signed security state. Field names arrive camelCase in
+// sync and PascalCase in token responses; encoding/json folds case.
+type AccountKeys struct {
+	SignatureKeyPair           *SignatureKeyPair           `json:"signatureKeyPair,omitempty"`
+	PublicKeyEncryptionKeyPair *PublicKeyEncryptionKeyPair `json:"publicKeyEncryptionKeyPair,omitempty"`
+	SecurityState              *SecurityState              `json:"securityState,omitempty"`
+	Extra                      map[string]json.RawMessage  `json:"-"`
+}
+
+func (a *AccountKeys) UnmarshalJSON(data []byte) error {
+	type alias AccountKeys
+	var v alias
+	if err := unmarshalWithExtra(data, &v, &v.Extra); err != nil {
+		return err
+	}
+	*a = AccountKeys(v)
+	return nil
+}
+
+func (a AccountKeys) MarshalJSON() ([]byte, error) {
+	type alias AccountKeys
+	return marshalWithExtra(alias(a), a.Extra)
+}
+
+type SignatureKeyPair struct {
+	WrappedSigningKey string                     `json:"wrappedSigningKey,omitempty"`
+	VerifyingKey      string                     `json:"verifyingKey,omitempty"`
+	Extra             map[string]json.RawMessage `json:"-"`
+}
+
+func (p *SignatureKeyPair) UnmarshalJSON(data []byte) error {
+	type alias SignatureKeyPair
+	var v alias
+	if err := unmarshalWithExtra(data, &v, &v.Extra); err != nil {
+		return err
+	}
+	*p = SignatureKeyPair(v)
+	return nil
+}
+
+func (p SignatureKeyPair) MarshalJSON() ([]byte, error) {
+	type alias SignatureKeyPair
+	return marshalWithExtra(alias(p), p.Extra)
+}
+
+type PublicKeyEncryptionKeyPair struct {
+	WrappedPrivateKey string                     `json:"wrappedPrivateKey,omitempty"`
+	PublicKey         string                     `json:"publicKey,omitempty"`
+	SignedPublicKey   string                     `json:"signedPublicKey,omitempty"`
+	Extra             map[string]json.RawMessage `json:"-"`
+}
+
+func (p *PublicKeyEncryptionKeyPair) UnmarshalJSON(data []byte) error {
+	type alias PublicKeyEncryptionKeyPair
+	var v alias
+	if err := unmarshalWithExtra(data, &v, &v.Extra); err != nil {
+		return err
+	}
+	*p = PublicKeyEncryptionKeyPair(v)
+	return nil
+}
+
+func (p PublicKeyEncryptionKeyPair) MarshalJSON() ([]byte, error) {
+	type alias PublicKeyEncryptionKeyPair
+	return marshalWithExtra(alias(p), p.Extra)
+}
+
+type SecurityState struct {
+	SecurityState   string                     `json:"securityState,omitempty"`
+	SecurityVersion int                        `json:"securityVersion,omitempty"`
+	Extra           map[string]json.RawMessage `json:"-"`
+}
+
+func (s *SecurityState) UnmarshalJSON(data []byte) error {
+	type alias SecurityState
+	var v alias
+	if err := unmarshalWithExtra(data, &v, &v.Extra); err != nil {
+		return err
+	}
+	*s = SecurityState(v)
+	return nil
+}
+
+func (s SecurityState) MarshalJSON() ([]byte, error) {
+	type alias SecurityState
+	return marshalWithExtra(alias(s), s.Extra)
 }
 
 // UserDecryptionOptions describes how an authenticated account can decrypt
@@ -164,6 +255,7 @@ type Profile struct {
 	KDFIters      int                        `json:"kdfIterations"`
 	KDFMemory     *int                       `json:"kdfMemory,omitempty"`
 	KDFParallel   *int                       `json:"kdfParallelism,omitempty"`
+	AccountKeys   *AccountKeys               `json:"accountKeys,omitempty"`
 	Organizations []ProfileOrganization      `json:"organizations,omitempty"`
 	Extra         map[string]json.RawMessage `json:"-"`
 }
@@ -340,7 +432,11 @@ type CipherPayload struct {
 	// Bitwarden's clients send on every write. Vaultwarden 1.37.4 and
 	// 1.37.5 require it (CipherData.encrypted_for: UserId) and answer
 	// HTTP 422 to a create or update without it.
-	EncryptedFor          *string    `json:"encryptedFor,omitempty"`
+	EncryptedFor *string `json:"encryptedFor,omitempty"`
+	// EncryptedByKeyID is the hex key ID of the user or organization key
+	// the item was encrypted under, which V2 accounts report so the
+	// server can reject writes under a rotated-out key.
+	EncryptedByKeyID      *string    `json:"encryptedByKeyId,omitempty"`
 	Name                  string     `json:"name"`
 	Notes                 *string    `json:"notes"`
 	LastKnownRevisionDate *time.Time `json:"lastKnownRevisionDate,omitempty"`

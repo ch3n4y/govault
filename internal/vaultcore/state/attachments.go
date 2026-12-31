@@ -83,9 +83,7 @@ func (s *Service) UploadAttachment(ctx context.Context, cipherID, fileName strin
 		return nil, err
 	}
 	defer attKey.Zero()
-	rawAttKey := attKey.Bytes()
-	encAttKey, err := crypto.EncryptBytes(rawAttKey[:], cipherKey)
-	crypto.ZeroBytes(rawAttKey[:])
+	encAttKey, err := crypto.WrapKey(cipherKey, attKey)
 	if err != nil {
 		return nil, err
 	}
@@ -224,26 +222,14 @@ func (o *op) cipherKey(c *Cipher) (*crypto.SymmetricKey, error) {
 		return key, nil
 	}
 	defer key.Zero()
-	raw, err := decryptBytesFromString(*c.Key, key)
-	if err != nil {
-		return nil, err
-	}
-	defer crypto.ZeroBytes(raw)
-	return crypto.SymmetricKeyFromBytes(raw)
+	return unwrapKeyFromString(*c.Key, key)
 }
 
 func attachmentKey(encKey *string, cipherKey *crypto.SymmetricKey) (*crypto.SymmetricKey, error) {
 	if encKey == nil || *encKey == "" {
-		raw := cipherKey.Bytes()
-		defer crypto.ZeroBytes(raw[:])
-		return crypto.SymmetricKeyFromBytes(raw[:])
+		return cipherKey.Clone(), nil
 	}
-	raw, err := decryptBytesFromString(*encKey, cipherKey)
-	if err != nil {
-		return nil, err
-	}
-	defer crypto.ZeroBytes(raw)
-	return crypto.SymmetricKeyFromBytes(raw)
+	return unwrapKeyFromString(*encKey, cipherKey)
 }
 
 // refreshCipher reloads the cipher from the server, falling back to fallback,

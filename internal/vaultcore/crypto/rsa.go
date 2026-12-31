@@ -14,6 +14,11 @@ import (
 
 var ErrInvalidPrivateKey = errors.New("crypto: invalid RSA private key")
 
+// ErrUnsupportedPrivateKey means the wrapped private key decrypted and
+// authenticated, but is not an RSA PKCS#8 key: a composite ML-KEM COSE
+// private key, which GoVault cannot use for organization keys yet.
+var ErrUnsupportedPrivateKey = errors.New("crypto: unsupported private key type")
+
 // DecryptPrivateKey unwraps the account's PKCS#8 RSA private key, which the
 // server stores encrypted with the user key.
 func DecryptPrivateKey(encPrivateKey string, userKey *SymmetricKey) (*rsa.PrivateKey, error) {
@@ -21,9 +26,13 @@ func DecryptPrivateKey(encPrivateKey string, userKey *SymmetricKey) (*rsa.Privat
 	if err != nil {
 		return nil, err
 	}
-	der, err := DecryptBytes(enc, userKey)
+	der, format, err := DecryptBytesWithFormat(enc, userKey)
 	if err != nil {
 		return nil, err
+	}
+	if format == FormatCOSEKey {
+		ZeroBytes(der)
+		return nil, ErrUnsupportedPrivateKey
 	}
 	defer ZeroBytes(der)
 	parsed, err := x509.ParsePKCS8PrivateKey(der)

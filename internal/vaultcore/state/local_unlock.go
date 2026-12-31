@@ -387,7 +387,10 @@ func (s *Service) readEnrollment(snap *store.Snapshot, e *store.LocalUnlockEnrol
 	if err != nil {
 		return nil, r, err
 	}
-	if json.Unmarshal(data, &r) != nil || r.Version != localUnlockVersion || len(r.Salt) != 32 || len(r.SealedKey) != 64+12+16 || r.Attempts < 0 {
+	// SealedKey seals the encoded user key: 64 bytes for V1, a padded
+	// COSE_Key (longer) for V2, plus the seal nonce and tag.
+	if json.Unmarshal(data, &r) != nil || r.Version != localUnlockVersion || len(r.Salt) != 32 ||
+		len(r.SealedKey) < 64+12+16 || len(r.SealedKey) > 512 || r.Attempts < 0 {
 		return nil, r, ErrLocalUnlockUnavailable
 	}
 	if r.ID != e.ID {

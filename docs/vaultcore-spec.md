@@ -46,24 +46,30 @@ const (
 	EncAesCbc256HmacSha256B64  EncType = 2 // Standard symmetric format: "2.<b64(iv)>|<b64(ct)>|<b64(mac)>"
 	EncRsa2048OaepSha256B64    EncType = 3 // Phase 2: Org key unwrap
 	EncRsa2048OaepSha1B64      EncType = 4 // Phase 2: Org key unwrap
+	EncCOSEEncrypt0B64         EncType = 7 // V2: "7.<b64(COSE_Encrypt0)>"
 )
 
-// SymmetricKey holds a 64-byte Encrypt-then-MAC key (32B AES-256 enc + 32B HMAC-SHA256 mac).
-// Call Zero() on lock/logout.
+// SymmetricKey is a legacy AES-256-CBC-HMAC key (V1 user key, per-item,
+// attachment, organization, and device keys: 32B enc + 32B mac) or a COSE
+// key: XAES-256-GCM (the V2 user key), XChaCha20-Poly1305 (early V2), or
+// AES-256-GCM (envelope content keys, decrypt-only). Call Zero() on
+// lock/logout.
 type SymmetricKey struct {
 	Enc [32]byte
 	Mac [32]byte
+	// plus unexported algorithm, COSE key ID, and key operations
 }
 
 func (k *SymmetricKey) Zero()
-func (k *SymmetricKey) Bytes() [64]byte
-func SymmetricKeyFromBytes(raw []byte) (*SymmetricKey, error) // requires len == 64
+func (k *SymmetricKey) Bytes() []byte // legacy encoding: 64 raw bytes, or a padded COSE_Key (>64)
+func SymmetricKeyFromBytes(raw []byte) (*SymmetricKey, error) // len == 64: legacy; len > 64: padded COSE_Key
 
 type EncString struct {
 	Type EncType
 	IV   []byte
 	CT   []byte
 	MAC  []byte
+	COSE []byte // Type 7: the COSE_Encrypt0 message
 }
 
 // KDF & Master Key derivation
@@ -76,10 +82,14 @@ func StretchMasterKey(masterKey [32]byte) (*SymmetricKey, error)             // 
 // User Key unwrap (supports Type 2; optionally Type 0 for legacy vaults using raw masterKey)
 func DecryptUserKey(protectedKey string, masterKey [32]byte) (*SymmetricKey, error)
 
-// EncString parse / encrypt / decrypt (Type 2 only for cipher fields)
+// EncString parse / encrypt / decrypt. The key's algorithm picks the
+// format: legacy keys write Type 2, COSE keys write Type 7.
 func ParseEncString(s string) (*EncString, error)
 func (e *EncString) String() string
-func EncryptBytes(plaintext []byte, key *SymmetricKey) (*EncString, error)          // Type 2, CSPRNG 16B IV, PKCS#7, HMAC(iv||ct)
+func EncryptBytes(plaintext []byte, key *SymmetricKey) (*EncString, error)          // Type 2 or Type 7 by key algorithm
+func EncryptBytesWithFormat(plaintext []byte, key *SymmetricKey, f ContentFormat) (*EncString, error)
+func WrapKey(wrapping, wrapped *SymmetricKey) (*EncString, error)   // SDK key-wrapping semantics
+func UnwrapKey(wrapping *SymmetricKey, enc *EncString) (*SymmetricKey, error)
 func EncryptBytesWithIV(plaintext, iv []byte, key *SymmetricKey) (*EncString, error) // Deterministic helper for unit tests
 func EncryptString(plaintext string, key *SymmetricKey) (string, error)
 func DecryptBytes(enc *EncString, key *SymmetricKey) ([]byte, error)                // Verifies HMAC in constant time BEFORE AES decrypt
@@ -96,7 +106,8 @@ func ZeroBytes(b []byte)
 4. **HKDF-Expand only**: `StretchMasterKey` uses `masterKey` directly as `PRK` in RFC 5869 `HKDF-Expand` (`crypto/hkdf.Expand(sha256.New, masterKey[:], "enc", 32)` and `"mac"`). Do **not** run `HKDF-Extract`.
 5. **Encrypt-then-MAC order**: Compute `HMAC-SHA256(key.Mac[:], iv || ct)` over the raw binary concatenation `iv || ct` (not Base64 text). On decrypt, compare with `hmac.Equal` **before** decrypting AES-CBC or checking PKCS#7 padding to prevent padding-oracle leaks.
 6. **Type 0 handling**: Reject `EncAesCbc256B64` (Type 0) for cipher fields (matching Bitwarden's `encrypt.service.implementation.ts`). Allow Type 0 **only** inside `DecryptUserKey` using raw `masterKey` (no stretch) for legacy accounts created before Bitwarden migrated to Type 2 protected keys.
-7. **Per-cipher key (`cipher.key`)**: If a cipher's `Key` field is non-empty, decrypt `cipher.Key` using `userKey` first to obtain a 64-byte `cipherKey`, and use `cipherKey` for all fields of that cipher. If `cipher.Key` is empty, use `userKey` directly.
+7. **Per-cipher key (`cipher.key`)**: If a cipher's `Key` field is non-empty, unwrap `cipher.Key` using `userKey` first (`UnwrapKey`) to obtain the `cipherKey`, and use `cipherKey` for all fields of that cipher. If `cipher.Key` is empty, use `userKey` directly.
+8. **V2 accounts**: The user key is an XAES-256-GCM COSE key (early V2 accounts may hold XChaCha20-Poly1305); its master-password wrapping stays Type 2, with the padded COSE_Key encoding as plaintext. Cipher fields under it are Type 7 COSE_Encrypt0 (protected alg/content-format/key-ID headers, UTF-8 content padded to 32-byte blocks). At sync the account state is verified before anything decrypts: the wrapped ML-DSA-44 signing key must match the verifying key, and the signed public key and signed security state must verify under it; inconsistent or tampered state refuses the vault. GoVault never upgrades a V1 account to V2, rotates keys, or registers accounts.
 
 ---
 

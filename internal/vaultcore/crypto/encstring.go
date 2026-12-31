@@ -19,6 +19,10 @@ const (
 
 	EncRsa2048OaepSha256HmacSha256B64 EncType = 5
 	EncRsa2048OaepSha1HmacSha256B64   EncType = 6
+
+	// EncCOSEEncrypt0B64 is a COSE_Encrypt0 message, base64-encoded:
+	// the V2 encryption format.
+	EncCOSEEncrypt0B64 EncType = 7
 )
 
 type EncString struct {
@@ -26,6 +30,8 @@ type EncString struct {
 	IV   []byte
 	CT   []byte
 	MAC  []byte
+	// COSE holds the raw COSE_Encrypt0 bytes of a type 7 EncString.
+	COSE []byte
 }
 
 func ParseEncString(s string) (*EncString, error) {
@@ -102,6 +108,19 @@ func ParseEncString(s string) (*EncString, error) {
 		}
 		return out, nil
 
+	case EncCOSEEncrypt0B64:
+		if strings.Contains(body, "|") {
+			return nil, ErrInvalidEncString
+		}
+		raw, err := base64.StdEncoding.DecodeString(body)
+		if err != nil || len(raw) == 0 {
+			return nil, ErrInvalidEncString
+		}
+		if _, err := parseCOSEEncrypt0(raw); err != nil {
+			return nil, ErrInvalidEncString
+		}
+		return &EncString{Type: encType, COSE: raw}, nil
+
 	default:
 		return nil, fmt.Errorf("%w: %d", ErrUnsupportedEncType, encType)
 	}
@@ -130,6 +149,9 @@ func (e *EncString) String() string {
 			out += "|" + base64.StdEncoding.EncodeToString(e.MAC)
 		}
 		return out
+	case EncCOSEEncrypt0B64:
+		return strconv.Itoa(int(e.Type)) + "." +
+			base64.StdEncoding.EncodeToString(e.COSE)
 	default:
 		return ""
 	}
@@ -172,6 +194,16 @@ func ClassifyEncString(s string) EncStringKind {
 		EncRsa2048OaepSha256HmacSha256B64, EncRsa2048OaepSha1HmacSha256B64:
 		if _, err := ParseEncString(s); err == nil {
 			return IsEncString
+		}
+		return NotEncString
+	case EncCOSEEncrypt0B64:
+		if _, err := ParseEncString(s); err == nil {
+			return IsEncString
+		}
+		// A base64 body that is not a COSE_Encrypt0 we understand may
+		// still be ciphertext of a newer form; fail closed.
+		if b, err := base64.StdEncoding.DecodeString(body); err == nil && len(b) > 0 {
+			return MaybeEncString
 		}
 		return NotEncString
 	case encAesCbc128HmacSha256B64:
