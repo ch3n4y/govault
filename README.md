@@ -46,21 +46,15 @@
 **Free vs. Premium.** GoVault computes TOTP codes (desktop and `gv get totp`) and runs Vault Health locally, even on free bitwarden.com accounts. The official apps reserve these features for Premium. Attachments, Archive, YubiKey and Duo setup, emergency access and file Sends still require Premium on Bitwarden’s servers.
 
 ## Install
+This repository builds and releases **macOS (Apple silicon)** and **Windows (x64)** packages.
+
 **macOS 13+** (Apple silicon): download the DMG from [Releases](https://github.com/ch3n4y/govault/releases/latest): `govault-<version>-macos-arm64.dmg`. These builds are ad hoc signed, not notarized: right-click GoVault and choose **Open** the first time. **GoVault → Check for Updates…** works before sign-in.
 
-**Linux (x86_64 and arm64)** · Shell:
-```sh
-curl -fsSL https://raw.githubusercontent.com/ch3n4y/govault/v0.10.4/scripts/install-linux.sh | sh
-```
-Requires GTK 4, OpenSSH 8.1+ for verification and FUSE 2 for AppImage. The script uses pacman (`.pkg.tar.gz` on Arch, Manjaro and EndeavourOS), apt (`.deb` on Debian, Ubuntu and derivatives) or AppImage with a launcher and icon elsewhere. Before installation, the script verifies `checksums.txt` with `ssh-keygen` and the [pinned release key](scripts/release-signing-key.pub), then checks the download’s SHA-256 against the signed list.
-
-**Linux options** after `sh -s --`: `--version v0.10.4` (signed releases from v0.3.0; default: latest), `--appimage` (any distribution), `--system` (AppImage under `/usr/local` for all users), `--uninstall` (keeps cache and settings).<br>Example: `curl -fsSL https://raw.githubusercontent.com/ch3n4y/govault/v0.10.4/scripts/install-linux.sh | sh -s -- --appimage`
-
-**Windows (x64 and arm64)** · PowerShell:
+**Windows (x64)** · PowerShell:
 ```powershell
 irm https://github.com/ch3n4y/govault/releases/latest/download/install.ps1 | iex
 ```
-The script detects your architecture, verifies SHA-256 and installs for your account. Or run `govault-<version>-windows-x64-setup.exe` from [Releases](https://github.com/ch3n4y/govault/releases/latest). The unsigned installer may trigger SmartScreen (**More info → Run anyway**). **Check for Updates…** is in the tray and GoVault menu (Alt).
+The script verifies SHA-256 and installs for your account. Or run `govault-<version>-windows-x64-setup.exe` from [Releases](https://github.com/ch3n4y/govault/releases/latest). The unsigned installer may trigger SmartScreen (**More info → Run anyway**). **Check for Updates…** is in the tray and GoVault menu (Alt).
 
 **Build from source or try the demo** · See [`go.mod`](go.mod) for the Go version.
 ```sh
@@ -76,7 +70,7 @@ go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
 - GoVault supports PBKDF2 and Argon2id, per-item keys and AES-256-CBC with HMAC-SHA256.
 ### Sign-in and security
 - Switch between accounts with separate security settings; switching locks the previous vault.
-- Use browser SSO/OIDC on Bitwarden or Vaultwarden 1.37.4+, or sign in with your master password.
+- Use browser SSO/OIDC on Bitwarden or Vaultwarden 1.37.4+, or sign in with your master password. With Trusted Device Encryption, an SSO sign-in can be unlocked by **Approve from your other device** (compare the fingerprint phrase there) and that device is remembered for later sign-ins.
 - Two-step login supports authenticator apps, email, YubiKey OTP and remembered devices; new devices can verify by email.
 - Unlock with Touch ID on macOS (hardware-protected Keychain when entitled) or Windows Hello on Windows 11 (PIN, face or fingerprint).
 - Windows Hello works across restarts with Microsoft Passport KSP and for one session otherwise.
@@ -87,7 +81,7 @@ go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
 ### Your vault
 - Manage all eight types: logins, cards, identities, secure notes, bank accounts, driver’s licenses, passports and SSH keys.
 - Generate usernames, passwords, passphrases and Ed25519 keys, and view login password history and live TOTP codes.
-- The optional read-only local `ssh-agent` asks before signing unless you enable **Follow vault lock** to sign while unlocked.
+- The optional read-only local `ssh-agent` asks before signing unless you enable **Follow vault lock** to sign while unlocked. Its socket is `~/.govault-ssh-agent.sock` on macOS and Linux.
 - **Follow vault lock** keeps eligible public keys in memory while locked so you can unlock to approve matching requests.
 - In the login editor, choose one of seven Bitwarden match modes for each URI.
 - List icons flag passkeys and expired cards, and login details show inline weak-password hints.
@@ -126,12 +120,10 @@ gv lock
 | Install method | Location | Removal |
 |---|---|---|
 | Windows installer | Install folder on user PATH (open a new terminal) | Uninstall GoVault |
-| Linux AppImage via script | `~/.local/bin/gv` or `/usr/local/bin/gv` with `--system`; follows updates, no FUSE needed | `install-linux.sh --uninstall` |
-| Debian or pacman package | `/usr/bin/gv` | Remove package |
 | Signed Mac app in `/Applications` | **Settings → Command Line → Install** links `/usr/local/bin/gv` to the app (admin password once) | **Settings → Command Line → Uninstall** |
 </details>
 
-`gv` supports password login, 2FA, SSO/OIDC, personal API keys, sync, item and folder CRUD, collection membership, TOTP, attachments, import/export and password generation. Unlike the desktop app, it cannot yet transfer personal items to organizations; it also lacks organization administration and Send.
+`gv` supports password login, 2FA, SSO/OIDC, personal API keys, sync, item and folder CRUD, collection membership, TOTP, attachments, import/export and password generation. Unlike the desktop app, it cannot yet transfer personal items to organizations; it also lacks organization administration, Send and device approval (Trusted Device Encryption).
 
 `gv` has its own sign-in and profile (`GoVault CLI` in your config directory or `$BITWARDENCLI_APPDATA_DIR`) and uses the system keychain when available. The [CLI guide](docs/cli-design.md) covers JSON, CSV, encrypted backups, ZIP exports with attachments, archive and restore, `encode`, completion and differences from `bw`.
 
