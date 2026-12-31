@@ -1,6 +1,7 @@
 package main
 
 import (
+	"os"
 	"path/filepath"
 	"sync"
 
@@ -14,11 +15,19 @@ type sshAgentHost struct {
 	srv *sshagent.Server
 }
 
+// sshAgentSocketName is the ssh-agent socket in the user's home directory,
+// where a shell profile can export SSH_AUTH_SOCK from one known path
+// instead of the buried data directory.
+const sshAgentSocketName = ".govault-ssh-agent.sock"
+
 // newSSHAgentHost returns nil where SSH clients do not use a Unix socket
 // agent: on Windows, OpenSSH talks to a named pipe. A nil host does nothing.
 func newSSHAgentHost(goos, dataDir string) *sshAgentHost {
 	if goos == "windows" {
 		return nil
+	}
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		return &sshAgentHost{path: filepath.Join(home, sshAgentSocketName)}
 	}
 	return &sshAgentHost{path: filepath.Join(dataDir, "ssh-agent.sock")}
 }
