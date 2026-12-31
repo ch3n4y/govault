@@ -132,24 +132,14 @@ func (a *app) profileDir() (string, error) {
 		}
 		return filepath.Join(appData, name), nil
 	}
-	if x := a.getenv("XDG_CONFIG_HOME"); x != "" {
-		return filepath.Join(x, name), nil
-	}
-	home := a.getenv("HOME")
-	if home == "" {
-		return "", fmt.Errorf("HOME is not set")
-	}
-	return filepath.Join(home, ".config", name), nil
+	return "", fmt.Errorf("unsupported platform %q: GoVault runs on macOS and Windows", a.env.GOOS)
 }
 
 func (a *app) deviceType() int {
-	switch a.env.GOOS {
-	case "darwin":
+	if a.env.GOOS == "darwin" {
 		return 24
-	case "windows":
-		return 23
 	}
-	return 25
+	return 23
 }
 
 // openProfile opens the profile, once per run.
@@ -314,7 +304,7 @@ func openBrowserURL(goos, raw string) error {
 	case "windows":
 		cmd = exec.Command("rundll32", "url.dll,FileProtocolHandler", raw)
 	default:
-		cmd = exec.Command("xdg-open", raw)
+		return fmt.Errorf("unsupported platform %q: GoVault runs on macOS and Windows", goos)
 	}
 	if err := cmd.Start(); err != nil {
 		return err

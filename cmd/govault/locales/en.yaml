@@ -1082,7 +1082,7 @@ menuBar:
   description: The settings section for the macOS menu bar icon and starting at login.
 tray:
   message: Tray
-  description: The settings section for the Windows and Linux tray icon and starting at login.
+  description: The settings section for the Windows tray icon and starting at login.
 showMenuBarIcon: Show menu bar icon
 showTrayIcon: Show tray icon
 menuBarIconDetail: Open GoVault, sync or lock from the menu bar.

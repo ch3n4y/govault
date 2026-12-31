@@ -59,7 +59,7 @@ func newGV(t *testing.T, opts ...fakeserver.Option) *gvTest {
 	srv := fakeserver.New(opts...)
 	t.Cleanup(srv.Close)
 	dir := t.TempDir()
-	g := &gvTest{t: t, srv: srv, ring: keyring.NewMemory(), goos: "linux",
+	g := &gvTest{t: t, srv: srv, ring: keyring.NewMemory(), goos: "darwin",
 		env: map[string]string{"HOME": dir, "BITWARDENCLI_APPDATA_DIR": filepath.Join(dir, "bw")}}
 	g.mustRun("config", "server", srv.URL())
 	return g
@@ -454,7 +454,6 @@ func TestGenerateMatchesBitwardenRules(t *testing.T) {
 func TestProfileDirectoryPerPlatform(t *testing.T) {
 	for _, c := range []struct{ goos, want string }{
 		{"darwin", "/home/u/Library/Application Support/GoVault CLI"},
-		{"linux", "/home/u/.config/GoVault CLI"},
 		{"windows", filepath.Join(`C:\Users\u\AppData\Roaming`, "GoVault CLI")},
 	} {
 		env := map[string]string{"HOME": "/home/u", "APPDATA": `C:\Users\u\AppData\Roaming`}
@@ -463,10 +462,9 @@ func TestProfileDirectoryPerPlatform(t *testing.T) {
 			t.Errorf("%s: %q, want %q", c.goos, got, c.want)
 		}
 	}
-	env := map[string]string{"HOME": "/home/u", "XDG_CONFIG_HOME": "/xdg"}
-	a := &app{env: &Environment{GOOS: "linux", Getenv: func(k string) string { return env[k] }}}
-	if got, _ := a.profileDir(); got != filepath.FromSlash("/xdg/GoVault CLI") {
-		t.Errorf("XDG_CONFIG_HOME: %q", got)
+	a := &app{env: &Environment{GOOS: "linux", Getenv: func(k string) string { return "" }}}
+	if _, err := a.profileDir(); err == nil {
+		t.Error("linux profileDir succeeded, want unsupported platform error")
 	}
 }
 

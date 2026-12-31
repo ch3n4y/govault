@@ -12,7 +12,7 @@
   <a href="https://github.com/ch3n4y/govault/releases/latest"><img src="https://img.shields.io/github/v/release/ch3n4y/govault?label=release" alt="Latest release"></a>
   <a href="go.mod"><img src="https://img.shields.io/github/go-mod/go-version/ch3n4y/govault" alt="Go version"></a>
   <img src="https://img.shields.io/badge/CGO-zero-2ea44f" alt="Zero CGO">
-  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Linux%20%7C%20Windows-0a84ff" alt="macOS, Linux and Windows">
+  <img src="https://img.shields.io/badge/platforms-macOS%20%7C%20Windows-0a84ff" alt="macOS and Windows">
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.0-red.svg" alt="License: MITNC-1.0"></a>
   <a href="https://github.com/delip/declauded"><img src="https://raw.githubusercontent.com/delip/declauded/main/declauded.svg" alt="declauded"></a>
 </p>
@@ -31,10 +31,9 @@
 ## Why GoVault?
 | Metric | GoVault | Bitwarden Desktop 2026.10.4 |
 |---|---|---|
-| UI stack | Native Go + [NSGo](https://nsgo.dev), zero CGO (AppKit, GTK 4, Win32 with Direct2D) | Electron (Chromium + Node.js) and Angular |
+| UI stack | Native Go + [NSGo](https://nsgo.dev), zero CGO (AppKit, Win32 with Direct2D) | Electron (Chromium + Node.js) and Angular |
 | macOS download | 10.4 MB DMG (0.9.8, Apple silicon) | 350.7 MB DMG (universal) |
 | macOS app on disk | 35.9 MB (0.9.8, Apple silicon) | 1,033 MB (universal: x86_64 + arm64) |
-| Linux download (x86_64) | 14.5 MB `.deb`, 15.6 MB AppImage (0.9.8) | 163.7 MB `.deb`, 215.8 MB AppImage |
 | Processes while idle | 1 (0.2.5) | 4 (main, GPU, network, renderer) |
 | Memory, idle with the vault unlocked | 64 MB (0.2.5) | 464 MB in total |
 | CPU, idle with the vault unlocked | under 0.1% (0.2.5) | about 3% in total |
@@ -59,7 +58,7 @@ The script verifies SHA-256 and installs for your account. Or run `govault-<vers
 **Build from source or try the demo** · See [`go.mod`](go.mod) for the Go version.
 ```sh
 git clone https://github.com/ch3n4y/govault && cd govault
-go run ./cmd/govault --demo        # built-in sample vault, separate settings, no server needed
+go run -tags dev ./cmd/govault --demo  # dev builds only: sample vault, separate settings, no server
 CGO_ENABLED=0 go build ./cmd/govault
 go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
 ```
@@ -77,11 +76,11 @@ go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
 - Confirm your master password to set a device-local **app password** or PIN for offline unlock.
 - App passwords expire on exit unless saved in the system credential store; five failed attempts disable them.
 - GoVault locks after inactivity or when your Mac sleeps or locks the screen.
-- Copied secrets clear after a configurable timeout; GoVault hides them from Windows history and cloud sync, marks them concealed and transient on macOS and asks Linux clipboard managers not to save them.
+- Copied secrets clear after a configurable timeout; GoVault hides them from Windows history and cloud sync and marks them concealed and transient on macOS.
 ### Your vault
 - Manage all eight types: logins, cards, identities, secure notes, bank accounts, driver’s licenses, passports and SSH keys.
 - Generate usernames, passwords, passphrases and Ed25519 keys, and view login password history and live TOTP codes.
-- The optional read-only local `ssh-agent` asks before signing unless you enable **Follow vault lock** to sign while unlocked. Its socket is `~/.govault-ssh-agent.sock` on macOS and Linux.
+- The optional read-only local `ssh-agent` asks before signing unless you enable **Follow vault lock** to sign while unlocked. Its socket is `~/.govault-ssh-agent.sock` on macOS.
 - **Follow vault lock** keeps eligible public keys in memory while locked so you can unlock to approve matching requests.
 - In the login editor, choose one of seven Bitwarden match modes for each URI.
 - List icons flag passkeys and expired cards, and login details show inline weak-password hints.
@@ -101,7 +100,7 @@ go tool nsgo build -target macos_arm64 ./cmd/govault   # macOS app bundle
 - Resize three panes, choose Light, Dark or System appearance and toggle website icons from your server.
 - Use keyboard shortcuts, Back/Forward (including Mac mouse side buttons), an optional global show/hide shortcut, menu bar icon and launch at login.
 - GoVault supports native save dialogs on all three platforms and signed automatic updates.
-- Follow the system language or choose one of [10 locales](docs/i18n.md): English, 简体中文, 繁體中文, 日本語, 한국어, Deutsch, Français, Español, Português (Brasil) and Русский.
+- Follow the system language or choose one of [3 locales](docs/i18n.md): English, 简体中文 and 繁體中文.
 
 ## Command line: `gv`
 GoVault includes `gv`, a headless client that matches [Bitwarden CLI](https://bitwarden.com/help/cli/) commands, options, environment variables and output for supported workflows.

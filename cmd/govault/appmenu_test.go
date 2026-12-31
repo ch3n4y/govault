@@ -40,7 +40,7 @@ func TestApplicationMenuKeepsStandardRoles(t *testing.T) {
 			t.Errorf("macOS menu lacks role %v", r)
 		}
 	}
-	for _, goos := range []string{"linux", "windows"} {
+	for _, goos := range []string{"windows"} {
 		menu := applicationMenu(locales.In("en"), goos, func() {})
 		if len(menu) != 1 || roles(menu)[desktop.MenuCopy] {
 			t.Fatalf("%s menu = %+v, want only the app items", goos, menu)

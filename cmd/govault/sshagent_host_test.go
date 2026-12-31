@@ -12,12 +12,12 @@ func TestSSHAgentHostUnavailableOnWindows(t *testing.T) {
 	}
 	h.Clear()
 	h.Stop()
-	if newSSHAgentHost("linux", t.TempDir()) == nil {
-		t.Fatal("Linux lost its ssh-agent host")
+	if newSSHAgentHost("darwin", t.TempDir()) == nil {
+		t.Fatal("macOS lost its ssh-agent host")
 	}
 }
 
-// macOS and Linux keep the agent socket in the home directory, where one
+// macOS keeps the agent socket in the home directory, where one
 // export in a shell profile reaches it. os.UserHomeDir reads HOME on Unix
 // and USERPROFILE on Windows, so the test sets both to stay cross-platform.
 func TestSSHAgentSocketPathInHome(t *testing.T) {
@@ -25,7 +25,7 @@ func TestSSHAgentSocketPathInHome(t *testing.T) {
 	t.Setenv("HOME", home)
 	t.Setenv("USERPROFILE", home)
 	want := filepath.Join(home, ".govault-ssh-agent.sock")
-	for _, goos := range []string{"darwin", "linux"} {
+	for _, goos := range []string{"darwin"} {
 		h := newSSHAgentHost(goos, t.TempDir())
 		if h == nil {
 			t.Fatalf("%s lost its ssh-agent host", goos)
@@ -41,7 +41,7 @@ func TestSSHAgentSocketPathWithoutHome(t *testing.T) {
 	t.Setenv("HOME", "")
 	t.Setenv("USERPROFILE", "")
 	dataDir := t.TempDir()
-	if got, want := newSSHAgentHost("linux", dataDir).SocketPath(), filepath.Join(dataDir, "ssh-agent.sock"); got != want {
+	if got, want := newSSHAgentHost("darwin", dataDir).SocketPath(), filepath.Join(dataDir, "ssh-agent.sock"); got != want {
 		t.Fatalf("socket = %q, want %q", got, want)
 	}
 }

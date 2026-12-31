@@ -39,7 +39,7 @@ func NewClipboardAdapter(scope *core.Scope) *ClipboardAdapter {
 }
 
 func (c *ClipboardAdapter) IsConcealed() bool {
-	return runtime.GOOS == "darwin" || runtime.GOOS == "windows" || runtime.GOOS == "linux"
+	return runtime.GOOS == "darwin" || runtime.GOOS == "windows"
 }
 
 func (c *ClipboardAdapter) CopySecret(secret string, clearAfter time.Duration) (bool, error) {
@@ -150,8 +150,6 @@ func deviceTypeForOS() int {
 	switch runtime.GOOS {
 	case "darwin":
 		return 7 // macOS Desktop
-	case "linux":
-		return 8 // Linux Desktop
 	default:
 		return 6 // Windows Desktop
 	}

@@ -5,7 +5,6 @@ go 1.27.5
 require (
 	github.com/coder/websocket v1.8.15
 	github.com/ebitengine/purego v0.11.3
-	github.com/godbus/dbus/v5 v5.2.4
 	github.com/nsgo-dev/nsgo v0.7.0
 	github.com/vmihailenco/msgpack/v5 v5.4.1
 	golang.org/x/crypto v0.61.0

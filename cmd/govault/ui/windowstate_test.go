@@ -22,7 +22,7 @@ func TestMainWindowPlacement(t *testing.T) {
 		t.Fatalf("not clamped to the minimum: %+v %vx%v", f, w, h)
 	}
 	if f, w, h, _ := MainWindowPlacement(&WindowState{Width: 1300, Height: 800}); f.Move || w != 1300 || h != 800 {
-		t.Fatalf("size-only (Linux) = %+v %vx%v", f, w, h)
+		t.Fatalf("size-only = %+v %vx%v", f, w, h)
 	}
 }
 

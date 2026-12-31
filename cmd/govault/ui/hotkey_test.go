@@ -13,7 +13,7 @@ func TestGlobalShortcutRecorder(t *testing.T) {
 		m = NewAppModel(cx, newMockVaultService(state.StatusUnlocked), PlatformHooks{})
 		m.BindGlobalShortcut(cx, func() { t.Error("unexpected toggle") })
 		return shortcutSettings(cx, m)
-	}, nsgotest.Environment(core.Environment{OS: core.OSLinux, Idiom: core.IdiomDesktop}), nsgotest.HotKeyTaken("ctrl+k"), nsgotest.HotKeyUnsupported("alt+j"))
+	}, nsgotest.Environment(core.Environment{OS: core.OSWindows, Idiom: core.IdiomDesktop}), nsgotest.HotKeyTaken("ctrl+k"), nsgotest.HotKeyUnsupported("alt+j"))
 	if p := m.Prefs.Get(); p.GlobalHotkeyEnabled || p.GlobalShortcut != "" || m.shortcutHandle.Get() != nil {
 		t.Fatal("unexpected default registration")
 	}

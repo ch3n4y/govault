@@ -25,9 +25,9 @@ import (
 //go:embed assets/TrayTemplate.png
 var trayTemplatePNG []byte
 
-// trayColorPNG is the app icon at 64x64 for the Windows notification area
-// and Linux trays, which draw icons as they are, so a black template glyph
-// would vanish on a dark taskbar.
+// trayColorPNG is the app icon at 64x64 for the Windows notification area,
+// which draws icons as they are, so a black template glyph would vanish on
+// a dark taskbar.
 //
 //go:embed assets/TrayIcon.png
 var trayColorPNG []byte

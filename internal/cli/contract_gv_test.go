@@ -33,7 +33,7 @@ func (r *gvRunner) run(t *testing.T, step contractStep, env map[string]string) (
 			return r.ring, nil
 		},
 		Version: "test",
-		GOOS:    "linux",
+		GOOS:    "darwin",
 	})
 	return stdout.String(), stderr.String(), code
 }

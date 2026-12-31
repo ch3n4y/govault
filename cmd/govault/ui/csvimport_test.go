@@ -131,8 +131,8 @@ func TestCSVImportCannotOverwriteOrCreateUnsupportedItems(t *testing.T) {
 }
 
 func TestCSVImportErrorIsLocalized(t *testing.T) {
-	_, m := startInLocale(t, "de")
-	if got, want := m.backupError(export.ErrNotBitwardenCSV), locales.In("de").NotBitwardenCSV(); got != want {
+	_, m := startInLocale(t, "zh-Hans")
+	if got, want := m.backupError(export.ErrNotBitwardenCSV), locales.In("zh-Hans").NotBitwardenCSV(); got != want {
 		t.Fatalf("CSV error = %q, want %q", got, want)
 	}
 }
