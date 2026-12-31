@@ -88,6 +88,54 @@ func ZeroPrivateKey(priv *rsa.PrivateKey) {
 	}
 }
 
+// NewRSAKeyPair makes a 2048-bit RSA key pair in the encodings Bitwarden
+// uses for device keys and auth requests: the private key as PKCS#8 DER
+// and the public key as SPKI DER.
+func NewRSAKeyPair() (priv *rsa.PrivateKey, privateDER, publicDER []byte, err error) {
+	priv, err = rsa.GenerateKey(rand.Reader, 2048)
+	if err != nil {
+		return nil, nil, nil, err
+	}
+	privateDER, err = x509.MarshalPKCS8PrivateKey(priv)
+	if err != nil {
+		ZeroPrivateKey(priv)
+		return nil, nil, nil, err
+	}
+	publicDER, err = x509.MarshalPKIXPublicKey(&priv.PublicKey)
+	if err != nil {
+		ZeroPrivateKey(priv)
+		ZeroBytes(privateDER)
+		return nil, nil, nil, err
+	}
+	return priv, privateDER, publicDER, nil
+}
+
+// RSAPrivateKeyFromPKCS8 parses a PKCS#8 DER RSA private key.
+func RSAPrivateKeyFromPKCS8(der []byte) (*rsa.PrivateKey, error) {
+	parsed, err := x509.ParsePKCS8PrivateKey(der)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidPrivateKey, err)
+	}
+	priv, ok := parsed.(*rsa.PrivateKey)
+	if !ok {
+		return nil, ErrInvalidPrivateKey
+	}
+	return priv, nil
+}
+
+// RSAPublicKeyFromSPKI parses an SPKI DER RSA public key.
+func RSAPublicKeyFromSPKI(der []byte) (*rsa.PublicKey, error) {
+	parsed, err := x509.ParsePKIXPublicKey(der)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %v", ErrInvalidPrivateKey, err)
+	}
+	pub, ok := parsed.(*rsa.PublicKey)
+	if !ok {
+		return nil, ErrInvalidPrivateKey
+	}
+	return pub, nil
+}
+
 func oaepHash(t EncType) (hash.Hash, error) {
 	switch t {
 	case EncRsa2048OaepSha256B64, EncRsa2048OaepSha256HmacSha256B64:

@@ -438,6 +438,7 @@ func (m *AppModel) Lock() {
 	m.RevokePending()
 	m.Core.Lock()
 	m.clearUnlockedUI()
+	m.DeviceApproval.Set(nil)
 	m.LockState.Set(m.Core.Status())
 }
 
@@ -450,6 +451,7 @@ func (m *AppModel) ServiceLeftUnlocked(st state.LockStatus) {
 	}
 	m.RevokePending()
 	m.clearUnlockedUI()
+	m.DeviceApproval.Set(nil)
 	m.LockState.Set(st)
 	if st == state.StatusLoggedOut {
 		m.forgetAccount()
@@ -467,6 +469,7 @@ func (m *AppModel) forgetAccount() {
 	m.AddingAccount.Set(false)
 	m.NewDevice.Set(nil)
 	m.TwoFactor.Set(nil)
+	m.DeviceApproval.Set(nil)
 	if f := m.Hooks.Favicons; f != nil {
 		_ = f.ClearAccount(m.Prefs.Get().AccountID)
 	}

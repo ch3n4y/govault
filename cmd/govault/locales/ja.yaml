@@ -808,9 +808,19 @@ errorDifferentAccount: このログインはこのデバイス上の保管庫と
 errorSSOMasterPasswordRequired: この SSO アカウントにはまだマスターパスワードが設定されていません。先にウェブ保管庫で設定してください。
 errorSSOForcePasswordReset: 所属組織によりマスターパスワードのリセットが必要です。先にウェブ保管庫でリセットしてください。
 errorSSOKeyConnectorUnsupported: Key Connector を使用した SSO はまだサポートされていません。
-errorSSOTrustedDeviceUnsupported: 信頼済みデバイス暗号化を使用した SSO はまだサポートされていません。
+errorSSOTrustedDeviceUnsupported: このサインインには組織の管理者による承認が必要ですが、GoVault はまだ対応していません。
 errorSSOCallbackPortUnavailable: ローカルの SSO コールバック待受を開始できませんでした（ポート 8065–8070 が使用中です）。
 errorSSOStateMismatch: SSO コールバックを検証できませんでした。もう一度サインインしてください。
+deviceApprovalTitle: デバイスの承認が必要です
+deviceApprovalSubtitle: このサインインのロック解除方法を選択してください。
+approveFromOtherDevice: 別のデバイスで承認
+useMasterPassword: マスターパスワードを使用
+deviceApprovalWaitingTitle: 承認を待っています
+deviceApprovalWaitingDetail: サインイン済みの別のデバイスでこのサインインを承認してください。
+deviceApprovalPhraseLabel: フィンガープリントフレーズ
+deviceApprovalPhraseHint: 別のデバイスに同じフレーズが表示されていることを確認してください。
+deviceApprovalDenied: 別のデバイスがこのサインインを拒否しました。もう一度お試しください。
+deviceApprovalExpired: 承認リクエストの有効期限が切れました。もう一度お試しください。
 errorAccountChanged: 確認後にアカウントが変更されました。やり直してください。
 errorSnapshotNotUpdated: サーバーには変更が保存されましたが、このデバイスのコピーを更新できませんでした。同期して更新してください。
 errorSealedField: このアイテムには、GoVault が新しい鍵へコピーできない暗号化データが含まれています。

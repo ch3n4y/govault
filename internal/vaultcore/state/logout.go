@@ -53,6 +53,9 @@ func (s *Service) logout(secrets store.SecretStore, gen uint64, requireSession b
 		return nil
 	}
 	s.endSessionLocked()
+	// A signed-out account has no session left to resume.
+	s.releaseHeldAccessTokenLocked()
+	s.clearTDELocked()
 	s.stopRealtimeLocked()
 	accountID := s.accountID
 	snapshot := s.snapshot
@@ -122,7 +125,7 @@ func (s *Service) cleanupLoggedOutAccount(accountID string, snapshot *store.Snap
 		if sec == nil {
 			continue
 		}
-		for _, key := range []string{refreshTokenKeyPrefix + accountID, userKeyPrefix + accountID, signInRecordPrefix + accountID} {
+		for _, key := range []string{refreshTokenKeyPrefix + accountID, accessTokenKeyPrefix + accountID, deviceKeyPrefix + accountID, userKeyPrefix + accountID, signInRecordPrefix + accountID} {
 			if err := sec.Delete(key); err != nil {
 				errs = append(errs, fmt.Errorf("state: delete %s: %w", strings.TrimSuffix(key, accountID), err))
 			}

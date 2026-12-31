@@ -372,6 +372,12 @@ type VaultService interface {
 	ResendNewDeviceOTP(ctx context.Context, req LoginRequest) error
 	UnlockWithPassword(ctx context.Context, masterPassword []byte) error
 	UnlockWithUserKey(ctx context.Context, userKey *crypto.SymmetricKey) error
+	// Trusted Device Encryption: unlocking an SSO sign-in from another of
+	// the account's devices instead of its master password.
+	DeviceApprovalOptions() (DeviceApprovalOptions, bool)
+	BeginDeviceApproval(ctx context.Context) (*DeviceApprovalRequest, error)
+	PollDeviceApproval(ctx context.Context) error
+	CancelDeviceApproval()
 	EnableBiometricUnlock(secrets store.SecretStore) error
 	DisableBiometricUnlock(secrets store.SecretStore) error
 	Lock()

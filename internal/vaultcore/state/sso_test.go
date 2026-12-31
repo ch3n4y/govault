@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/txchen/govault/internal/fakeserver"
 	"github.com/txchen/govault/internal/vaultcore/api"
@@ -430,6 +431,67 @@ func TestLoginSSORefreshAfterRestartAndExpiry(t *testing.T) {
 	}
 }
 
+// An SSO sign-in is given its access token before the master password
+// unlocks the vault. Vaultwarden renews an SSO session's token through the
+// identity provider (src/sso.rs exchange_refresh_token), which answers
+// invalid_grant when the provider issued no refresh token, so the session
+// must sync with the token the sign-in obtained instead of renewing one.
+func TestLoginSSOSyncAfterUnlockUsesTheSignInToken(t *testing.T) {
+	srv := fakeserver.New()
+	defer srv.Close()
+	srv.Configure(func(c *fakeserver.Config) {
+		c.SSOEnabled = true
+		c.SSOOnly = true
+		c.RejectRefresh = true
+	})
+
+	svc, _ := newSSOService(t, srv)
+	ctx := context.Background()
+	code, verifier, redirectURI := completeBrowserSSO(t, srv, "desktop")
+	if err := svc.LoginSSO(ctx, state.SSOLoginRequest{
+		ServerURL: srv.URL(), Code: code, CodeVerifier: verifier, RedirectURI: redirectURI,
+	}); err != nil {
+		t.Fatalf("LoginSSO: %v", err)
+	}
+	if err := svc.UnlockWithPassword(ctx, []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword: %v", err)
+	}
+	if err := svc.SyncNow(ctx); err != nil {
+		t.Fatalf("SyncNow after SSO unlock: %v", err)
+	}
+	// Locking and unlocking again stays on the same sign-in.
+	svc.Lock()
+	if err := svc.UnlockWithPassword(ctx, []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword after lock: %v", err)
+	}
+	if err := svc.SyncNow(ctx); err != nil {
+		t.Fatalf("SyncNow after lock and unlock: %v", err)
+	}
+	if n := srv.GrantCount("refresh_token"); n != 0 {
+		t.Fatalf("refresh_token grants = %d, want none for an SSO session", n)
+	}
+}
+
+// A refresh the server refuses is a sign-in the vault can no longer use,
+// not a network problem: the session stays readable offline and its caller
+// is told to sign in again.
+func TestRefusedRefreshAsksForSignInAgain(t *testing.T) {
+	srv := fakeserver.New()
+	defer srv.Close()
+	svc, _ := newSSOService(t, srv)
+	ctx := context.Background()
+	if err := svc.Login(ctx, state.LoginRequest{
+		ServerURL: srv.URL(), Email: fakeserver.Email, MasterPassword: []byte(fakeserver.Password),
+	}); err != nil {
+		t.Fatalf("Login: %v", err)
+	}
+	srv.Configure(func(c *fakeserver.Config) { c.RejectRefresh = true })
+	srv.RejectNextToken()
+	if err := svc.SyncNow(ctx); !errors.Is(err, state.ErrSignInRequired) {
+		t.Fatalf("SyncNow = %v, want ErrSignInRequired", err)
+	}
+}
+
 type scriptedSecretStore struct {
 	data    map[string]string
 	failGet func(key string) error
@@ -709,5 +771,154 @@ func TestLegacyV0RefreshTokenUpgradeDisambiguation(t *testing.T) {
 				t.Fatalf("0.6.1 %s token without trusted signin record must unlock local-only", name)
 			}
 		})
+	}
+}
+
+// The token an SSO sign-in obtained is kept for the next run, so a
+// restarted GoVault syncs instead of renewing a session Vaultwarden cannot
+// renew.
+func TestLoginSSOSyncAfterRestartUsesTheKeptAccessToken(t *testing.T) {
+	srv := fakeserver.New()
+	defer srv.Close()
+	srv.Configure(func(c *fakeserver.Config) {
+		c.SSOEnabled = true
+		c.SSOOnly = true
+		c.RejectRefresh = true
+	})
+
+	st := store.NewFileStore(t.TempDir())
+	sec := memSecrets{}
+	ctx := context.Background()
+	svc1, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, DeviceID: "dev-kept-1", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, verifier, redirectURI := completeBrowserSSO(t, srv, "desktop")
+	if err := svc1.LoginSSO(ctx, state.SSOLoginRequest{
+		ServerURL: srv.URL(), Code: code, CodeVerifier: verifier, RedirectURI: redirectURI,
+	}); err != nil {
+		t.Fatalf("LoginSSO: %v", err)
+	}
+
+	// A fresh Service on the same data directory is the next run.
+	svc2, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, AccountID: fakeserver.UserID,
+		DeviceID: "dev-kept-1", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc2.UnlockWithPassword(ctx, []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword after restart: %v", err)
+	}
+	if err := svc2.SyncNow(ctx); err != nil {
+		t.Fatalf("SyncNow after restart: %v", err)
+	}
+	if n := srv.GrantCount("refresh_token"); n != 0 {
+		t.Fatalf("refresh_token grants = %d, want none while the kept token is fresh", n)
+	}
+	// Signing out drops it with the rest of the account's secrets.
+	if err := svc2.Logout(ctx, nil); err != nil {
+		t.Fatalf("Logout: %v", err)
+	}
+	if _, ok := sec["access_token:"+fakeserver.UserID]; ok {
+		t.Fatal("the kept access token survived logout")
+	}
+}
+
+// A kept token with time left only inside the renew margin is not used:
+// the session renews instead.
+func TestExpiredKeptAccessTokenRenews(t *testing.T) {
+	srv := fakeserver.New()
+	defer srv.Close()
+	srv.Configure(func(c *fakeserver.Config) {
+		c.SSOEnabled = true
+		c.SSOOnly = true
+		// Inside accessTokenRenewMargin, so the token is kept but unusable.
+		c.TokenLifetime = 30 * time.Second
+	})
+
+	st := store.NewFileStore(t.TempDir())
+	sec := memSecrets{}
+	ctx := context.Background()
+	svc1, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, DeviceID: "dev-kept-exp", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	code, verifier, redirectURI := completeBrowserSSO(t, srv, "desktop")
+	if err := svc1.LoginSSO(ctx, state.SSOLoginRequest{
+		ServerURL: srv.URL(), Code: code, CodeVerifier: verifier, RedirectURI: redirectURI,
+	}); err != nil {
+		t.Fatalf("LoginSSO: %v", err)
+	}
+	if _, ok := sec["access_token:"+fakeserver.UserID]; !ok {
+		t.Fatal("the access token was not kept")
+	}
+
+	svc2, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, AccountID: fakeserver.UserID,
+		DeviceID: "dev-kept-exp", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc2.UnlockWithPassword(ctx, []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword after restart: %v", err)
+	}
+	if err := svc2.SyncNow(ctx); err != nil {
+		t.Fatalf("SyncNow after restart: %v", err)
+	}
+	if n := srv.GrantCount("refresh_token"); n != 1 {
+		t.Fatalf("refresh_token grants = %d, want 1 for a token inside the renew margin", n)
+	}
+}
+
+// A kept token for another identity service is never sent: it is not a
+// sign-in for this server, so the session renews from its own secrets.
+func TestKeptAccessTokenStaysWithItsServer(t *testing.T) {
+	srv := fakeserver.New()
+	defer srv.Close()
+	st := store.NewFileStore(t.TempDir())
+	sec := memSecrets{}
+	ctx := context.Background()
+	svc1, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, DeviceID: "dev-kept-origin", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc1.Login(ctx, state.LoginRequest{
+		ServerURL: srv.URL(), Email: fakeserver.Email, MasterPassword: []byte(fakeserver.Password),
+	}); err != nil {
+		t.Fatalf("Login: %v", err)
+	}
+	// Someone holding the user's files puts a token another server issued
+	// under this account.
+	sec["access_token:"+fakeserver.UserID] = `{"v":1,"origin":"https://vault.example.com","token":"foreign","expiry":"2999-01-01T00:00:00Z"}`
+
+	svc2, err := state.NewService(state.ServiceConfig{
+		Store: st, Secrets: sec, AccountID: fakeserver.UserID,
+		DeviceID: "dev-kept-origin", DeviceName: "GoVault", DeviceType: 2, HTTPClient: srv.Client(),
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc2.UnlockWithPassword(ctx, []byte(fakeserver.Password)); err != nil {
+		t.Fatalf("UnlockWithPassword: %v", err)
+	}
+	if err := svc2.SyncNow(ctx); err != nil {
+		t.Fatalf("SyncNow: %v", err)
+	}
+	if n := srv.GrantCount("refresh_token"); n != 1 {
+		t.Fatalf("refresh_token grants = %d, want 1: the foreign token must not be used", n)
+	}
+	for _, r := range srv.Requests() {
+		if strings.Contains(r.Auth, "foreign") {
+			t.Fatalf("%s %s carried the foreign access token", r.Method, r.Path)
+		}
 	}
 }

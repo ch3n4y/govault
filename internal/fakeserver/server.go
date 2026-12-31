@@ -93,6 +93,17 @@ type Config struct {
 	// StrictRefresh enforces issuing client_id matching and single-use
 	// refresh token rotation on grant_type=refresh_token.
 	StrictRefresh bool
+	// RejectRefresh answers grant_type=refresh_token with 400 invalid_grant,
+	// as Vaultwarden does for an SSO session whose identity provider
+	// issued no refresh token (src/sso.rs exchange_refresh_token).
+	RejectRefresh bool
+	// TrustedDevice turns on Trusted Device Encryption for SSO sign-ins:
+	// the token answers TrustedDeviceOption with hasMasterPassword, and
+	// ApprovingDevice says another of the user's devices can approve this
+	// one. A device whose keys were registered gets them back in the token.
+	TrustedDevice bool
+	// ApprovingDevice is TrustedDeviceOption.hasLoginApprovingDevice.
+	ApprovingDevice bool
 }
 
 type ssoCodeRecord struct {
@@ -107,31 +118,34 @@ type Server struct {
 	prefix string
 	cfg    Config
 
-	mu            sync.Mutex
-	http          *httptest.Server
-	email         string
-	kdfSalt       string
-	keys          *keys
-	attachment    []byte
-	requests      []Request
-	tokens        map[string]string // access token -> grant type
-	refresh       map[string]string // refresh token -> issuing client_id
-	ssoCodes      map[string]ssoCodeRecord
-	rejectNext    bool
-	tokenSeq      int
-	emailSends    int
-	deviceSends   int
-	knownDevices  map[string]bool
-	revision      time.Time
-	userKeyID     string
-	items         []obj
-	blobPuts      []http.Header
-	moves         int
-	renewals      int
-	folders       []obj
-	blobs         map[string][]byte
-	idSeq         int
-	kdfIterations int
+	mu             sync.Mutex
+	http           *httptest.Server
+	email          string
+	kdfSalt        string
+	keys           *keys
+	attachment     []byte
+	requests       []Request
+	tokens         map[string]string // access token -> grant type
+	refresh        map[string]string // refresh token -> issuing client_id
+	ssoCodes       map[string]ssoCodeRecord
+	rejectNext     bool
+	tokenSeq       int
+	emailSends     int
+	deviceSends    int
+	knownDevices   map[string]bool
+	revision       time.Time
+	userKeyID      string
+	items          []obj
+	blobPuts       []http.Header
+	moves          int
+	renewals       int
+	folders        []obj
+	blobs          map[string][]byte
+	idSeq          int
+	kdfIterations  int
+	deviceKeys     map[string]deviceKeysRecord
+	authRequests   map[string]*authRequestRecord
+	authRequestSeq int
 }
 
 // Option configures a server before it starts.
@@ -166,6 +180,8 @@ func start(useTLS bool, opts []Option) *Server {
 		refresh:       map[string]string{},
 		ssoCodes:      map[string]ssoCodeRecord{},
 		revision:      revised,
+		deviceKeys:    map[string]deviceKeysRecord{},
+		authRequests:  map[string]*authRequestRecord{},
 	}
 	for _, o := range opts {
 		o(s)
@@ -319,6 +335,8 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.attachmentData(w, path)
 	case strings.HasPrefix(path, "/blob/"):
 		s.azureBlob(w, r, path)
+	case r.Method == http.MethodPost && path == "/api/auth-requests":
+		s.createAuthRequest(w, r)
 	case strings.HasPrefix(path, "/api/"):
 		if !s.authorized(w, r) {
 			return
@@ -390,6 +408,10 @@ func (s *Server) api(w http.ResponseWriter, r *http.Request, path string) {
 		writeJSON(w, 200, obj{"data": s.orgCollections(), "object": "list", "continuationToken": nil})
 	case r.Method == http.MethodGet && len(parts) == 5 && parts[1] == "ciphers" && parts[3] == "attachment":
 		s.attachmentMeta(w, parts[2], parts[4])
+	case r.Method == http.MethodGet && len(parts) == 3 && parts[1] == "auth-requests":
+		s.getAuthRequest(w, parts[2])
+	case r.Method == http.MethodPut && len(parts) == 4 && parts[1] == "devices" && parts[3] == "keys":
+		s.putDeviceKeys(w, r, parts[2])
 	default:
 		if !s.write(w, r, parts) {
 			writeJSON(w, 404, obj{"message": "Not found"})
@@ -548,11 +570,18 @@ func (s *Server) token(w http.ResponseWriter, r *http.Request) {
 		case "force_reset":
 			resp["ForcePasswordReset"] = true
 		}
+		if cfg.TrustedDevice {
+			s.addTrustedDeviceOption(resp, f.Get("deviceIdentifier"), cfg.ApprovingDevice)
+		}
 		writeJSON(w, 200, resp)
 	case "refresh_token":
 		rt := f.Get("refresh_token")
 		reqClient := f.Get("client_id")
 		cfg := s.config()
+		if cfg.RejectRefresh {
+			writeJSON(w, 400, obj{"error": "invalid_grant", "error_description": "Invalid refresh token"})
+			return
+		}
 		s.mu.Lock()
 		issuedClient, ok := s.refresh[rt]
 		if ok && cfg.StrictRefresh {

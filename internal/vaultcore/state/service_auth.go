@@ -121,6 +121,14 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) error {
 			return err
 		}
 	}
+	// Keep the token for the next run, so a sign-in that cannot renew
+	// still syncs after a restart until it expires. Not keeping it is no
+	// reason to refuse a sign-in that is otherwise complete.
+	s.secretMu.Lock()
+	if s.attemptGen() == gen {
+		_ = s.saveAccessToken(accountID, snap.ServerURL, tok.AccessToken, accessExpiry(tok))
+	}
+	s.secretMu.Unlock()
 	if s.cfg.Secrets != nil && tok.TwoFactorToken != "" {
 		_ = s.cfg.Secrets.Set(rememberKey, tok.TwoFactorToken)
 	}
@@ -140,6 +148,8 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) error {
 	s.snapshot = snap
 	s.apiClient = client
 	s.accessToken = tok.AccessToken
+	s.releaseHeldAccessTokenLocked()
+	s.clearTDELocked()
 	s.localOnly = false
 	s.credsUnsaved = false
 	s.userKey = userKey
@@ -197,7 +207,8 @@ func (s *Service) LoginSSO(ctx context.Context, req SSOLoginRequest) error {
 		return err
 	}
 
-	if err := checkSSODecryptionSupport(tok); err != nil {
+	tde, err := checkSSODecryptionSupport(tok)
+	if err != nil {
 		return err
 	}
 	sub, err := api.TokenSubject(tok.AccessToken)
@@ -269,6 +280,27 @@ func (s *Service) LoginSSO(ctx context.Context, req SSOLoginRequest) error {
 	prevStatus, err := s.commitSSODurable(gen, client, accountID, serverURL, email, snap, tok)
 	if err != nil {
 		return err
+	}
+
+	// Trusted Device Encryption: the vault stays locked until the master
+	// password or another of the user's devices unlocks it. A device that
+	// was approved before unlocks itself with the keys the server sent.
+	if tde != nil {
+		hasMasterPassword := tok.UserDecryptionOptions != nil && tok.UserDecryptionOptions.HasMasterPassword
+		s.mu.Lock()
+		if s.sessionGen == gen+1 && s.status == StatusLocked {
+			s.tde = &tdeSignIn{
+				approvingDevice:     tde.HasLoginApprovingDevice,
+				masterPassword:      hasMasterPassword,
+				token:               tok.AccessToken,
+				encryptedPrivateKey: tde.EncryptedPrivateKey,
+				encryptedUserKey:    tde.EncryptedUserKey,
+			}
+		}
+		s.mu.Unlock()
+		if s.tdeUnlockWithDeviceKey(gen + 1) {
+			return nil
+		}
 	}
 
 	// Only notify if an unlocked session was actually left; on normal SSO
@@ -352,6 +384,10 @@ func (s *Service) commitSSODurable(gen uint64, client *api.Client, accountID, se
 			return StatusLoggedOut, errors.Join(err, restoreSecrets(), restoreSnap())
 		}
 	}
+	// Best effort, like the two-factor token below: the kept access token
+	// is what lets the next run sync with this SSO sign-in, which cannot
+	// renew, but failing to keep it is no reason to fail the sign-in.
+	_ = s.saveAccessToken(accountID, snap.ServerURL, tok.AccessToken, accessExpiry(tok))
 
 	s.mu.Lock()
 	if s.sessionGen != gen {
@@ -361,6 +397,7 @@ func (s *Service) commitSSODurable(gen uint64, client *api.Client, accountID, se
 	prevStatus := s.status
 	s.stopRealtimeLocked()
 	s.endSessionLocked()
+	s.clearTDELocked()
 	if s.userKey != nil {
 		s.userKey.Zero()
 		s.userKey = nil
@@ -369,6 +406,10 @@ func (s *Service) commitSSODurable(gen uint64, client *api.Client, accountID, se
 	s.accountID = accountID
 	s.snapshot = snap
 	s.apiClient = client
+	// The sign-in's token outlives the locked status: unlocking is what
+	// starts the session, and unblocking it must not cost a renewal an
+	// SSO session may not be able to make.
+	s.holdAccessTokenLocked(accountID, tok.AccessToken)
 	s.localOnly = false
 	s.credsUnsaved = false
 	s.status = StatusLocked
@@ -380,24 +421,38 @@ func (s *Service) commitSSODurable(gen uint64, client *api.Client, accountID, se
 	return prevStatus, nil
 }
 
-func checkSSODecryptionSupport(tok *api.TokenResponse) error {
+// checkSSODecryptionSupport refuses sign-ins GoVault cannot unlock and
+// returns the Trusted Device Encryption option when the server offered
+// one: the vault then stays locked until the master password or another of
+// the user's devices unlocks it.
+func checkSSODecryptionSupport(tok *api.TokenResponse) (*api.TrustedDeviceOption, error) {
 	if tok == nil {
-		return nil
+		return nil, nil
 	}
 	if tok.ForcePasswordReset {
-		return ErrSSOForcePasswordReset
-	}
-	if tok.UserDecryptionOptions == nil || tok.UserDecryptionOptions.HasMasterPassword {
-		return nil
+		return nil, ErrSSOForcePasswordReset
 	}
 	opt := tok.UserDecryptionOptions
-	if opt.KeyConnectorOption != nil {
-		return ErrSSOKeyConnectorUnsupported
+	if opt == nil {
+		return nil, nil
 	}
-	if opt.TrustedDeviceOption != nil {
-		return ErrSSOTrustedDeviceUnsupported
+	if opt.KeyConnectorOption != nil && !opt.HasMasterPassword {
+		return nil, ErrSSOKeyConnectorUnsupported
 	}
-	return ErrSSOMasterPasswordRequired
+	tde := opt.TrustedDeviceOption
+	if tde == nil {
+		if opt.HasMasterPassword {
+			return nil, nil
+		}
+		return nil, ErrSSOMasterPasswordRequired
+	}
+	// Trusted Device Encryption: another of the user's devices approves
+	// this one, or the master password unlocks it here. Approval by an
+	// organization admin (Bitwarden's account recovery) is not supported.
+	if !opt.HasMasterPassword && !tde.HasLoginApprovingDevice {
+		return nil, ErrSSOTrustedDeviceUnsupported
+	}
+	return tde, nil
 }
 
 func (s *Service) SendEmailTwoFactorCode(ctx context.Context, req LoginRequest) error {

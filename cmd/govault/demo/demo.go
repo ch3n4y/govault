@@ -170,6 +170,19 @@ func (s *Service) UnlockWithUserKey(_ context.Context, _ *crypto.SymmetricKey) e
 	return nil
 }
 
+func (s *Service) DeviceApprovalOptions() (state.DeviceApprovalOptions, bool) {
+	return state.DeviceApprovalOptions{}, false
+}
+
+func (s *Service) BeginDeviceApproval(context.Context) (*state.DeviceApprovalRequest, error) {
+	return nil, state.ErrDeviceApprovalUnavailable
+}
+
+func (s *Service) PollDeviceApproval(context.Context) error {
+	return state.ErrDeviceApprovalUnavailable
+}
+
+func (s *Service) CancelDeviceApproval()                          {}
 func (s *Service) EnableBiometricUnlock(store.SecretStore) error  { return nil }
 func (s *Service) DisableBiometricUnlock(store.SecretStore) error { return nil }
 

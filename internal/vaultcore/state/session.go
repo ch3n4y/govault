@@ -3,11 +3,21 @@ package state
 import (
 	"context"
 	"errors"
+	"net/http"
 
 	"github.com/txchen/govault/internal/vaultcore/api"
 	"github.com/txchen/govault/internal/vaultcore/crypto"
 	"github.com/txchen/govault/internal/vaultcore/store"
 )
+
+// refusedRefresh reports whether err is the identity service refusing the
+// refresh token itself (OAuth invalid_grant). The sign-in is then over and
+// only signing in again renews it: Vaultwarden answers this for an SSO
+// session whose identity provider issued no refresh token.
+func refusedRefresh(err error) bool {
+	var apiErr *api.APIError
+	return errors.As(err, &apiErr) && apiErr.StatusCode == http.StatusBadRequest && apiErr.Code == "invalid_grant"
+}
 
 // op is one network operation bound to the session that started it. It keeps
 // that session's client, account and keys, so a lock, logout or account
@@ -164,21 +174,27 @@ func (o *op) refreshAfter(ctx context.Context, stale string) (string, error) {
 	}
 	resp, err := o.client.RefreshToken(ctx, refreshTok)
 	if err != nil {
+		if refusedRefresh(err) {
+			return "", ErrSignInRequired
+		}
 		return "", err
 	}
 
 	// Keychain writes can be slow or interactive, so they run outside s.mu.
 	// secretMu orders them with logout, which advances the session first.
 	var saveErr error
-	if resp.RefreshToken != "" {
-		o.s.secretMu.Lock()
-		if !o.current() {
-			o.s.secretMu.Unlock()
-			return "", ErrLocked
-		}
-		saveErr = o.s.saveRefreshToken(o.accountID, o.snap.ServerURL, resp.RefreshToken)
+	o.s.secretMu.Lock()
+	if !o.current() {
 		o.s.secretMu.Unlock()
+		return "", ErrLocked
 	}
+	if resp.RefreshToken != "" {
+		saveErr = o.s.saveRefreshToken(o.accountID, o.snap.ServerURL, resp.RefreshToken)
+	}
+	// The renewed token is kept for the next run too, so a session that
+	// cannot renew again still opens online.
+	_ = o.s.saveAccessToken(o.accountID, o.snap.ServerURL, resp.AccessToken, accessExpiry(resp))
+	o.s.secretMu.Unlock()
 
 	o.s.mu.Lock()
 	defer o.s.mu.Unlock()

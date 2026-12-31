@@ -808,9 +808,19 @@ errorDifferentAccount: Este login é de uma conta diferente da do cofre neste di
 errorSSOMasterPasswordRequired: Esta conta SSO ainda não tem uma senha principal. Defina uma primeiro no cofre web.
 errorSSOForcePasswordReset: Sua organização exige a redefinição da senha principal. Redefina-a primeiro no cofre web.
 errorSSOKeyConnectorUnsupported: SSO com Key Connector ainda não é compatível.
-errorSSOTrustedDeviceUnsupported: SSO com criptografia de dispositivo confiável ainda não é compatível.
+errorSSOTrustedDeviceUnsupported: Este login precisa da aprovação do administrador da sua organização, que o GoVault ainda não suporta.
 errorSSOCallbackPortUnavailable: Não foi possível iniciar o retorno local de SSO (as portas 8065–8070 estão em uso).
 errorSSOStateMismatch: Não foi possível verificar o retorno do SSO. Tente entrar novamente.
+deviceApprovalTitle: Aprovação do dispositivo necessária
+deviceApprovalSubtitle: Escolha como desbloquear este login.
+approveFromOtherDevice: Aprovar no seu outro dispositivo
+useMasterPassword: Usar senha mestra
+deviceApprovalWaitingTitle: Aguardando aprovação
+deviceApprovalWaitingDetail: Aprove este login em outro dispositivo em que você esteja conectado.
+deviceApprovalPhraseLabel: Frase de impressão digital
+deviceApprovalPhraseHint: Verifique se o outro dispositivo mostra a mesma frase.
+deviceApprovalDenied: O outro dispositivo negou este login. Tente novamente.
+deviceApprovalExpired: A solicitação de aprovação expirou. Tente novamente.
 errorAccountChanged: A conta mudou desde a confirmação. Tente novamente.
 errorSnapshotNotUpdated: O servidor tem a alteração, mas a cópia neste dispositivo não pôde ser atualizada. Sincronize para atualizar.
 errorSealedField: Este item contém dados criptografados que o GoVault não pode copiar para uma nova chave.

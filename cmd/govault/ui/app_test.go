@@ -90,6 +90,16 @@ type mockVaultService struct {
 	ssoCommitted chan struct{}
 	// saveGate, when set, holds SaveCipher until it is closed.
 	saveGate chan struct{}
+
+	// Trusted Device Encryption: the choices offered, and the answers
+	// PollDeviceApproval gives in order (nil unlocks the vault).
+	approvalOpts     state.DeviceApprovalOptions
+	approvalOK       bool
+	approvalReq      state.DeviceApprovalRequest
+	approvalBeginErr error
+	approvalPollErrs []error
+	approvalPolls    int
+	approvalCancels  int
 }
 
 func newMockVaultService(initial state.LockStatus) *mockVaultService {
@@ -292,6 +302,49 @@ func (m *mockVaultService) UnlockWithUserKey(_ context.Context, _ *crypto.Symmet
 	defer m.mu.Unlock()
 	m.status = state.StatusUnlocked
 	return nil
+}
+
+// DeviceApprovalOptions reports the Trusted Device Encryption choices the
+// test configured.
+func (m *mockVaultService) DeviceApprovalOptions() (state.DeviceApprovalOptions, bool) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.approvalOpts, m.approvalOK
+}
+
+func (m *mockVaultService) BeginDeviceApproval(context.Context) (*state.DeviceApprovalRequest, error) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if m.approvalBeginErr != nil {
+		return nil, m.approvalBeginErr
+	}
+	req := m.approvalReq
+	if req.ID == "" {
+		req = state.DeviceApprovalRequest{ID: "req-1", Phrase: "alpha-bravo-charlie-delta-echo"}
+	}
+	return &req, nil
+}
+
+func (m *mockVaultService) PollDeviceApproval(context.Context) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.approvalPolls++
+	if len(m.approvalPollErrs) == 0 {
+		return state.ErrDeviceApprovalPending
+	}
+	err := m.approvalPollErrs[0]
+	m.approvalPollErrs = m.approvalPollErrs[1:]
+	if err == nil {
+		m.status = state.StatusUnlocked
+		m.approvalOK = false
+	}
+	return err
+}
+
+func (m *mockVaultService) CancelDeviceApproval() {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.approvalCancels++
 }
 
 func (m *mockVaultService) EnableBiometricUnlock(_ store.SecretStore) error  { return nil }

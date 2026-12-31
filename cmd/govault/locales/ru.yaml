@@ -808,9 +808,19 @@ errorDifferentAccount: Этот вход относится к другому а
 errorSSOMasterPasswordRequired: Для этого аккаунта SSO ещё не задан мастер-пароль. Сначала задайте его в веб-хранилище.
 errorSSOForcePasswordReset: Ваша организация требует сбросить мастер-пароль. Сначала сбросьте его в веб-хранилище.
 errorSSOKeyConnectorUnsupported: Вход через SSO с Key Connector пока не поддерживается.
-errorSSOTrustedDeviceUnsupported: Вход через SSO с шифрованием доверенных устройств пока не поддерживается.
+errorSSOTrustedDeviceUnsupported: Этот вход требует одобрения администратора организации, которое GoVault пока не поддерживает.
 errorSSOCallbackPortUnavailable: Не удалось запустить локальный обработчик SSO (порты 8065–8070 заняты).
 errorSSOStateMismatch: Не удалось проверить ответ SSO. Попробуйте войти снова.
+deviceApprovalTitle: Требуется одобрение устройства
+deviceApprovalSubtitle: Выберите, как разблокировать этот вход.
+approveFromOtherDevice: Одобрить на другом устройстве
+useMasterPassword: Использовать мастер-пароль
+deviceApprovalWaitingTitle: Ожидание одобрения
+deviceApprovalWaitingDetail: Одобрите этот вход на другом устройстве, где вы вошли в аккаунт.
+deviceApprovalPhraseLabel: Фраза отпечатка
+deviceApprovalPhraseHint: Убедитесь, что на другом устройстве показана та же фраза.
+deviceApprovalDenied: Другое устройство отклонило этот вход. Попробуйте снова.
+deviceApprovalExpired: Срок запроса на одобрение истёк. Попробуйте снова.
 errorAccountChanged: Аккаунт изменился после подтверждения. Повторите попытку.
 errorSnapshotNotUpdated: Сервер сохранил изменение, но локальную копию обновить не удалось. Синхронизируйте для обновления.
 errorSealedField: Этот элемент содержит зашифрованные данные, которые GoVault не может перенести под новый ключ.

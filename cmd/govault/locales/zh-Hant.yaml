@@ -808,9 +808,19 @@ errorDifferentAccount: 目前登入的帳戶與此裝置上的密碼庫不符。
 errorSSOMasterPasswordRequired: 此 SSO 帳戶尚未設定主密碼。請先在網頁端密碼庫中設定主密碼。
 errorSSOForcePasswordReset: 您的組織要求重設主密碼。請先在網頁端密碼庫中重設主密碼。
 errorSSOKeyConnectorUnsupported: 暫不支援搭配 Key Connector 使用 SSO。
-errorSSOTrustedDeviceUnsupported: 暫不支援搭配受信任裝置加密使用 SSO。
+errorSSOTrustedDeviceUnsupported: 此次登入需要組織管理員核准，GoVault 尚未支援。
 errorSSOCallbackPortUnavailable: 無法啟動本機 SSO 回呼監聽（連接埠 8065–8070 均被佔用）。
 errorSSOStateMismatch: 無法驗證 SSO 回呼狀態，請重新嘗試登入。
+deviceApprovalTitle: 需要裝置核准
+deviceApprovalSubtitle: 選擇解鎖此次登入的方式。
+approveFromOtherDevice: 從其他裝置核准
+useMasterPassword: 使用主密碼
+deviceApprovalWaitingTitle: 等待其他裝置核准
+deviceApprovalWaitingDetail: 請在其他已登入 GoVault 的裝置上核准此次登入。
+deviceApprovalPhraseLabel: 指紋短語
+deviceApprovalPhraseHint: 請確認另一部裝置顯示的是相同短語。
+deviceApprovalDenied: 另一部裝置拒絕了此次登入。請重試。
+deviceApprovalExpired: 核准要求已過期。請重試。
 errorAccountChanged: 自確認以來帳戶已變更，請重試。
 errorSnapshotNotUpdated: 伺服器已儲存變更，但無法更新此裝置上的副本。請同步以重新整理。
 errorSealedField: 此項目包含加密資料，GoVault 無法將其複製至新金鑰下。

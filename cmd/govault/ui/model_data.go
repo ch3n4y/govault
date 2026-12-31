@@ -90,6 +90,9 @@ func (m *AppModel) syncNow(silent, retryDeferred bool) {
 				case errors.Is(err, state.ErrSignInRequired):
 					m.SyncState.Set(SyncAuthExpired)
 					m.LocalOnly.Set(true)
+					if !silent {
+						m.ShowToast(ui.ToastWarning, locales.SessionExpired(m.Scope), locales.SessionExpiredToastDetail(m.Scope))
+					}
 				case errors.Is(err, api.ErrUnauthorized):
 					m.SyncState.Set(SyncAuthExpired)
 					if !silent {

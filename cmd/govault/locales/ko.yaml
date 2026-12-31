@@ -808,9 +808,19 @@ errorDifferentAccount: 이 기기의 보관함과 다른 계정으로 로그인�
 errorSSOMasterPasswordRequired: 이 SSO 계정에는 아직 마스터 비밀번호가 설정되어 있지 않습니다. 먼저 웹 보관함에서 설정하세요.
 errorSSOForcePasswordReset: 조직에서 마스터 비밀번호 재설정을 요구합니다. 먼저 웹 보관함에서 마스터 비밀번호를 재설정하세요.
 errorSSOKeyConnectorUnsupported: Key Connector를 사용하는 SSO는 아직 지원하지 않습니다.
-errorSSOTrustedDeviceUnsupported: 신뢰할 수 있는 기기 암호화를 사용하는 SSO는 아직 지원하지 않습니다.
+errorSSOTrustedDeviceUnsupported: 이 로그인은 조직 관리자의 승인이 필요하며 GoVault는 아직 지원하지 않습니다.
 errorSSOCallbackPortUnavailable: 로컬 SSO 콜백 리스너를 시작할 수 없습니다(포트 8065–8070 사용 중).
 errorSSOStateMismatch: SSO 콜백을 확인할 수 없습니다. 다시 로그인해 보세요.
+deviceApprovalTitle: 기기 승인이 필요합니다
+deviceApprovalSubtitle: 이 로그인의 잠금을 해제할 방법을 선택하세요.
+approveFromOtherDevice: 다른 기기에서 승인
+useMasterPassword: 마스터 비밀번호 사용
+deviceApprovalWaitingTitle: 승인을 기다리는 중
+deviceApprovalWaitingDetail: 로그인되어 있는 다른 기기에서 이 로그인을 승인하세요.
+deviceApprovalPhraseLabel: 지문 문구
+deviceApprovalPhraseHint: 다른 기기에 같은 문구가 표시되는지 확인하세요.
+deviceApprovalDenied: 다른 기기에서 이 로그인을 거부했습니다. 다시 시도하세요.
+deviceApprovalExpired: 승인 요청이 만료되었습니다. 다시 시도하세요.
 errorAccountChanged: 확인 이후 계정이 변경되었습니다. 다시 시도하세요.
 errorSnapshotNotUpdated: 서버에는 변경 사항이 저장되었지만 이 기기의 사본을 업데이트하지 못했습니다. 동기화하여 새로 고치세요.
 errorSealedField: 이 항목에는 GoVault가 새 키로 복사할 수 없는 암호화 데이터가 포함되어 있습니다.

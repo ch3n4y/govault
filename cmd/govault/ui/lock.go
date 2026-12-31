@@ -13,6 +13,11 @@ import (
 )
 
 func LockView(cx *core.Scope, m *AppModel) core.Node {
+	// An SSO sign-in that another device can approve shows its own screen
+	// until the user picks the master password instead.
+	if p := m.DeviceApproval.Get(); p != nil && !p.UsePassword {
+		return deviceApprovalView(cx, m, p)
+	}
 	cx.Effect(func() {
 		_ = m.sshApproval.Get()
 		if m.MainWinVisible.Get() && !m.LockAutoFired && m.biometricUnlockReady() && m.Prefs.Get().AutoPromptBiometric {
@@ -66,6 +71,28 @@ func LockView(cx *core.Scope, m *AppModel) core.Node {
 		},
 		sshUnlockNotice(m),
 		core.Dynamic(func(cx *core.Scope) core.Node { return lockCredentialForm(cx, m) }),
+		core.Show{
+			When: func() bool {
+				p := m.DeviceApproval.Get()
+				if p == nil || !p.UsePassword {
+					return false
+				}
+				opts, ok := m.Core.DeviceApprovalOptions()
+				return ok && opts.OtherDevice
+			},
+			Then: func(cx *core.Scope) core.Node {
+				return ui.Button{
+					TestID:   "lock-device-approval",
+					Text:     locales.ApproveFromOtherDevice(cx),
+					Icon:     lucide.MonitorSmartphone,
+					Variant:  ui.ButtonSecondary,
+					Size:     ui.SizeLarge,
+					Disabled: m.LockBusy.Get,
+					Style:    core.Style{Width: core.Pct(100)},
+					OnPress:  m.backToDeviceApproval,
+				}
+			},
+		},
 		core.Show{
 			When: func() bool { return m.LockError.Get() != "" },
 			Then: func(cx *core.Scope) core.Node { return errorBanner("lock-error", m.LockError.Get) },

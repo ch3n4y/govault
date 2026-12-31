@@ -1223,9 +1223,19 @@ errorDifferentAccount: This signs in to a different account than the vault on th
 errorSSOMasterPasswordRequired: This SSO account does not have a master password yet. Set one in the web vault first.
 errorSSOForcePasswordReset: Your organization requires a master password reset. Reset your master password in the web vault first.
 errorSSOKeyConnectorUnsupported: SSO with Key Connector is not supported yet.
-errorSSOTrustedDeviceUnsupported: SSO with Trusted Device Encryption is not supported yet.
+errorSSOTrustedDeviceUnsupported: This sign-in needs approval from your organization's admin, which GoVault does not support yet.
 errorSSOCallbackPortUnavailable: Could not start the local SSO callback listener (ports 8065–8070 are in use).
 errorSSOStateMismatch: The SSO callback could not be verified. Try signing in again.
+deviceApprovalTitle: Device approval required
+deviceApprovalSubtitle: Choose how to unlock this sign-in.
+approveFromOtherDevice: Approve from your other device
+useMasterPassword: Use master password
+deviceApprovalWaitingTitle: Waiting for approval
+deviceApprovalWaitingDetail: Approve this sign-in on another device where you are signed in.
+deviceApprovalPhraseLabel: Fingerprint phrase
+deviceApprovalPhraseHint: Check that the other device shows the same phrase.
+deviceApprovalDenied: The other device denied this sign-in. Try again.
+deviceApprovalExpired: The approval request expired. Try again.
 errorAccountChanged: The account changed since this was confirmed. Try again.
 errorSnapshotNotUpdated: The server has the change, but the copy on this device could not be updated. Sync to refresh it.
 errorSealedField: This item holds encrypted data GoVault cannot copy to a new key.

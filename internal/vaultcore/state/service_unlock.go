@@ -76,6 +76,13 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 			localOnly, client = true, nil
 		}
 	}
+	// A token kept from an earlier run answers the first requests, so an
+	// SSO sign-in, which cannot renew, still syncs after a restart. Read
+	// before taking s.mu: keychain reads can be slow or interactive.
+	var keptToken string
+	if !localOnly && s.cfg.Tokens == nil {
+		keptToken = s.loadAccessToken(snap.AccountID, snap.ServerURL)
+	}
 
 	s.mu.Lock()
 	if s.sessionGen != gen || s.logoutCleanup != nil || s.status == StatusLoggedOut {
@@ -86,6 +93,7 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 	}
 	s.stopRealtimeLocked()
 	s.startSessionLocked()
+	s.clearTDELocked()
 	if s.userKey != nil {
 		s.userKey.Zero()
 	}
@@ -93,6 +101,14 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 	s.snapshot = snap
 	s.apiClient = client
 	s.localOnly = localOnly
+	// Start where the sign-in left off: the token held in memory while the
+	// vault was locked, or the one kept for the next run, answers the
+	// first request without a renewal.
+	if !localOnly && s.cfg.Tokens == nil {
+		if s.accessToken = s.takeHeldAccessTokenLocked(snap.AccountID); s.accessToken == "" {
+			s.accessToken = keptToken
+		}
+	}
 	s.credsUnsaved = false
 	s.userKey = ownedKey
 	s.applyDataLocked(data)
@@ -191,7 +207,13 @@ func (s *Service) DisableBiometricUnlock(secrets store.SecretStore) error {
 
 func (s *Service) Lock() {
 	s.mu.Lock()
+	// The token stays with the signed-in account while it is locked, so
+	// unlocking resumes the same session instead of renewing one.
+	if s.status == StatusUnlocked && s.cfg.Tokens == nil {
+		s.holdAccessTokenLocked(s.accountID, s.accessToken)
+	}
 	s.endSessionLocked()
+	s.clearTDELocked()
 	s.stopRealtimeLocked()
 	if s.userKey != nil {
 		s.userKey.Zero()
@@ -235,6 +257,7 @@ func (s *Service) SwitchAccount(accountID string) (*SnapshotMeta, error) {
 	s.clearSessionEnrollmentLocked()
 	wasUnlocked := s.status == StatusUnlocked
 	s.endSessionLocked()
+	s.clearTDELocked()
 	s.stopRealtimeLocked()
 	if s.userKey != nil {
 		s.userKey.Zero()

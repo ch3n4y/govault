@@ -147,6 +147,10 @@ type AppModel struct {
 	// only one of the two shows at a time.
 	NewDevice *core.Signal[*NewDevicePrompt]
 
+	// DeviceApproval is the Trusted Device Encryption screen of an SSO
+	// sign-in: approving it from another device, or choosing the master
+	// password instead.
+	DeviceApproval   *core.Signal[*DeviceApprovalPrompt]
 	LockPassword     *core.Signal[string]
 	LockBusy         *core.Signal[bool]
 	LockError        *core.Signal[string]
@@ -352,6 +356,7 @@ func NewAppModel(app *core.Scope, coreSvc DesktopVault, hooks PlatformHooks) *Ap
 		LoginShowPW:         core.NewSignal(app, false),
 		SSOWaiting:          core.NewSignal(app, false),
 		TwoFactor:           core.NewSignal[*TwoFactorPrompt](app, nil),
+		DeviceApproval:      core.NewSignal[*DeviceApprovalPrompt](app, nil),
 		TwoFactorProvider:   core.NewSignal(app, api.TwoFactorAuthenticator),
 		TwoFactorCode:       core.NewSignal(app, ""),
 		TwoFactorRemember:   core.NewSignal(app, false),

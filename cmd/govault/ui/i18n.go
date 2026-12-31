@@ -354,6 +354,10 @@ func errorText(cx *core.Scope, err error) string {
 		return locales.ErrorSSOKeyConnectorUnsupported(cx)
 	case errors.Is(err, state.ErrSSOTrustedDeviceUnsupported):
 		return locales.ErrorSSOTrustedDeviceUnsupported(cx)
+	case errors.Is(err, state.ErrDeviceApprovalDenied):
+		return locales.DeviceApprovalDenied(cx)
+	case errors.Is(err, state.ErrDeviceApprovalExpired):
+		return locales.DeviceApprovalExpired(cx)
 	case errors.Is(err, state.ErrAccountChanged):
 		return locales.ErrorAccountChanged(cx)
 	case errors.Is(err, state.ErrSnapshotNotUpdated):

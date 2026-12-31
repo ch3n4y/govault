@@ -808,9 +808,19 @@ errorDifferentAccount: Esto inicia sesión en una cuenta distinta a la de la caj
 errorSSOMasterPasswordRequired: Esta cuenta SSO aún no tiene contraseña maestra. Configura una primero en la caja fuerte web.
 errorSSOForcePasswordReset: Tu organización requiere restablecer la contraseña maestra. Restablécela primero en la caja fuerte web.
 errorSSOKeyConnectorUnsupported: SSO con Key Connector aún no es compatible.
-errorSSOTrustedDeviceUnsupported: SSO con cifrado de dispositivo de confianza aún no es compatible.
+errorSSOTrustedDeviceUnsupported: Este inicio de sesión requiere la aprobación del administrador de tu organización, que GoVault aún no admite.
 errorSSOCallbackPortUnavailable: No se pudo iniciar la escucha local de SSO (los puertos 8065–8070 están en uso).
 errorSSOStateMismatch: No se pudo verificar la respuesta de SSO. Intenta iniciar sesión de nuevo.
+deviceApprovalTitle: Se requiere aprobación del dispositivo
+deviceApprovalSubtitle: Elige cómo desbloquear este inicio de sesión.
+approveFromOtherDevice: Aprobar desde tu otro dispositivo
+useMasterPassword: Usar contraseña maestra
+deviceApprovalWaitingTitle: Esperando aprobación
+deviceApprovalWaitingDetail: Aprueba este inicio de sesión en otro dispositivo donde hayas iniciado sesión.
+deviceApprovalPhraseLabel: Frase de huella digital
+deviceApprovalPhraseHint: Comprueba que el otro dispositivo muestre la misma frase.
+deviceApprovalDenied: El otro dispositivo denegó este inicio de sesión. Inténtalo de nuevo.
+deviceApprovalExpired: La solicitud de aprobación caducó. Inténtalo de nuevo.
 errorAccountChanged: La cuenta cambió desde que se confirmó. Inténtalo de nuevo.
 errorSnapshotNotUpdated: El servidor tiene el cambio, pero no se pudo actualizar la copia en este dispositivo. Sincroniza para actualizarla.
 errorSealedField: Este elemento contiene datos cifrados que GoVault no puede copiar a una nueva clave.

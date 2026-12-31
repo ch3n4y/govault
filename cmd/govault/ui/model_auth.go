@@ -323,7 +323,21 @@ func (m *AppModel) finishSSOLogin(serverURL string) {
 	m.SyncState.Set(SyncIdle)
 	m.LocalOnly.Set(false)
 	m.CredentialsNotSaved.Set(false)
+	if m.Core.Status() == state.StatusUnlocked {
+		// A trusted device: the SSO sign-in unlocked the vault with the
+		// keys the server holds for it, so there is nothing to approve.
+		m.DeviceApproval.Set(nil)
+		m.LockState.Set(state.StatusUnlocked)
+		m.Route.Set(RouteVault)
+		m.RefreshVaultData()
+		m.ResetIdleTimer()
+		m.ReleaseSecureInput()
+		return
+	}
 	m.LockState.Set(state.StatusLocked)
+	if opts, ok := m.Core.DeviceApprovalOptions(); ok && opts.OtherDevice {
+		m.DeviceApproval.Set(&DeviceApprovalPrompt{})
+	}
 	m.ReleaseSecureInput()
 }
 
@@ -756,6 +770,7 @@ func (m *AppModel) finishLogin(serverURL, email string) {
 	m.NewDevice.Set(nil)
 	m.TwoFactorCode.Set("")
 	m.TwoFactorNotice.Set("")
+	m.DeviceApproval.Set(nil)
 	// Who just signed in comes from the service, never from settings left
 	// by an earlier account.
 	acct := m.Core.Account()

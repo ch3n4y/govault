@@ -808,9 +808,19 @@ errorDifferentAccount: Cette connexion correspond à un autre compte que le coff
 errorSSOMasterPasswordRequired: Ce compte SSO n’a pas encore de mot de passe principal. Définissez-en un d’abord dans le coffre web.
 errorSSOForcePasswordReset: Votre organisation exige la réinitialisation du mot de passe principal. Réinitialisez-le d’abord dans le coffre web.
 errorSSOKeyConnectorUnsupported: La connexion SSO avec Key Connector n’est pas encore prise en charge.
-errorSSOTrustedDeviceUnsupported: La connexion SSO avec chiffrement d’appareil de confiance n’est pas encore prise en charge.
+errorSSOTrustedDeviceUnsupported: Cette connexion nécessite l’approbation de l’administrateur de votre organisation, que GoVault ne prend pas encore en charge.
 errorSSOCallbackPortUnavailable: Impossible de démarrer l’écoute locale SSO (les ports 8065–8070 sont utilisés).
 errorSSOStateMismatch: Impossible de vérifier le retour SSO. Essayez de vous reconnecter.
+deviceApprovalTitle: Approbation de l’appareil requise
+deviceApprovalSubtitle: Choisissez comment déverrouiller cette connexion.
+approveFromOtherDevice: Approuver depuis votre autre appareil
+useMasterPassword: Utiliser le mot de passe principal
+deviceApprovalWaitingTitle: En attente d’approbation
+deviceApprovalWaitingDetail: Approuvez cette connexion sur un autre appareil où vous êtes connecté.
+deviceApprovalPhraseLabel: Phrase d’empreinte
+deviceApprovalPhraseHint: Vérifiez que l’autre appareil affiche la même phrase.
+deviceApprovalDenied: L’autre appareil a refusé cette connexion. Réessayez.
+deviceApprovalExpired: La demande d’approbation a expiré. Réessayez.
 errorAccountChanged: Le compte a changé depuis la confirmation. Réessayez.
 errorSnapshotNotUpdated: Le serveur a enregistré la modification, mais la copie locale n’a pas pu être mise à jour. Synchronisez pour actualiser.
 errorSealedField: Cet élément contient des données chiffrées que GoVault ne peut pas copier vers une nouvelle clé.

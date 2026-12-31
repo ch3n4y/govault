@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/txchen/govault/internal/vaultcore/api"
 	"github.com/txchen/govault/internal/vaultcore/crypto"
@@ -305,4 +306,78 @@ func (s *Service) saveRefreshToken(accountID, serverURL, token string) error {
 		return err
 	}
 	return s.cfg.Secrets.Set(refreshTokenKeyPrefix+accountID, string(raw))
+}
+
+// boundAccessToken is the access token kept across runs: the identity
+// service that issued it and the moment it stops working.
+type boundAccessToken struct {
+	Version int       `json:"v"`
+	Origin  string    `json:"origin"`
+	Token   string    `json:"token"`
+	Expiry  time.Time `json:"expiry"`
+}
+
+// accessTokenRenewMargin is how long before its expiry a kept access token
+// stops being used, so a request never starts on one about to expire. The
+// CLI renews at the same margin (profile.renewMargin).
+const accessTokenRenewMargin = time.Minute
+
+// accessExpiry is when a token the server just issued stops working, from
+// its expires_in. A token with no lifetime is not kept.
+func accessExpiry(tok *api.TokenResponse) time.Time {
+	if tok == nil || tok.ExpiresIn <= 0 {
+		return time.Time{}
+	}
+	return time.Now().Add(time.Duration(tok.ExpiresIn) * time.Second).UTC()
+}
+
+// saveAccessToken keeps token for accountID until expiry, bound to the
+// identity service serverURL resolves to. Vaultwarden renews an SSO
+// session through its identity provider, which answers invalid_grant when
+// the provider issued no refresh token, so the token a sign-in obtained is
+// the only one the session will get: keeping it lets the next run sync
+// until it expires. A token without a lifetime is not kept.
+func (s *Service) saveAccessToken(accountID, serverURL, token string, expiry time.Time) error {
+	if s.cfg.Secrets == nil || accountID == "" {
+		return nil
+	}
+	origin := identityOrigin(serverURL)
+	if token == "" || expiry.IsZero() || origin == "" {
+		return s.cfg.Secrets.Delete(accessTokenKeyPrefix + accountID)
+	}
+	raw, err := json.Marshal(boundAccessToken{
+		Version: 1,
+		Origin:  origin,
+		Token:   token,
+		Expiry:  expiry.UTC(),
+	})
+	if err != nil {
+		return err
+	}
+	return s.cfg.Secrets.Set(accessTokenKeyPrefix+accountID, string(raw))
+}
+
+// loadAccessToken returns the kept access token for accountID when it was
+// issued by serverURL's identity service and still has time left. A
+// missing, unreadable, foreign or expired record is not an error: the
+// session simply renews, or asks to sign in again.
+func (s *Service) loadAccessToken(accountID, serverURL string) string {
+	if s.cfg.Secrets == nil || accountID == "" {
+		return ""
+	}
+	raw, ok, err := s.cfg.Secrets.Get(accessTokenKeyPrefix + accountID)
+	if err != nil || !ok || raw == "" {
+		return ""
+	}
+	var bound boundAccessToken
+	if json.Unmarshal([]byte(raw), &bound) != nil || bound.Version != 1 || bound.Token == "" {
+		return ""
+	}
+	if want := identityOrigin(serverURL); want == "" || bound.Origin != want {
+		return ""
+	}
+	if !time.Now().Add(accessTokenRenewMargin).Before(bound.Expiry) {
+		return ""
+	}
+	return bound.Token
 }

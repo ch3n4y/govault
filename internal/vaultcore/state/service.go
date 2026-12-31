@@ -17,7 +17,14 @@ import (
 
 const (
 	refreshTokenKeyPrefix = "refresh_token:"
-	userKeyPrefix         = "userkey:"
+	// accessTokenKeyPrefix keeps the current access token across runs, so
+	// a sign-in that cannot renew (an SSO session on Vaultwarden) still
+	// syncs after GoVault restarts, until the token expires.
+	accessTokenKeyPrefix = "access_token:"
+	// deviceKeyPrefix keeps the trusted-device key of an SSO sign-in that
+	// another device approved, so the next sign-in needs no approval.
+	deviceKeyPrefix = "device_key:"
+	userKeyPrefix   = "userkey:"
 
 	twoFactorRememberPrefix = "twofactor_remember:"
 )
@@ -100,6 +107,43 @@ type Service struct {
 	// unsavedRefresh holds a refresh token the server issued but the
 	// secret store could not save, for the rest of the session.
 	unsavedRefresh string
+	// heldAccessToken is the access token of the signed-in account kept
+	// in memory while the vault is locked, for heldAccessAccount. An SSO
+	// sign-in is given its token before the master password unlocks the
+	// vault, and Vaultwarden renews an SSO session through the identity
+	// provider, which may refuse (invalid_grant): dropping the token left
+	// the session with nothing but a renewal it cannot make.
+	heldAccessToken   string
+	heldAccessAccount string
+	// tde is the Trusted Device Encryption state of an SSO sign-in whose
+	// vault is still locked (see device_approval.go).
+	tde *tdeSignIn
+}
+
+// holdAccessTokenLocked keeps token for the account it was issued to, so
+// the next session of that account starts with it. The caller holds s.mu.
+func (s *Service) holdAccessTokenLocked(accountID, token string) {
+	if accountID == "" || token == "" {
+		return
+	}
+	s.heldAccessToken, s.heldAccessAccount = token, accountID
+}
+
+// releaseHeldAccessTokenLocked forgets the kept token, for a signed-out
+// account or a sign-in that supplies its own. The caller holds s.mu.
+func (s *Service) releaseHeldAccessTokenLocked() {
+	s.heldAccessToken, s.heldAccessAccount = "", ""
+}
+
+// takeHeldAccessTokenLocked returns the kept token for accountID, if one
+// was held for it, and forgets it. The caller holds s.mu.
+func (s *Service) takeHeldAccessTokenLocked(accountID string) string {
+	if accountID == "" || s.heldAccessAccount != accountID {
+		return ""
+	}
+	token := s.heldAccessToken
+	s.releaseHeldAccessTokenLocked()
+	return token
 }
 
 var _ VaultService = (*Service)(nil)
