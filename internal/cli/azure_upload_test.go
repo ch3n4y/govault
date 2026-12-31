@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 // On a server that stores attachments in Azure, as Bitwarden's cloud

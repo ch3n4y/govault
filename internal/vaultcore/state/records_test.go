@@ -12,8 +12,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // Recorded SDK vectors: bitwarden/sdk-internal@69320d3, crates/bitwarden-vault/src/cipher/{bank_account,drivers_license,passport}.rs.

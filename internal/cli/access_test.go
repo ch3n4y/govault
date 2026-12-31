@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 func itemOf(t *testing.T, out string) map[string]any {

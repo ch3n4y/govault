@@ -19,8 +19,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/keyring"
-	"github.com/txchen/govault/internal/vaultcore/profile"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
 
 // Environment is everything gv reads from and writes to the outside

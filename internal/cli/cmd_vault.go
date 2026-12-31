@@ -10,12 +10,12 @@ import (
 	"strings"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/gen"
-	"github.com/txchen/govault/internal/vaultcore/privatefile"
-	"github.com/txchen/govault/internal/vaultcore/profile"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/totp"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/privatefile"
+	"github.com/ch3n4y/govault/internal/vaultcore/profile"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/totp"
 )
 
 var (

@@ -8,8 +8,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // vaultwardenCipherData mirrors CipherData in Vaultwarden 1.37.5

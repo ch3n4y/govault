@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/realtime"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/realtime"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 func TestService_StaleSyncCannotCrossSessions(t *testing.T) {

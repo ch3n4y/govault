@@ -1,6 +1,6 @@
 package state
 
-import "github.com/txchen/govault/internal/vaultcore/api"
+import "github.com/ch3n4y/govault/internal/vaultcore/api"
 
 // hidesPassword is the item's own viewPassword: false hides, and so does an
 // organization item whose permissions the server did not state.

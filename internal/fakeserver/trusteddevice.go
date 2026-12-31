@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // deviceKeysRecord is what a device registered with

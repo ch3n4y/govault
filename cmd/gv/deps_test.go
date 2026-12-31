@@ -11,7 +11,7 @@ import (
 // so it runs on hosts with no display or GUI libraries.
 var forbidden = []string{
 	"github.com/nsgo-dev/",
-	"github.com/txchen/govault/cmd/govault",
+	"github.com/ch3n4y/govault/cmd/govault",
 	"golang.org/x/image",
 	"runtime/cgo",
 }

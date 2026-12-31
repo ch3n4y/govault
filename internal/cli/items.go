@@ -1,8 +1,8 @@
 package cli
 
 import (
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 // The projections below reproduce bw 2026.11's response classes field for

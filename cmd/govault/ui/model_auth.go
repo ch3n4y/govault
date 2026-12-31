@@ -8,11 +8,11 @@ import (
 	"strings"
 	"time"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 type TwoFactorPrompt struct {

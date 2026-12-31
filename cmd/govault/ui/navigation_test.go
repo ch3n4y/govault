@@ -4,10 +4,10 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 func TestHealthFilterAndBackForward(t *testing.T) {

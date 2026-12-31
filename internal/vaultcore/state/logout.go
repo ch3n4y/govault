@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // A fresh sign-in can authenticate immediately. Its account-scoped

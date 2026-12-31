@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/cmd/govault/demo"
+	. "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	_ "github.com/nsgo-dev/nsgo"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/cmd/govault/demo"
-	. "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 func TestMain(m *testing.M) { nsgotest.Main(m) }

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 // ListSort is how the vault list is ordered.

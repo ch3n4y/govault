@@ -1,4 +1,4 @@
-module github.com/txchen/govault
+module github.com/ch3n4y/govault
 
 go 1.27.5
 

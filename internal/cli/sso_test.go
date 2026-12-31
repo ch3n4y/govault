@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 // simulateBrowserSSO parses the web vault /#/sso URL that gv opened and

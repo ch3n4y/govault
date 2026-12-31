@@ -1,23 +1,37 @@
 package ui
 
 import (
+	"sync"
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 // startDeviceApprovalApp shows the approval options of an SSO sign-in with
 // Trusted Device Encryption, with the poll timer under the test's control.
-func startDeviceApprovalApp(t *testing.T, svc *mockVaultService) (*nsgotest.App, *AppModel, chan func()) {
+// scheduled reports how many polls have been asked for.
+func startDeviceApprovalApp(t *testing.T, svc *mockVaultService) (*nsgotest.App, *AppModel, chan func(), func() int) {
 	t.Helper()
 	var m *AppModel
 	polls := make(chan func(), 4)
+	var mu sync.Mutex
+	scheduled := 0
 	orig := scheduleDeviceApprovalPoll
-	scheduleDeviceApprovalPoll = func(poll func()) { polls <- poll }
+	scheduleDeviceApprovalPoll = func(poll func()) {
+		mu.Lock()
+		scheduled++
+		mu.Unlock()
+		polls <- poll
+	}
 	t.Cleanup(func() { scheduleDeviceApprovalPoll = orig })
+	count := func() int {
+		mu.Lock()
+		defer mu.Unlock()
+		return scheduled
+	}
 
 	app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
 		m = NewAppModel(cx, svc, PlatformHooks{})
@@ -29,7 +43,7 @@ func startDeviceApprovalApp(t *testing.T, svc *mockVaultService) (*nsgotest.App,
 		m.LockState.Set(state.StatusLocked)
 	})
 	app.WaitFor("id:device-approval-screen", 2*time.Second)
-	return app, m, polls
+	return app, m, polls, count
 }
 
 // An SSO sign-in with Trusted Device Encryption shows the approval options:
@@ -40,35 +54,33 @@ func TestDeviceApprovalApproveFromOtherDevice(t *testing.T) {
 	svc.approvalOK = true
 	svc.approvalOpts = state.DeviceApprovalOptions{OtherDevice: true, MasterPassword: true}
 	svc.approvalPollErrs = []error{state.ErrDeviceApprovalPending, nil}
-	app, m, polls := startDeviceApprovalApp(t, svc)
+	app, m, polls, scheduled := startDeviceApprovalApp(t, svc)
 
 	app.WaitFor("id:device-approval-password", 2*time.Second)
 	app.Press("id:device-approval-approve")
 	app.WaitFor("id:device-approval-waiting-screen", 2*time.Second)
 	app.WaitFor("text:alpha-bravo-charlie-delta-echo", 2*time.Second)
 
-	// The first poll finds the request unanswered: the screen keeps waiting.
-	select {
-	case poll := <-polls:
-		app.Post(poll)
-	case <-time.After(2 * time.Second):
-		t.Fatal("expected a poll to be scheduled")
+	// The first poll finds the request unanswered: the screen keeps waiting
+	// and asks again.
+	app.WaitUntil(2*time.Second, func() bool { return scheduled() >= 1 })
+	app.Post(<-polls)
+	app.WaitUntil(2*time.Second, func() bool { return scheduled() >= 2 })
+	if !app.Exists("id:device-approval-waiting-screen") {
+		t.Fatal("the screen stopped waiting before the other device answered")
 	}
-	app.WaitFor("id:device-approval-waiting-screen", 2*time.Second)
 
 	// The second poll finds it approved: the vault unlocks.
-	select {
-	case poll := <-polls:
-		app.Post(poll)
-	case <-time.After(2 * time.Second):
-		t.Fatal("expected the next poll to be scheduled")
-	}
+	app.Post(<-polls)
 	app.WaitForGone("id:device-approval-waiting-screen", 2*time.Second)
 	if m.LockState.Get() != state.StatusUnlocked {
 		t.Fatalf("LockState = %v, want StatusUnlocked", m.LockState.Get())
 	}
-	if svc.approvalPolls != 2 {
-		t.Fatalf("polls = %d, want 2", svc.approvalPolls)
+	svc.mu.RLock()
+	pollCount := svc.approvalPolls
+	svc.mu.RUnlock()
+	if pollCount != 2 {
+		t.Fatalf("polls = %d, want 2", pollCount)
 	}
 }
 
@@ -78,7 +90,7 @@ func TestDeviceApprovalUseMasterPassword(t *testing.T) {
 	svc := newMockVaultService(state.StatusLocked)
 	svc.approvalOK = true
 	svc.approvalOpts = state.DeviceApprovalOptions{OtherDevice: true, MasterPassword: true}
-	app, _, _ := startDeviceApprovalApp(t, svc)
+	app, _, _, _ := startDeviceApprovalApp(t, svc)
 
 	app.Press("id:device-approval-password")
 	app.WaitFor("id:lock-screen", 2*time.Second)
@@ -95,16 +107,12 @@ func TestDeviceApprovalDeniedShowsWhy(t *testing.T) {
 	svc.approvalOK = true
 	svc.approvalOpts = state.DeviceApprovalOptions{OtherDevice: true, MasterPassword: true}
 	svc.approvalPollErrs = []error{state.ErrDeviceApprovalDenied}
-	app, m, polls := startDeviceApprovalApp(t, svc)
+	app, m, polls, scheduled := startDeviceApprovalApp(t, svc)
 
 	app.Press("id:device-approval-approve")
 	app.WaitFor("id:device-approval-waiting-screen", 2*time.Second)
-	select {
-	case poll := <-polls:
-		app.Post(poll)
-	case <-time.After(2 * time.Second):
-		t.Fatal("expected a poll to be scheduled")
-	}
+	app.WaitUntil(2*time.Second, func() bool { return scheduled() >= 1 })
+	app.Post(<-polls)
 	app.WaitFor("text:The other device denied this sign-in. Try again.", 2*time.Second)
 	if m.LockState.Get() != state.StatusLocked {
 		t.Fatalf("LockState = %v, want still locked", m.LockState.Get())
@@ -116,7 +124,7 @@ func TestDeviceApprovalCancel(t *testing.T) {
 	svc := newMockVaultService(state.StatusLocked)
 	svc.approvalOK = true
 	svc.approvalOpts = state.DeviceApprovalOptions{OtherDevice: true, MasterPassword: true}
-	app, _, _ := startDeviceApprovalApp(t, svc)
+	app, _, _, _ := startDeviceApprovalApp(t, svc)
 
 	app.Press("id:device-approval-approve")
 	app.WaitFor("id:device-approval-waiting-screen", 2*time.Second)

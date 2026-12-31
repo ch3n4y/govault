@@ -4,7 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // Protect wraps plaintext, a plain JSON export, into a password-protected

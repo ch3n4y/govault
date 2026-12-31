@@ -3,8 +3,8 @@ package export
 import (
 	"errors"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 // ErrTypeChange means an edit would change an item's type, which GoVault

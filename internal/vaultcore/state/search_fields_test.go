@@ -3,7 +3,7 @@ package state
 import (
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 func fieldVault() map[string]*Cipher {

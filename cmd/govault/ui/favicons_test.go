@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 var testPNG = []byte("\x89PNG\r\n\x1a\nfake-icon")

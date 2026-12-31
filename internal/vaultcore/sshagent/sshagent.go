@@ -15,7 +15,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 )

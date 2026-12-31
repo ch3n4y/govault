@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 func TestFileStore_RoundTripPermissionsAndOverwrite(t *testing.T) {

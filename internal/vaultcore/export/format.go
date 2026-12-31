@@ -14,8 +14,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 // Vault is the plain Bitwarden JSON export: {"encrypted": false, ...}.

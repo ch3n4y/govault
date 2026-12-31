@@ -6,10 +6,10 @@ import (
 	"errors"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // UnlockRequest unlocks the vault with the master password.

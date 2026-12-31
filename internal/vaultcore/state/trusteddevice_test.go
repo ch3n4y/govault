@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // newTrustedDeviceServer is a Vaultwarden with SSO and Trusted Device

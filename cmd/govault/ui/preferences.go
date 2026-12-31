@@ -5,11 +5,11 @@ import (
 	"maps"
 	"strings"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/uuid"
 	"github.com/nsgo-dev/nsgo/core"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/gen"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/uuid"
 )
 
 type UserPrefs struct {

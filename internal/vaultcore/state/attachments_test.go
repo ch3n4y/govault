@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 func (env *vaultTestEnv) handleAttachments(w http.ResponseWriter, r *http.Request) bool {

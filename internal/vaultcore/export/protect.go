@@ -7,8 +7,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/uuid"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/uuid"
 )
 
 var (

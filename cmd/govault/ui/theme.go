@@ -5,10 +5,10 @@ import (
 	"strings"
 	"unicode"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/txchen/govault/internal/vaultcore/api"
 )
 
 const (

@@ -1,6 +1,6 @@
 package cli
 
-import "github.com/txchen/govault/internal/fakeserver"
+import "github.com/ch3n4y/govault/internal/fakeserver"
 
 // contractStep is one invocation of the client under test.
 type contractStep struct {

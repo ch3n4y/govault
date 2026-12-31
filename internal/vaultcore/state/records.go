@@ -4,8 +4,8 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 type BankAccount = api.BankAccount[string]

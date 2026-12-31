@@ -13,7 +13,7 @@ import (
 	"golang.org/x/crypto/ssh"
 	"golang.org/x/crypto/ssh/agent"
 
-	"github.com/txchen/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
 )
 
 func TestServer_ListSignAndClear(t *testing.T) {

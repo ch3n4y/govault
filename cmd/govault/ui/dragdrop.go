@@ -4,10 +4,10 @@ import (
 	"maps"
 	"slices"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 type folderDrag struct {

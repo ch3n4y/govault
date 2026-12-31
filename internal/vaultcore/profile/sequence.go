@@ -3,7 +3,7 @@ package profile
 import (
 	"errors"
 
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // sequencedStore numbers every snapshot it saves one past the saved one,

@@ -8,14 +8,14 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/sshagent"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/nsgotest"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/gen"
-	"github.com/txchen/govault/internal/vaultcore/sshagent"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 type fakeAgentHost struct {

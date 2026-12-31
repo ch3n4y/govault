@@ -12,8 +12,8 @@ import (
 	"strings"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // sealedKeyID names a key without revealing it, so a save can tell whether

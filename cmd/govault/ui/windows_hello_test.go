@@ -6,11 +6,11 @@ import (
 	"testing/synctest"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
 )
 
 type helloSecrets map[string][]byte

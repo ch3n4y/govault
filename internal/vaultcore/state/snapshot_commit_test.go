@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // relockOffline locks, stops the server and unlocks from the encrypted

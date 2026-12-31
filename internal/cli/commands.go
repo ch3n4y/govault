@@ -6,7 +6,7 @@ import (
 	"io"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/profile"
+	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
 
 const (

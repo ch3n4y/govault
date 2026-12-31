@@ -8,8 +8,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
 )
 
 func profileFile(g *gvTest, name string) string {

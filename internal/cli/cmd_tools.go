@@ -7,7 +7,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"github.com/txchen/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
 )
 
 // intOption parses like bw's convertNumberOption: parseInt's leading

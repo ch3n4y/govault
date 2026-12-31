@@ -10,7 +10,7 @@ import (
 	"syscall"
 	"unsafe"
 
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
 	"golang.org/x/sys/windows"
 )
 

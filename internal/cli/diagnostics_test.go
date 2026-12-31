@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 // A mistyped command does not echo what follows it, which may be a secret.

@@ -9,13 +9,13 @@ import (
 	"sync"
 	"time"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/health"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/health"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
 )
 
 type RepromptModal struct {

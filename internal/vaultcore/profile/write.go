@@ -3,8 +3,8 @@ package profile
 import (
 	"context"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 // Writer is the unlocked vault open for changes: the desktop's

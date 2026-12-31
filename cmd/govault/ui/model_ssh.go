@@ -3,10 +3,10 @@ package ui
 import (
 	"fmt"
 
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/sshagent"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/sshagent"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 func (m *AppModel) SSHAgentSocketPath() string {

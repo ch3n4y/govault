@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"sync"
 
-	"github.com/txchen/govault/internal/vaultcore/sshagent"
+	"github.com/ch3n4y/govault/internal/vaultcore/sshagent"
 )
 
 type sshAgentHost struct {

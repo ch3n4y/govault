@@ -3,9 +3,9 @@ package main
 import (
 	"slices"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
-	"github.com/txchen/govault/cmd/govault/locales"
 )
 
 // installApplicationMenu sets the menu bar for goos, again in each

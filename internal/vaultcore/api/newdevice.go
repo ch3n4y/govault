@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // New device verification: Bitwarden's cloud asks for a code sent to the

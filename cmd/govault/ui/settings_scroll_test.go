@@ -3,7 +3,7 @@ package ui
 import (
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 func TestSettingsTogglesPreserveScroll(t *testing.T) {

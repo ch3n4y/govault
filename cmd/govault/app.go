@@ -6,17 +6,17 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/txchen/govault/cmd/govault/clitool"
+	"github.com/ch3n4y/govault/cmd/govault/clitool"
 
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/updater"
 
-	"github.com/txchen/govault/cmd/govault/locales"
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/keyring"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // trayTemplatePNG is the app icon shield and keyhole as a 32x36 template

@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 const csvHeader = "folder,favorite,type,name,notes,fields,reprompt,archivedDate,login_uri,login_username,login_password,login_totp\r\n"

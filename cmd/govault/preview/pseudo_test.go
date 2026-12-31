@@ -10,13 +10,13 @@ import (
 	"time"
 	"unicode"
 
+	"github.com/ch3n4y/govault/cmd/govault/demo"
+	. "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/i18n"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/cmd/govault/demo"
-	. "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 // dataWords are the words the demo vault holds, which the app shows as

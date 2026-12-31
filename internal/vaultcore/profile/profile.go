@@ -23,11 +23,11 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/keyring"
-	"github.com/txchen/govault/internal/vaultcore/privatefile"
-	"github.com/txchen/govault/internal/vaultcore/store"
-	"github.com/txchen/govault/internal/vaultcore/uuid"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/vaultcore/privatefile"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/uuid"
 )
 
 var (

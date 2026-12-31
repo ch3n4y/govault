@@ -3,7 +3,7 @@ package cli
 import (
 	"encoding/base64"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 func b64(s string) string { return base64.StdEncoding.EncodeToString([]byte(s)) }

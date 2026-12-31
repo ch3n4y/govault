@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/export"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/export"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 const csvImportSample = "folder,favorite,type,name,notes,fields,reprompt,archivedDate,login_uri,login_username,login_password,login_totp\r\n" +

@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 // A sync whose response was read before an edit committed, and arrives

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/keyring"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 func localUnlockFixture(t *testing.T, ring keyring.Store) (ServiceConfig, *Service, *vaultTestEnv) {

@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // Fixed identifiers of the fixture vault.

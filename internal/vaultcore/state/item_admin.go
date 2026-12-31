@@ -4,7 +4,7 @@ import (
 	"context"
 	"errors"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 var (

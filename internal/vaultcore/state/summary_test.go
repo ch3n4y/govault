@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 func TestCardExpiry(t *testing.T) {

@@ -3,11 +3,11 @@ package ui
 import (
 	"runtime"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
 	"github.com/nsgo-dev/nsgo/updater"
-	"github.com/txchen/govault/cmd/govault/locales"
 )
 
 // addAccountRow offers Add Account, nil without an account switcher.

@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/keyring"
-	"github.com/txchen/govault/internal/vaultcore/totp"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
+	"github.com/ch3n4y/govault/internal/vaultcore/totp"
 )
 
 // TestVaultwarden runs gv against a real, disposable Vaultwarden account:

@@ -3,11 +3,11 @@ package main
 import (
 	"testing"
 
+	"github.com/ch3n4y/govault/cmd/govault/demo"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/cmd/govault/demo"
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 func TestShortcutWindowToggle(t *testing.T) {

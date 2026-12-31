@@ -12,9 +12,9 @@ import (
 
 	"github.com/nsgo-dev/nsgo/core"
 
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 type ClipboardAdapter struct {

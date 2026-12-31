@@ -5,8 +5,8 @@ import (
 	"sync"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/totp"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/totp"
 )
 
 type TOTPController struct {

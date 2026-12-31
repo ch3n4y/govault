@@ -5,7 +5,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/fakeserver"
 )
 
 // An edit based on an older copy of the item is refused by the server and

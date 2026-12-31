@@ -16,7 +16,7 @@ import (
 	"sync"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
 // Request is one request the server received.

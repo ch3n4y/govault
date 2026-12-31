@@ -6,8 +6,8 @@ import (
 	"strings"
 	"sync/atomic"
 
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/store"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 const biometricKeyPrefix = "userkey:"

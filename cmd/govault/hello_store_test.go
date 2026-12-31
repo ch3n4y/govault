@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
 	"os"
 	"strings"
 	"syscall"

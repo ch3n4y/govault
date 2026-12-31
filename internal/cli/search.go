@@ -2,7 +2,7 @@ package cli
 
 import (
 	"encoding/json"
-	"github.com/txchen/govault/internal/vaultcore/uri"
+	"github.com/ch3n4y/govault/internal/vaultcore/uri"
 	"regexp"
 	"slices"
 	"strconv"
@@ -14,8 +14,8 @@ import (
 	"golang.org/x/text/language"
 	"golang.org/x/text/unicode/norm"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 func itoa(n int64) string { return strconv.FormatInt(n, 10) }

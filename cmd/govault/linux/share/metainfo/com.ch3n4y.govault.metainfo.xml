@@ -5,7 +5,7 @@
   <summary>Native desktop client for Vaultwarden and Bitwarden servers</summary>
   <metadata_license>CC0-1.0</metadata_license>
   <project_license>LicenseRef-MITNC-1.0</project_license>
-  <developer id="dev.txchen">
+  <developer id="com.ch3n4y">
     <name>Tianxiang Chen</name>
   </developer>
   <description>
@@ -28,9 +28,9 @@
     </p>
   </description>
   <launchable type="desktop-id">com.ch3n4y.govault.desktop</launchable>
-  <url type="homepage">https://github.com/txchen/govault</url>
-  <url type="bugtracker">https://github.com/txchen/govault/issues</url>
-  <url type="vcs-browser">https://github.com/txchen/govault</url>
+  <url type="homepage">https://github.com/ch3n4y/govault</url>
+  <url type="bugtracker">https://github.com/ch3n4y/govault/issues</url>
+  <url type="vcs-browser">https://github.com/ch3n4y/govault</url>
   <categories>
     <category>Utility</category>
     <category>Security</category>
@@ -44,11 +44,11 @@
   <screenshots>
     <screenshot type="default">
       <caption>The vault with the sidebar, the item list and an item's details</caption>
-      <image type="source" width="1600" height="1047">https://raw.githubusercontent.com/txchen/govault/v0.3.4/docs/screenshots/vault-light.png</image>
+      <image type="source" width="1600" height="1047">https://raw.githubusercontent.com/ch3n4y/govault/v0.3.4/docs/screenshots/vault-light.png</image>
     </screenshot>
     <screenshot>
       <caption>The vault in dark appearance</caption>
-      <image type="source" width="1600" height="1047">https://raw.githubusercontent.com/txchen/govault/v0.3.4/docs/screenshots/vault-dark.png</image>
+      <image type="source" width="1600" height="1047">https://raw.githubusercontent.com/ch3n4y/govault/v0.3.4/docs/screenshots/vault-dark.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>

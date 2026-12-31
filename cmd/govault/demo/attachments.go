@@ -6,7 +6,7 @@ import (
 	"fmt"
 	"slices"
 
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 func (s *Service) DownloadAttachment(_ context.Context, cipherID, attachmentID string) ([]byte, string, error) {

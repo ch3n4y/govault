@@ -6,7 +6,7 @@ import (
 	"os"
 	"runtime/debug"
 
-	"github.com/txchen/govault/internal/cli"
+	"github.com/ch3n4y/govault/internal/cli"
 )
 
 // version is GoVault's: scripts/build-release.sh passes nsgo.yaml's as

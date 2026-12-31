@@ -5,8 +5,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
 )
 
 func TestCollectionAccess(t *testing.T) {

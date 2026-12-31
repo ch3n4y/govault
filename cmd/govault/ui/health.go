@@ -3,10 +3,10 @@ package ui
 import (
 	"fmt"
 
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	"github.com/ch3n4y/govault/internal/vaultcore/health"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
-	"github.com/txchen/govault/cmd/govault/locales"
-	"github.com/txchen/govault/internal/vaultcore/health"
 )
 
 func HealthView(cx *core.Scope, m *AppModel) core.Node {

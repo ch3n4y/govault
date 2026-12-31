@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/vaultcore/gen"
-	"github.com/txchen/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/gen"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 )
 
 func TestUsernameGeneratorFillsTheDraft(t *testing.T) {

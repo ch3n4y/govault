@@ -7,7 +7,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 func TestService_SwitchAccountKeepsEveryVault(t *testing.T) {

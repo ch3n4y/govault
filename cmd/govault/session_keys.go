@@ -5,7 +5,7 @@ import (
 	"errors"
 	"sync"
 
-	"github.com/txchen/govault/internal/vaultcore/store"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 type sessionKeys struct {

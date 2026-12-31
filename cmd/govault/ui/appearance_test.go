@@ -3,8 +3,8 @@ package ui
 import (
 	"testing"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/nsgo-dev/nsgo/core"
-	"github.com/txchen/govault/internal/vaultcore/state"
 )
 
 // The appearance chosen in Settings applies at once and is remembered;

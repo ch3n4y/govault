@@ -7,15 +7,15 @@ import (
 	"testing"
 	"time"
 
+	"github.com/ch3n4y/govault/cmd/govault/demo"
+	"github.com/ch3n4y/govault/cmd/govault/locales"
+	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
 	"github.com/nsgo-dev/nsgo/i18n"
 	"github.com/nsgo-dev/nsgo/nsgotest"
-	"github.com/txchen/govault/cmd/govault/demo"
-	"github.com/txchen/govault/cmd/govault/locales"
-	govaultui "github.com/txchen/govault/cmd/govault/ui"
-	"github.com/txchen/govault/internal/vaultcore/state"
-	"github.com/txchen/govault/internal/vaultcore/store"
 )
 
 func roles(items []desktop.MenuItem) map[desktop.MenuRole]bool {

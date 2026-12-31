@@ -12,8 +12,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/txchen/govault/internal/fakeserver"
-	"github.com/txchen/govault/internal/vaultcore/totp"
+	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/totp"
 )
 
 // The contract fixtures in testdata/bw are the outputs of the official bw

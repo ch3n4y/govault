@@ -10,9 +10,9 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/txchen/govault/internal/vaultcore/api"
-	"github.com/txchen/govault/internal/vaultcore/crypto"
-	"github.com/txchen/govault/internal/vaultcore/profile"
+	"github.com/ch3n4y/govault/internal/vaultcore/api"
+	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
 
 // invalidYubiKeyOTP is checked locally, as the desktop checks it, so a
