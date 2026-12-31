@@ -11,14 +11,14 @@ scripts/build-release.sh -target linux_x64 -installers -output /tmp/out
 
 | Package | `gv` |
 | --- | --- |
-| macOS app and DMG | `GoVault.app/Contents/MacOS/gv`, signed with the app's identity and the identifier `dev.txchen.govault.gv` before the app (with the hardened runtime and a timestamp when notarizing), so the app's signature seals it |
+| macOS app and DMG | `GoVault.app/Contents/MacOS/gv`, signed with the app's identity and the identifier `com.ch3n4y.govault.gv` before the app (with the hardened runtime and a timestamp when notarizing), so the app's signature seals it |
 | `.deb`, pacman | `/opt/govault/gv` and a package-owned `/usr/bin/gv` link |
 | AppImage | `gv` at the image root, which `scripts/install-linux.sh` extracts |
 | Windows installer | `gv.exe` in the installation folder, signed with the app when Authenticode is configured; `windows.path` puts the folder on the user's Path when it is not there yet and records the folder it added (`NsgoPathAddedDir` in the uninstall key); an upgrade into another folder removes the recorded one first, and the uninstaller removes only the recorded folder, never an entry that was on Path before |
 
 Store builds leave `gv` out.
 
-`linux.share` in `nsgo.yaml` is `cmd/govault/linux/share`, which the `.deb` and pacman packages install at `/usr/share` and the AppImage at its `usr/share`. It holds the AppStream metadata, `metainfo/dev.txchen.govault.metainfo.xml`, which replaces the one NSGo would generate; add each release to its `<releases>` when the version is bumped. NSGo writes the desktop entry itself (`/usr/share/applications` in the packages, the AppDir root in the AppImage), so `linux/share` must not hold one: a file NSGo writes too fails the build.
+`linux.share` in `nsgo.yaml` is `cmd/govault/linux/share`, which the `.deb` and pacman packages install at `/usr/share` and the AppImage at its `usr/share`. It holds the AppStream metadata, `metainfo/com.ch3n4y.govault.metainfo.xml`, which replaces the one NSGo would generate; add each release to its `<releases>` when the version is bumped. NSGo writes the desktop entry itself (`/usr/share/applications` in the packages, the AppDir root in the AppImage), so `linux/share` must not hold one: a file NSGo writes too fails the build.
 
 ## Signed updates
 
@@ -45,12 +45,12 @@ Check a build, for each macOS target (`<arch>` is `macos_arm64` or `macos_x64`):
 
 ```sh
 codesign --verify --deep --strict dist/GoVault-<version>-<arch>/GoVault.app
-codesign -dv dist/GoVault-<version>-<arch>/GoVault.app/Contents/MacOS/gv      # Identifier=dev.txchen.govault.gv
+codesign -dv dist/GoVault-<version>-<arch>/GoVault.app/Contents/MacOS/gv      # Identifier=com.ch3n4y.govault.gv
 lipo -archs dist/GoVault-<version>-<arch>/GoVault.app/Contents/MacOS/GoVault dist/GoVault-<version>-<arch>/GoVault.app/Contents/MacOS/gv   # arm64, or x86_64
 arch -x86_64 dist/GoVault-<version>-macos_x64/GoVault.app/Contents/MacOS/gv --version   # nsgo.yaml's version; Rosetta 2 runs the Intel build on Apple silicon
 dist/GoVault-<version>-macos_arm64/GoVault.app/Contents/MacOS/gv --version     # nsgo.yaml's version
-bsdtar -tvf dist/releases/govault-<version>-linux-x64.pkg.tar.gz | grep -E 'gv|metainfo'   # opt/govault/gv, usr/bin/gv, usr/share/metainfo/dev.txchen.govault.metainfo.xml
-appstreamcli validate --no-net cmd/govault/linux/share/metainfo/dev.txchen.govault.metainfo.xml
+bsdtar -tvf dist/releases/govault-<version>-linux-x64.pkg.tar.gz | grep -E 'gv|metainfo'   # opt/govault/gv, usr/bin/gv, usr/share/metainfo/com.ch3n4y.govault.metainfo.xml
+appstreamcli validate --no-net cmd/govault/linux/share/metainfo/com.ch3n4y.govault.metainfo.xml
 ```
 
 On Windows, upgrade an existing installation with the new `-setup.exe`. Check that `gv --version` works in a new shell, the install folder appears only once on Path and the old `WinSparkle.dll` is gone. NSGo's setup no longer generates an NSIS script.

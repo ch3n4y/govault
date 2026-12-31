@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>dev.txchen.govault</id>
+  <id>com.ch3n4y.govault</id>
   <name>GoVault</name>
   <summary>Native desktop client for Vaultwarden and Bitwarden servers</summary>
   <metadata_license>CC0-1.0</metadata_license>
@@ -27,7 +27,7 @@
       Korean, German, French, Spanish, Portuguese (Brazil) and Russian.
     </p>
   </description>
-  <launchable type="desktop-id">dev.txchen.govault.desktop</launchable>
+  <launchable type="desktop-id">com.ch3n4y.govault.desktop</launchable>
   <url type="homepage">https://github.com/txchen/govault</url>
   <url type="bugtracker">https://github.com/txchen/govault/issues</url>
   <url type="vcs-browser">https://github.com/txchen/govault</url>
@@ -60,6 +60,11 @@
     <display_length compare="ge">768</display_length>
   </requires>
   <releases>
+    <release version="0.10.4" date="2026-12-31">
+      <description>
+        <p>Unlock SSO sign-ins from another of your devices (Trusted Device Encryption), and keep SSO sessions syncing by carrying their access token across unlocks, restarts and refreshes without forcing a renewal Vaultwarden cannot make.</p>
+      </description>
+    </release>
     <release version="0.10.1" date="2026-12-20">
       <description>
         <p>Collapse Categories and Tools independently in the sidebar. GoVault remembers which sections you leave open.</p>

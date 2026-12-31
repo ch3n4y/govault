@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-const appID = "dev.txchen.govault"
+const appID = "com.ch3n4y.govault"
 
 // TestLinuxAppStreamMetadata checks what the AppImage catalog and software
 // centers read: the ID and desktop entry, the license and the newest

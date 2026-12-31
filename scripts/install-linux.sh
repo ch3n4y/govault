@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs GoVault on Linux from a GitHub release.
 #
-#   curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.10.1/scripts/install-linux.sh | sh
+#   curl -fsSL https://raw.githubusercontent.com/txchen/govault/v0.10.4/scripts/install-linux.sh | sh
 #
 # Arch-based systems get the pacman package, Debian-based systems the .deb,
 # and everything else the AppImage with a desktop entry and icon. Every
@@ -23,7 +23,7 @@ set -eu
 
 repo="txchen/govault"
 slug="govault"
-app_id="dev.txchen.govault"
+app_id="com.ch3n4y.govault"
 release_key="ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAILRnNJkBBjIkZ5vb9gvNDW20LiRBLR4lLdgWAOEbbxdo"
 release_namespace="govault-release"
 

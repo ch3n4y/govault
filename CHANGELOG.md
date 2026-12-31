@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.4 — 2026-12-31
+
+- **SSO device approval**: an SSO sign-in with Trusted Device Encryption (Vaultwarden `sso_trusted_device_encryption` / Bitwarden TDE) now offers **Approve from your other device** alongside the master password. GoVault asks another of your devices with an auth request, shows the fingerprint phrase to compare there, unlocks as soon as it is approved, and registers this device's trusted-device keys so later SSO sign-ins unlock straight away. Ten locales, desktop app.
+- **SSO sessions stay in sync**: the access token from an SSO sign-in is kept across unlocking, locking and restarts (and in the credential store until it expires) instead of forcing a renewal, which Vaultwarden answers with `invalid_grant` when its identity provider issued no refresh token. A refresh the server refuses now says the session expired and needs a new sign-in.
+- The macOS and Linux **ssh-agent** socket moved to `~/.govault-ssh-agent.sock`.
+- The app id is now `com.ch3n4y.govault`; existing data in the old app id's directory is not carried over.
+
 ## 0.10.1 — 2026-12-20
 
 - Collapse **Categories** and **Tools** independently in the sidebar. Both start expanded, and GoVault remembers your choices between launches.

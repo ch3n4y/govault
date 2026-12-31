@@ -18,7 +18,7 @@ func platformHelloStore(server func(string) string) *helloStore {
 	dir, err := windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
 	if err != nil || !filepath.IsAbs(dir) {
 		if fallback := os.Getenv("LOCALAPPDATA"); filepath.IsAbs(fallback) {
-			writeHelloDiagnostic(filepath.Join(fallback, "dev.txchen.govault", "Logs"), "hook", err)
+			writeHelloDiagnostic(filepath.Join(fallback, "com.ch3n4y.govault", "Logs"), "hook", err)
 		}
 		return nil
 	}
@@ -60,7 +60,7 @@ func wide(s string) *uint16 { return windows.StringToUTF16Ptr(s) }
 func windowsHelloDiagnostic(step string, err error) {
 	dir, e := windows.KnownFolderPath(windows.FOLDERID_LocalAppData, 0)
 	if e == nil && filepath.IsAbs(dir) {
-		writeHelloDiagnostic(filepath.Join(dir, "dev.txchen.govault", "Logs"), step, err)
+		writeHelloDiagnostic(filepath.Join(dir, "com.ch3n4y.govault", "Logs"), step, err)
 	}
 }
 func nativeHelloName(a helloAccount, e []byte) (string, error) {
