@@ -8,6 +8,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"encoding/pem"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -26,6 +27,8 @@ type Request struct {
 	Query  string
 	Auth   string
 	Form   map[string]string
+	// Body is the request body for JSON requests.
+	Body string
 }
 
 // Config is what tests may change while the server runs.
@@ -143,6 +146,7 @@ type Server struct {
 	blobs          map[string][]byte
 	idSeq          int
 	kdfIterations  int
+	v2             bool
 	deviceKeys     map[string]deviceKeysRecord
 	authRequests   map[string]*authRequestRecord
 	authRequestSeq int
@@ -164,6 +168,12 @@ func WithPrefix(prefix string) Option { return func(s *Server) { s.prefix = pref
 // normalized email (as Bitwarden accounts with an opaque or mixed-case salt
 // report in MasterPasswordUnlock.Salt).
 func WithCustomSalt(salt string) Option { return func(s *Server) { s.kdfSalt = salt } }
+
+// WithV2Encryption makes the fixture account a V2 account: an
+// XAES-256-GCM COSE user key, type 7 EncStrings, an ML-DSA-44 signing
+// key pair, a signed public key, and a signed security state at
+// version 2, as new Bitwarden accounts are created.
+func WithV2Encryption() Option { return func(s *Server) { s.v2 = true } }
 
 // New starts a fake server with the fixture vault, over plain HTTP.
 func New(opts ...Option) *Server { return start(false, opts) }
@@ -191,7 +201,7 @@ func start(useTLS bool, opts []Option) *Server {
 	if salt == "" {
 		salt = crypto.NormalizeEmail(s.email)
 	}
-	s.keys = newKeys(salt, Password, s.kdfIterations)
+	s.keys = newKeys(salt, Password, s.kdfIterations, s.v2)
 	s.attachment = s.keys.attachmentData()
 	s.blobs = map[string][]byte{AttachmentID: s.attachment}
 	// The vault is seeded under the lock once the address is known, before
@@ -296,8 +306,14 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 	for k, v := range r.PostForm {
 		form[k] = strings.Join(v, ",")
 	}
+	var body string
+	if strings.HasPrefix(r.Header.Get("Content-Type"), "application/json") && r.Body != nil {
+		raw, _ := io.ReadAll(r.Body)
+		body = string(raw)
+		r.Body = io.NopCloser(strings.NewReader(body))
+	}
 	s.mu.Lock()
-	s.requests = append(s.requests, Request{Method: r.Method, Path: path, Query: r.URL.RawQuery, Auth: r.Header.Get("Authorization"), Form: form})
+	s.requests = append(s.requests, Request{Method: r.Method, Path: path, Query: r.URL.RawQuery, Auth: r.Header.Get("Authorization"), Form: form, Body: body})
 	s.mu.Unlock()
 
 	switch {
@@ -771,10 +787,7 @@ func (s *Server) issue(grant, reqClientID string, withRefresh bool) obj {
 		"Key": k.protectedUserKey(), "PrivateKey": k.encPrivateKey(),
 		"Kdf": 0, "KdfIterations": s.kdfIterations, "KdfMemory": nil, "KdfParallelism": nil,
 		"ForcePasswordReset": false, "ResetMasterPassword": false, "scope": "api offline_access", "unofficialServer": true,
-		"AccountKeys": obj{
-			"publicKeyEncryptionKeyPair": obj{"wrappedPrivateKey": k.encPrivateKey(), "publicKey": publicKeyB64(k.userPriv), "Object": "publicKeyEncryptionKeyPair"},
-			"Object":                     "privateKeys",
-		},
+		"AccountKeys": k.accountKeys(),
 		"UserDecryptionOptions": obj{
 			"HasMasterPassword": true,
 			"MasterPasswordUnlock": obj{

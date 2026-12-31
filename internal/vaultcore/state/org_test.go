@@ -1,6 +1,7 @@
 package state
 
 import (
+	"bytes"
 	"context"
 	"crypto/rand"
 	"crypto/rsa"
@@ -245,7 +246,7 @@ func TestService_OrganizationCollectionsAndOrgCiphers(t *testing.T) {
 	held := svc.orgKeys[orgID]
 	svc.mu.RUnlock()
 	svc.Lock()
-	if raw := held.Bytes(); raw != [64]byte{} {
+	if raw := held.Bytes(); !bytes.Equal(raw, make([]byte, 64)) {
 		t.Fatal("org key not zeroed on Lock")
 	}
 	if svc.Collections() != nil || svc.Organizations() != nil {

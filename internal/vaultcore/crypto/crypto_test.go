@@ -246,7 +246,7 @@ func TestEncryptDecryptRoundTripAndWrongKey(t *testing.T) {
 	if err != nil {
 		t.Fatalf("DecryptUserKey(type 2) failed: %v", err)
 	}
-	if unwrapped.Bytes() != userKey.Bytes() {
+	if !bytes.Equal(unwrapped.Bytes(), userKey.Bytes()) {
 		t.Fatalf("unwrapped user key mismatch")
 	}
 
@@ -286,7 +286,7 @@ func TestZeroization(t *testing.T) {
 		t.Fatalf("SymmetricKeyFromBytes failed: %v", err)
 	}
 	key.Zero()
-	if key.Bytes() != [64]byte{} {
+	if !bytes.Equal(key.Bytes(), make([]byte, 64)) {
 		t.Fatalf("SymmetricKey.Zero left non-zero bytes")
 	}
 }

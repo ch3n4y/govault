@@ -393,7 +393,7 @@ func TestService_KeyChangeRefusesUnprovenEncStrings(t *testing.T) {
 		"type 0":                     "0." + b64(16) + "|" + b64(32),
 		"type 1":                     "1." + b64(16) + "|" + b64(32) + "|" + b64(32),
 		"type 2 under another key":   foreign,
-		"unknown type":               "7." + b64(48),
+		"malformed type 7":           "7." + b64(48),
 		"nested type 2, another key": "",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -480,12 +480,15 @@ func TestService_KeyChangeRefusesEncStringsInArrays(t *testing.T) {
 func TestClassifyEncString(t *testing.T) {
 	key, _ := crypto.GenerateSymmetricKey()
 	real, _ := crypto.EncryptString("secret", key)
+	v2Key, _ := crypto.GenerateXAes256GcmKey()
+	realV2, _ := crypto.EncryptString("secret", v2Key)
 	env := func(typ crypto.EncType, iv, ct, mac []byte) string {
 		return (&crypto.EncString{Type: typ, IV: iv, CT: ct, MAC: mac}).String()
 	}
 	iv, ct, mac, rsa := bytes.Repeat([]byte{1}, 16), bytes.Repeat([]byte{2}, 32), bytes.Repeat([]byte{3}, 32), bytes.Repeat([]byte{4}, 256)
 	for s, want := range map[string]crypto.EncStringKind{
 		real:                                     crypto.IsEncString,
+		realV2:                                   crypto.IsEncString,
 		env(crypto.EncAesCbc256B64, iv, ct, nil): crypto.IsEncString,
 		env(crypto.EncAesCbc256HmacSha256B64, iv, ct, mac):           crypto.IsEncString,
 		env(crypto.EncRsa2048OaepSha256B64, nil, rsa, nil):           crypto.IsEncString,

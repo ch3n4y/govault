@@ -48,11 +48,9 @@ func (s *Service) unlockSnapshot(userKey *crypto.SymmetricKey, gen uint64, snap 
 		return err
 	}
 
-	ownedBytes := userKey.Bytes()
-	ownedKey, err := crypto.SymmetricKeyFromBytes(ownedBytes[:])
-	crypto.ZeroBytes(ownedBytes[:])
-	if err != nil {
-		return err
+	ownedKey := userKey.Clone()
+	if ownedKey == nil {
+		return crypto.ErrInvalidKeyLength
 	}
 
 	data, err := decryptSyncResponse(&syncResp, ownedKey)

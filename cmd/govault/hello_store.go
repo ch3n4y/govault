@@ -63,7 +63,7 @@ func (s *helloStore) unlock(id, reason string) (raw []byte, err error) {
 	if _, err = a.keyName(e); err != nil {
 		return nil, errHelloUnwrap
 	}
-	if e[4] != 3 {
+	if e[4] != 3 && e[4] != 4 {
 		return nil, errors.New("Windows Hello re-enrollment required")
 	}
 	return s.decrypt(a, e, reason)
@@ -107,27 +107,22 @@ func (s *helloStore) revoke(id string) (err error) {
 		if len(data) <= 16 || len(data) > 8192 {
 			return errors.New("invalid Windows Hello revocation receipt")
 		}
-		// New receipts separate the candidate ID and server with NUL.
+		// New receipts separate the candidate ID and server with NULs:
+		// one for version 2, two for version 3, three for version 4.
 		server := data[16:]
 		version := byte(1)
-		legacy := server[0] != 0
-		if !legacy {
-			version = 2
+		for version < 4 && len(server) > 0 && server[0] == 0 {
+			version++
 			server = server[1:]
-			if len(server) > 0 && server[0] == 0 {
-				version = 3
-				server = server[1:]
-			}
 		}
 		a, err := helloAccountFor(string(server), id)
 		if err != nil {
 			return err
 		}
 		accounts[a] = true
-		header := a.header(data[:16])
-		if version != 3 {
+		header := a.headerVersion(data[:16], version)
+		if version < 3 {
 			header = header[:helloNonceOffset]
-			header[4] = version
 		}
 		if err := add(a, header); err != nil {
 			return err
@@ -218,7 +213,7 @@ func (s *helloStore) enroll(id string, raw []byte, reason string, commit func(fu
 			return errors.New("Windows Hello enrollment revoked")
 		}
 		receipt := s.receipt(id)
-		if err := publishHello(receipt, append(append([]byte(nil), e[37:helloHeaderSize]...), "\x00\x00"+server...)); err != nil {
+		if err := publishHello(receipt, append(append([]byte(nil), e[37:helloHeaderSize]...), "\x00\x00\x00"+server...)); err != nil {
 			return err
 		}
 		if err := publishHello(s.envelope(a), e); err != nil {

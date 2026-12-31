@@ -2,6 +2,7 @@ package state
 
 import (
 	"context"
+	"crypto/rsa"
 	"encoding/json"
 	"errors"
 	"time"
@@ -233,11 +234,15 @@ type vaultData struct {
 	// archiveAbsent: it sent ciphers and none reported it.
 	archiveKnown  bool
 	archiveAbsent bool
-	ciphers       map[string]*Cipher
-	folders       map[string]Folder
-	orgs          map[string]Organization
-	collections   map[string]Collection
-	orgKeys       map[string]*crypto.SymmetricKey
+	// securityVersion is the V2 account's signed security state version,
+	// 0 for V1 accounts and for V2 accounts a server sent no accountKeys
+	// for. It only ever increases on the account.
+	securityVersion uint64
+	ciphers         map[string]*Cipher
+	folders         map[string]Folder
+	orgs            map[string]Organization
+	collections     map[string]Collection
+	orgKeys         map[string]*crypto.SymmetricKey
 }
 
 func (d *vaultData) zero() {
@@ -262,6 +267,7 @@ func (s *Service) applyDataLocked(d *vaultData) {
 	s.userID = d.userID
 	s.archiveKnown = d.archiveKnown
 	s.archiveAbsent = !d.archiveKnown && len(d.ciphers) > 0
+	s.securityVersion = d.securityVersion
 }
 
 func profileFlag(extra map[string]json.RawMessage, name string) bool {
@@ -283,6 +289,7 @@ func (s *Service) clearDataLocked() {
 	s.userID = ""
 	s.archiveKnown = false
 	s.archiveAbsent = false
+	s.securityVersion = 0
 }
 
 // wrappedPrivateKey is the account's private key wrapped with the user
@@ -291,26 +298,17 @@ func wrappedPrivateKey(p *api.Profile) string {
 	if p.PrivateKey != nil && *p.PrivateKey != "" {
 		return *p.PrivateKey
 	}
-	var keys struct {
-		PublicKeyEncryptionKeyPair struct {
-			WrappedPrivateKey string `json:"wrappedPrivateKey"`
-		} `json:"publicKeyEncryptionKeyPair"`
+	if p.AccountKeys != nil && p.AccountKeys.PublicKeyEncryptionKeyPair != nil {
+		return p.AccountKeys.PublicKeyEncryptionKeyPair.WrappedPrivateKey
 	}
-	_ = json.Unmarshal(p.Extra["accountKeys"], &keys)
-	return keys.PublicKeyEncryptionKeyPair.WrappedPrivateKey
+	return ""
 }
 
-func unwrapOrgKeys(p *api.Profile, userKey *crypto.SymmetricKey) map[string]*crypto.SymmetricKey {
+func unwrapOrgKeys(p *api.Profile, priv *rsa.PrivateKey) map[string]*crypto.SymmetricKey {
 	keys := map[string]*crypto.SymmetricKey{}
-	wrapped := wrappedPrivateKey(p)
-	if wrapped == "" || len(p.Organizations) == 0 {
+	if priv == nil || len(p.Organizations) == 0 {
 		return keys
 	}
-	priv, err := crypto.DecryptPrivateKey(wrapped, userKey)
-	if err != nil {
-		return keys
-	}
-	defer crypto.ZeroPrivateKey(priv)
 	for _, org := range p.Organizations {
 		if !org.Enabled || org.Key == "" {
 			continue
@@ -323,14 +321,20 @@ func unwrapOrgKeys(p *api.Profile, userKey *crypto.SymmetricKey) map[string]*cry
 }
 
 func decryptSyncResponse(resp *api.SyncResponse, userKey *crypto.SymmetricKey) (*vaultData, error) {
+	account, err := verifyAccountState(&resp.Profile, userKey)
+	if err != nil {
+		return nil, err
+	}
+	defer account.zero()
 	d := &vaultData{
-		ciphers:     make(map[string]*Cipher, len(resp.Ciphers)),
-		folders:     make(map[string]Folder, len(resp.Folders)),
-		orgs:        map[string]Organization{},
-		collections: map[string]Collection{},
-		orgKeys:     unwrapOrgKeys(&resp.Profile, userKey),
-		premium:     profileFlag(resp.Profile.Extra, "premium") || profileFlag(resp.Profile.Extra, "premiumFromOrganization"),
-		userID:      resp.Profile.ID,
+		ciphers:         make(map[string]*Cipher, len(resp.Ciphers)),
+		folders:         make(map[string]Folder, len(resp.Folders)),
+		orgs:            map[string]Organization{},
+		collections:     map[string]Collection{},
+		orgKeys:         unwrapOrgKeys(&resp.Profile, account.privateKey),
+		securityVersion: account.securityVersion,
+		premium:         profileFlag(resp.Profile.Extra, "premium") || profileFlag(resp.Profile.Extra, "premiumFromOrganization"),
+		userID:          resp.Profile.ID,
 	}
 	for _, org := range resp.Profile.Organizations {
 		if _, ok := d.orgKeys[org.ID]; ok {

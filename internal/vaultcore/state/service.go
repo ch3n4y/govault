@@ -81,11 +81,14 @@ type Service struct {
 	// writes name as encryptedFor. It is kept apart from accountID, the key
 	// the vault is stored under, which an older server may have left as
 	// the email.
-	userID        string
-	premium       bool
-	archiveKnown  bool
-	archiveAbsent bool
-	credsUnsaved  bool
+	userID string
+	// securityVersion is the unlocked V2 account's signed security state
+	// version; 0 for V1 accounts or unverified state.
+	securityVersion uint64
+	premium         bool
+	archiveKnown    bool
+	archiveAbsent   bool
+	credsUnsaved    bool
 	// localOnly marks an unlocked session whose saved sign-in could not be
 	// validated: the vault is readable, but nothing goes to the server
 	// until the user signs in again.
@@ -171,6 +174,18 @@ func (s *Service) Status() LockStatus {
 	s.mu.RLock()
 	defer s.mu.RUnlock()
 	return s.status
+}
+
+// SecurityVersion is the unlocked V2 account's signed security state
+// version, verified at sync. It is 0 for V1 accounts, while locked, and
+// when the server sent no accountKeys to verify.
+func (s *Service) SecurityVersion() uint64 {
+	s.mu.RLock()
+	defer s.mu.RUnlock()
+	if s.status != StatusUnlocked {
+		return 0
+	}
+	return s.securityVersion
 }
 
 func (s *Service) Search(query string, filter SearchFilter) []CipherSummary {

@@ -176,9 +176,7 @@ func (o *op) organizationPayload(c *Cipher, orgID string, key *crypto.SymmetricK
 		return nil, err
 	}
 	defer itemKey.Zero()
-	raw := itemKey.Bytes()
-	wrapped, err := crypto.EncryptBytes(raw[:], key)
-	crypto.ZeroBytes(raw[:])
+	wrapped, err := crypto.WrapKey(key, itemKey)
 	if err != nil {
 		return nil, err
 	}
@@ -209,6 +207,7 @@ func (o *op) organizationPayload(c *Cipher, orgID string, key *crypto.SymmetricK
 		return nil, ErrAccountIDUnknown
 	}
 	payload.EncryptedFor = &userID
+	payload.EncryptedByKeyID = encryptedByKeyID(key)
 	return payload, nil
 }
 

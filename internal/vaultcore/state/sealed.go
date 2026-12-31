@@ -137,14 +137,16 @@ func sealedHash(s string) string {
 }
 
 // proveSealed records in proven every string in the unknown fields that is
-// a type-2 EncString decrypting, MAC verified, under key: proof that it is
-// ciphertext of this item, which a save under another key may drop.
+// a type-2 or type-7 EncString decrypting, authenticated, under key: proof
+// that it is ciphertext of this item, which a save under another key may
+// drop.
 func proveSealed(proven map[string]bool, key *crypto.SymmetricKey, extras ...map[string]json.RawMessage) {
 	var walk func(any)
 	walk = func(v any) {
 		switch t := v.(type) {
 		case string:
-			if enc, err := crypto.ParseEncString(t); err == nil && enc.Type == crypto.EncAesCbc256HmacSha256B64 {
+			if enc, err := crypto.ParseEncString(t); err == nil &&
+				(enc.Type == crypto.EncAesCbc256HmacSha256B64 || enc.Type == crypto.EncCOSEEncrypt0B64) {
 				if plain, err := crypto.DecryptBytes(enc, key); err == nil {
 					crypto.ZeroBytes(plain)
 					proven[sealedHash(t)] = true

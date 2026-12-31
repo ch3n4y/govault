@@ -82,12 +82,7 @@ func OpenVault(rawSync []byte, userKey *crypto.SymmetricKey) (*VaultView, error)
 	if err := json.Unmarshal(rawSync, &resp); err != nil {
 		return nil, err
 	}
-	raw := userKey.Bytes()
-	ownKey, err := crypto.SymmetricKeyFromBytes(raw[:])
-	crypto.ZeroBytes(raw[:])
-	if err != nil {
-		return nil, err
-	}
+	ownKey := userKey.Clone()
 	data, err := decryptSyncResponse(&resp, ownKey)
 	if err != nil {
 		ownKey.Zero()
@@ -222,16 +217,9 @@ func (v *VaultView) cipherKey(c *Cipher) (*crypto.SymmetricKey, error) {
 		}
 	}
 	if c.Key == nil || *c.Key == "" {
-		raw := base.Bytes()
-		defer crypto.ZeroBytes(raw[:])
-		return crypto.SymmetricKeyFromBytes(raw[:])
+		return base.Clone(), nil
 	}
-	raw, err := decryptBytesFromString(*c.Key, base)
-	if err != nil {
-		return nil, err
-	}
-	defer crypto.ZeroBytes(raw)
-	return crypto.SymmetricKeyFromBytes(raw)
+	return unwrapKeyFromString(*c.Key, base)
 }
 
 // AttachmentSource fetches an attachment for DownloadAttachment.
