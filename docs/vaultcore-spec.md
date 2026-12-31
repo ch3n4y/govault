@@ -110,8 +110,8 @@ type Client struct { /* baseURL, httpClient, deviceID, deviceName, deviceType, u
 type ClientConfig struct {
 	ServerURL  string       // Normalized, no trailing slash (e.g. "https://vault.example.com")
 	DeviceID   string       // Stable UUIDv4 persisted in non-secret app config
-	DeviceName string       // e.g. "macos" or "linux"
-	DeviceType int          // Bitwarden DeviceType enum: 7 = macOS Desktop, 8 = Linux Desktop, 6 = Windows Desktop
+	DeviceName string       // e.g. "macos" or "windows"
+	DeviceType int          // Bitwarden DeviceType enum: 7 = macOS Desktop, 6 = Windows Desktop
 	HTTPClient *http.Client // Optional; defaults to sane timeouts + system TLS/proxy
 }
 

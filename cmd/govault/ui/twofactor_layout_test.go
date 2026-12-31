@@ -85,7 +85,7 @@ func TestTwoFactorMethodPopupChoosesAMethod(t *testing.T) {
 	app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
 		m = NewAppModel(cx, newMockVaultService(state.StatusLoggedOut), PlatformHooks{PrefsKey: "govault.twofactor-popup-test"})
 		m.MainWinVisible.Set(true)
-		m.SetLanguage("fr")
+		m.SetLanguage(i18n.PseudoAccents)
 		m.TwoFactor.Set(&TwoFactorPrompt{Providers: []api.TwoFactorProvider{api.TwoFactorAuthenticator, api.TwoFactorEmail, api.TwoFactorYubiKey}})
 		m.TwoFactorProvider.Set(api.TwoFactorYubiKey)
 		return MainWindowView(cx, m)

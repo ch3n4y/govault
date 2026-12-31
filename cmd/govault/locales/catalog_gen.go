@@ -8,7 +8,6 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 	desktoplocales "github.com/nsgo-dev/nsgo/desktop/locales"
 	"github.com/nsgo-dev/nsgo/i18n"
-	mobilelocales "github.com/nsgo-dev/nsgo/mobile/locales"
 	updaterlocales "github.com/nsgo-dev/nsgo/updater/locales"
 	"maps"
 	"strings"
@@ -20,8 +19,8 @@ import (
 // Source is the language the messages are written in.
 const Source = "en"
 
-// Catalog holds the messages' languages: en, the source, de, es, fr, ja, ko, pt-BR, ru, zh-Hans, zh-Hant, and those other packages supply.
-var Catalog = i18n.NewCatalog("en", "de", "es", "fr", "ja", "ko", "pt-BR", "ru", "zh-Hans", "zh-Hant")
+// Catalog holds the messages' languages: en, the source, zh-Hans, zh-Hant, and those other packages supply.
+var Catalog = i18n.NewCatalog("en", "zh-Hans", "zh-Hant")
 
 // The catalog's languages are the app's: those it shows.
 func init() {
@@ -30,895 +29,6 @@ func init() {
 
 // The messages this package supplies to others.
 func init() {
-	baselocales.Supply("de", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "Emoji-Auswahl",
-			"emojiSearch":               "Emojis suchen",
-			"emojiSearchPlaceholder":    "Emojis suchen…",
-			"emojiNoMatches":            "Keine passenden Emojis",
-			"emojiCategories":           "Emoji-Kategorien",
-			"emojiSkinTone":             "Hautton",
-			"emojiSkinToneDefault":      "Standardhautton",
-			"emojiSkinToneLight":        "Heller Hautton",
-			"emojiSkinToneMediumLight":  "Mittelheller Hautton",
-			"emojiSkinToneMedium":       "Mittlerer Hautton",
-			"emojiSkinToneMediumDark":   "Mitteldunkler Hautton",
-			"emojiSkinToneDark":         "Dunkler Hautton",
-			"emojiCategoryRecent":       "Zuletzt verwendet",
-			"emojiCategorySmileys":      "Smileys und Emotionen",
-			"emojiCategoryPeople":       "Menschen und Körper",
-			"emojiCategoryAnimals":      "Tiere und Natur",
-			"emojiCategoryFood":         "Essen und Trinken",
-			"emojiCategoryTravel":       "Reisen und Orte",
-			"emojiCategoryActivities":   "Aktivitäten",
-			"emojiCategoryObjects":      "Objekte",
-			"emojiCategorySymbols":      "Symbole",
-			"emojiCategoryFlags":        "Flaggen",
-			"diffExpandAll":             "Alle aufklappen",
-			"diffStage":                 "Bereitstellen",
-			"diffDiscardChanges":        "Änderungen verwerfen…",
-			"collapseMerge":             "Merge zuklappen",
-			"expandMerge":               "Merge aufklappen",
-			"colorHue":                  "Farbton",
-			"colorAlpha":                "Deckkraft",
-			"colorSaturationBrightness": "Sättigung und Helligkeit",
-			"colorHex":                  "Hex-Farbe",
-			"colorEyeDropper":           "Farbe vom Bildschirm aufnehmen",
-			"colorFormat":               "Farbformat",
-			"colorCopy":                 "Farbe kopieren",
-			"colorRed":                  "Rot",
-			"colorGreen":                "Grün",
-			"colorBlue":                 "Blau",
-			"colorHueDegrees":           "Farbton in Grad",
-			"colorSaturationPercent":    "Sättigung in Prozent",
-			"colorBrightnessPercent":    "Helligkeit in Prozent",
-			"colorLightnessPercent":     "Lichtwert in Prozent",
-			"colorOpacityPercent":       "Deckkraft in Prozent",
-			"calendarPrevious":          "Vorheriger Monat",
-			"calendarNext":              "Nächster Monat",
-			"listClear":                 "Leeren",
-			"listNothingFound":          "Nichts gefunden",
-			"listSearch":                "Suchen",
-			"commandSearch":             "Befehle suchen",
-			"commandSearchPlaceholder":  "Befehle suchen…",
-			"commandNoMatches":          "Keine passenden Befehle",
-			"commandLoading":            "Laden…",
-			"commandList":               "Befehle",
-			"breadcrumbsMore":           "Mehr",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return value + " von " + i18n.FormatNumber("de", float64(max_)) + " Sternen"
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("Keine Ergebnisse")
-			default:
-				switch i18n.Cardinal("de", float64(n)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(n)))
-					b.WriteString(" Ergebnis")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(n)))
-					b.WriteString(" Ergebnisse")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return "Nach " + column + " sortieren"
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(n)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(n)))
-				b.WriteString(" unveränderte Zeile")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(n)))
-				b.WriteString(" unveränderte Zeilen")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("de"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(nodes)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(nodes)))
-				b.WriteString(" Knoten")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(nodes)))
-				b.WriteString(" Knoten")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("de", float64(edges)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(edges)))
-				b.WriteString(" Kante")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(edges)))
-				b.WriteString(" Kanten")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("es", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "Selector de emojis",
-			"emojiSearch":               "Buscar emojis",
-			"emojiSearchPlaceholder":    "Buscar emojis…",
-			"emojiNoMatches":            "No hay emojis que coincidan",
-			"emojiCategories":           "Categorías de emojis",
-			"emojiSkinTone":             "Tono de piel",
-			"emojiSkinToneDefault":      "Tono de piel predeterminado",
-			"emojiSkinToneLight":        "Tono de piel claro",
-			"emojiSkinToneMediumLight":  "Tono de piel medio claro",
-			"emojiSkinToneMedium":       "Tono de piel medio",
-			"emojiSkinToneMediumDark":   "Tono de piel medio oscuro",
-			"emojiSkinToneDark":         "Tono de piel oscuro",
-			"emojiCategoryRecent":       "Usados recientemente",
-			"emojiCategorySmileys":      "Caras y emociones",
-			"emojiCategoryPeople":       "Personas y cuerpo",
-			"emojiCategoryAnimals":      "Animales y naturaleza",
-			"emojiCategoryFood":         "Comida y bebida",
-			"emojiCategoryTravel":       "Viajes y lugares",
-			"emojiCategoryActivities":   "Actividades",
-			"emojiCategoryObjects":      "Objetos",
-			"emojiCategorySymbols":      "Símbolos",
-			"emojiCategoryFlags":        "Banderas",
-			"diffExpandAll":             "Expandir todo",
-			"diffStage":                 "Preparar",
-			"diffDiscardChanges":        "Descartar cambios…",
-			"collapseMerge":             "Contraer fusión",
-			"expandMerge":               "Expandir fusión",
-			"colorHue":                  "Tono",
-			"colorAlpha":                "Opacidad",
-			"colorSaturationBrightness": "Saturación y brillo",
-			"colorHex":                  "Color hexadecimal",
-			"colorEyeDropper":           "Seleccionar un color de la pantalla",
-			"colorFormat":               "Formato de color",
-			"colorCopy":                 "Copiar color",
-			"colorRed":                  "Rojo",
-			"colorGreen":                "Verde",
-			"colorBlue":                 "Azul",
-			"colorHueDegrees":           "Grados de tono",
-			"colorSaturationPercent":    "Porcentaje de saturación",
-			"colorBrightnessPercent":    "Porcentaje de brillo",
-			"colorLightnessPercent":     "Porcentaje de luminosidad",
-			"colorOpacityPercent":       "Porcentaje de opacidad",
-			"calendarPrevious":          "Mes anterior",
-			"calendarNext":              "Mes siguiente",
-			"listClear":                 "Borrar",
-			"listNothingFound":          "No se encontró nada",
-			"listSearch":                "Buscar",
-			"commandSearch":             "Buscar comandos",
-			"commandSearchPlaceholder":  "Buscar comandos…",
-			"commandNoMatches":          "No hay comandos coincidentes",
-			"commandLoading":            "Cargando…",
-			"commandList":               "Comandos",
-			"breadcrumbsMore":           "Más",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return value + " de " + i18n.FormatNumber("es", float64(max_)) + " estrellas"
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("Sin resultados")
-			default:
-				switch i18n.Cardinal("es", float64(n)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(n)))
-					b.WriteString(" resultado")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(n)))
-					b.WriteString(" resultados")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return "Ordenar por " + column
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(n)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(n)))
-				b.WriteString(" línea sin cambios")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(n)))
-				b.WriteString(" líneas sin cambios")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("es"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(nodes)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(nodes)))
-				b.WriteString(" nodo")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(nodes)))
-				b.WriteString(" nodos")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("es", float64(edges)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(edges)))
-				b.WriteString(" arista")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(edges)))
-				b.WriteString(" aristas")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("fr", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "Sélecteur d’émojis",
-			"emojiSearch":               "Rechercher des émojis",
-			"emojiSearchPlaceholder":    "Rechercher des émojis…",
-			"emojiNoMatches":            "Aucun émoji correspondant",
-			"emojiCategories":           "Catégories d’émojis",
-			"emojiSkinTone":             "Teint",
-			"emojiSkinToneDefault":      "Teint par défaut",
-			"emojiSkinToneLight":        "Teint clair",
-			"emojiSkinToneMediumLight":  "Teint moyennement clair",
-			"emojiSkinToneMedium":       "Teint intermédiaire",
-			"emojiSkinToneMediumDark":   "Teint moyennement foncé",
-			"emojiSkinToneDark":         "Teint foncé",
-			"emojiCategoryRecent":       "Récemment utilisés",
-			"emojiCategorySmileys":      "Visages et émotions",
-			"emojiCategoryPeople":       "Personnes et corps",
-			"emojiCategoryAnimals":      "Animaux et nature",
-			"emojiCategoryFood":         "Aliments et boissons",
-			"emojiCategoryTravel":       "Voyages et lieux",
-			"emojiCategoryActivities":   "Activités",
-			"emojiCategoryObjects":      "Objets",
-			"emojiCategorySymbols":      "Symboles",
-			"emojiCategoryFlags":        "Drapeaux",
-			"diffExpandAll":             "Tout développer",
-			"diffStage":                 "Indexer",
-			"diffDiscardChanges":        "Ignorer les modifications…",
-			"collapseMerge":             "Réduire la fusion",
-			"expandMerge":               "Développer la fusion",
-			"colorHue":                  "Teinte",
-			"colorAlpha":                "Opacité",
-			"colorSaturationBrightness": "Saturation et luminosité",
-			"colorHex":                  "Couleur hexadécimale",
-			"colorEyeDropper":           "Choisir une couleur à l’écran",
-			"colorFormat":               "Format de couleur",
-			"colorCopy":                 "Copier la couleur",
-			"colorRed":                  "Rouge",
-			"colorGreen":                "Vert",
-			"colorBlue":                 "Bleu",
-			"colorHueDegrees":           "Teinte en degrés",
-			"colorSaturationPercent":    "Saturation en pourcentage",
-			"colorBrightnessPercent":    "Luminosité en pourcentage",
-			"colorLightnessPercent":     "Clarté en pourcentage",
-			"colorOpacityPercent":       "Opacité en pourcentage",
-			"calendarPrevious":          "Mois précédent",
-			"calendarNext":              "Mois suivant",
-			"listClear":                 "Effacer",
-			"listNothingFound":          "Aucun résultat",
-			"listSearch":                "Rechercher",
-			"commandSearch":             "Rechercher des commandes",
-			"commandSearchPlaceholder":  "Rechercher des commandes…",
-			"commandNoMatches":          "Aucune commande correspondante",
-			"commandLoading":            "Chargement…",
-			"commandList":               "Commandes",
-			"breadcrumbsMore":           "Plus",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return value + " étoiles sur " + i18n.FormatNumber("fr", float64(max_))
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("Aucun résultat")
-			default:
-				switch i18n.Cardinal("fr", float64(n)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(n)))
-					b.WriteString(" résultat")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(n)))
-					b.WriteString(" résultats")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return "Trier par " + column
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(n)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(n)))
-				b.WriteString(" ligne inchangée")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(n)))
-				b.WriteString(" lignes inchangées")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("fr"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(nodes)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(nodes)))
-				b.WriteString(" nœud")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(nodes)))
-				b.WriteString(" nœuds")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("fr", float64(edges)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(edges)))
-				b.WriteString(" arête")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(edges)))
-				b.WriteString(" arêtes")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("ja", baselocales.Translation{
-		Texts: map[string]string{
-			"diffExpandAll":             "すべて展開",
-			"diffStage":                 "ステージ",
-			"diffDiscardChanges":        "変更を破棄…",
-			"collapseMerge":             "マージを折りたたむ",
-			"expandMerge":               "マージを展開",
-			"colorHue":                  "色相",
-			"colorAlpha":                "不透明度",
-			"colorSaturationBrightness": "彩度と明度",
-			"colorHex":                  "16進カラー",
-			"colorEyeDropper":           "画面から色を取得",
-			"colorFormat":               "カラー形式",
-			"colorCopy":                 "色をコピー",
-			"colorRed":                  "赤",
-			"colorGreen":                "緑",
-			"colorBlue":                 "青",
-			"colorHueDegrees":           "色相角度",
-			"colorSaturationPercent":    "彩度パーセント",
-			"colorBrightnessPercent":    "明度パーセント",
-			"colorLightnessPercent":     "輝度パーセント",
-			"colorOpacityPercent":       "不透明度パーセント",
-			"calendarPrevious":          "前月",
-			"calendarNext":              "翌月",
-			"listClear":                 "クリア",
-			"listNothingFound":          "見つかりません",
-			"listSearch":                "検索",
-			"commandSearch":             "コマンドを検索",
-			"commandSearchPlaceholder":  "コマンドを検索…",
-			"commandNoMatches":          "一致するコマンドがありません",
-			"commandLoading":            "読み込み中…",
-			"commandList":               "コマンド",
-			"breadcrumbsMore":           "その他",
-		},
-		SortBy: func(column string) string {
-			return column + " で並べ替え"
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(n)) {
-			default:
-				b.WriteString("変更なしの ")
-				b.WriteString(i18n.FormatNumber("ja", float64(n)))
-				b.WriteString(" 行")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ja"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ja"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ja"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(nodes)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(nodes)))
-				b.WriteString(" 個のノード")
-			}
-			b.WriteString("、")
-			switch i18n.Cardinal("ja", float64(edges)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(edges)))
-				b.WriteString(" 本のエッジ")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("ko", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "이모지 선택기",
-			"emojiSearch":               "이모지 검색",
-			"emojiSearchPlaceholder":    "이모지 검색…",
-			"emojiNoMatches":            "일치하는 이모지 없음",
-			"emojiCategories":           "이모지 카테고리",
-			"emojiSkinTone":             "피부색",
-			"emojiSkinToneDefault":      "기본 피부색",
-			"emojiSkinToneLight":        "밝은 피부색",
-			"emojiSkinToneMediumLight":  "약간 밝은 피부색",
-			"emojiSkinToneMedium":       "중간 피부색",
-			"emojiSkinToneMediumDark":   "약간 어두운 피부색",
-			"emojiSkinToneDark":         "어두운 피부색",
-			"emojiCategoryRecent":       "최근 사용",
-			"emojiCategorySmileys":      "표정 및 감정",
-			"emojiCategoryPeople":       "사람 및 신체",
-			"emojiCategoryAnimals":      "동물 및 자연",
-			"emojiCategoryFood":         "음식 및 음료",
-			"emojiCategoryTravel":       "여행 및 장소",
-			"emojiCategoryActivities":   "활동",
-			"emojiCategoryObjects":      "사물",
-			"emojiCategorySymbols":      "기호",
-			"emojiCategoryFlags":        "깃발",
-			"diffExpandAll":             "모두 펼치기",
-			"diffStage":                 "스테이지",
-			"diffDiscardChanges":        "변경 사항 버리기…",
-			"collapseMerge":             "병합 접기",
-			"expandMerge":               "병합 펼치기",
-			"colorHue":                  "색조",
-			"colorAlpha":                "불투명도",
-			"colorSaturationBrightness": "채도 및 밝기",
-			"colorHex":                  "16진수 색상",
-			"colorEyeDropper":           "화면에서 색상 선택",
-			"colorFormat":               "색상 형식",
-			"colorCopy":                 "색상 복사",
-			"colorRed":                  "빨강",
-			"colorGreen":                "초록",
-			"colorBlue":                 "파랑",
-			"colorHueDegrees":           "색조 각도",
-			"colorSaturationPercent":    "채도 백분율",
-			"colorBrightnessPercent":    "밝기 백분율",
-			"colorLightnessPercent":     "명도 백분율",
-			"colorOpacityPercent":       "불투명도 백분율",
-			"calendarPrevious":          "이전 달",
-			"calendarNext":              "다음 달",
-			"listClear":                 "지우기",
-			"listNothingFound":          "결과 없음",
-			"listSearch":                "검색",
-			"commandSearch":             "명령 검색",
-			"commandSearchPlaceholder":  "명령 검색…",
-			"commandNoMatches":          "일치하는 명령 없음",
-			"commandLoading":            "불러오는 중…",
-			"commandList":               "명령",
-			"breadcrumbsMore":           "더 보기",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return "별 " + i18n.FormatNumber("ko", float64(max_)) + "개 중 " + value + "개"
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("결과 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(n)) {
-				default:
-					b.WriteString("결과 ")
-					b.WriteString(i18n.FormatNumber("ko", float64(n)))
-					b.WriteString("개")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return column + " 기준 정렬"
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(n)) {
-			default:
-				b.WriteString("변경되지 않은 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(n)))
-				b.WriteString("줄")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ko"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(nodes)) {
-			default:
-				b.WriteString("노드 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(nodes)))
-				b.WriteString("개")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("ko", float64(edges)) {
-			default:
-				b.WriteString("간선 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(edges)))
-				b.WriteString("개")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("pt-BR", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "Seletor de emojis",
-			"emojiSearch":               "Buscar emojis",
-			"emojiSearchPlaceholder":    "Buscar emojis…",
-			"emojiNoMatches":            "Nenhum emoji encontrado",
-			"emojiCategories":           "Categorias de emojis",
-			"emojiSkinTone":             "Tom de pele",
-			"emojiSkinToneDefault":      "Tom de pele padrão",
-			"emojiSkinToneLight":        "Tom de pele claro",
-			"emojiSkinToneMediumLight":  "Tom de pele médio claro",
-			"emojiSkinToneMedium":       "Tom de pele médio",
-			"emojiSkinToneMediumDark":   "Tom de pele médio escuro",
-			"emojiSkinToneDark":         "Tom de pele escuro",
-			"emojiCategoryRecent":       "Usados recentemente",
-			"emojiCategorySmileys":      "Carinhas e emoções",
-			"emojiCategoryPeople":       "Pessoas e corpo",
-			"emojiCategoryAnimals":      "Animais e natureza",
-			"emojiCategoryFood":         "Comidas e bebidas",
-			"emojiCategoryTravel":       "Viagens e lugares",
-			"emojiCategoryActivities":   "Atividades",
-			"emojiCategoryObjects":      "Objetos",
-			"emojiCategorySymbols":      "Símbolos",
-			"emojiCategoryFlags":        "Bandeiras",
-			"diffExpandAll":             "Expandir tudo",
-			"diffStage":                 "Preparar",
-			"diffDiscardChanges":        "Descartar alterações…",
-			"collapseMerge":             "Recolher mesclagem",
-			"expandMerge":               "Expandir mesclagem",
-			"colorHue":                  "Matiz",
-			"colorAlpha":                "Opacidade",
-			"colorSaturationBrightness": "Saturação e brilho",
-			"colorHex":                  "Cor hexadecimal",
-			"colorEyeDropper":           "Capturar cor da tela",
-			"colorFormat":               "Formato de cor",
-			"colorCopy":                 "Copiar cor",
-			"colorRed":                  "Vermelho",
-			"colorGreen":                "Verde",
-			"colorBlue":                 "Azul",
-			"colorHueDegrees":           "Graus de matiz",
-			"colorSaturationPercent":    "Porcentagem de saturação",
-			"colorBrightnessPercent":    "Porcentagem de brilho",
-			"colorLightnessPercent":     "Porcentagem de luminosidade",
-			"colorOpacityPercent":       "Porcentagem de opacidade",
-			"calendarPrevious":          "Mês anterior",
-			"calendarNext":              "Próximo mês",
-			"listClear":                 "Limpar",
-			"listNothingFound":          "Nada encontrado",
-			"listSearch":                "Buscar",
-			"commandSearch":             "Buscar comandos",
-			"commandSearchPlaceholder":  "Buscar comandos…",
-			"commandNoMatches":          "Nenhum comando correspondente",
-			"commandLoading":            "Carregando…",
-			"commandList":               "Comandos",
-			"breadcrumbsMore":           "Mais",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return value + " de " + i18n.FormatNumber("pt-BR", float64(max_)) + " estrelas"
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("Nenhum resultado")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(n)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
-					b.WriteString(" resultado")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
-					b.WriteString(" resultados")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return "Ordenar por " + column
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(n)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
-				b.WriteString(" linha inalterada")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(n)))
-				b.WriteString(" linhas inalteradas")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("pt-BR"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(nodes)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(nodes)))
-				b.WriteString(" nó")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(nodes)))
-				b.WriteString(" nós")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("pt-BR", float64(edges)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(edges)))
-				b.WriteString(" aresta")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(edges)))
-				b.WriteString(" arestas")
-			}
-			return b.String()
-		},
-	})
-	baselocales.Supply("ru", baselocales.Translation{
-		Texts: map[string]string{
-			"emojiPicker":               "Выбор эмодзи",
-			"emojiSearch":               "Поиск эмодзи",
-			"emojiSearchPlaceholder":    "Поиск эмодзи…",
-			"emojiNoMatches":            "Подходящих эмодзи нет",
-			"emojiCategories":           "Категории эмодзи",
-			"emojiSkinTone":             "Тон кожи",
-			"emojiSkinToneDefault":      "Тон кожи по умолчанию",
-			"emojiSkinToneLight":        "Светлый тон кожи",
-			"emojiSkinToneMediumLight":  "Умеренно светлый тон кожи",
-			"emojiSkinToneMedium":       "Средний тон кожи",
-			"emojiSkinToneMediumDark":   "Умеренно тёмный тон кожи",
-			"emojiSkinToneDark":         "Тёмный тон кожи",
-			"emojiCategoryRecent":       "Недавно использованные",
-			"emojiCategorySmileys":      "Смайлики и эмоции",
-			"emojiCategoryPeople":       "Люди и части тела",
-			"emojiCategoryAnimals":      "Животные и природа",
-			"emojiCategoryFood":         "Еда и напитки",
-			"emojiCategoryTravel":       "Путешествия и места",
-			"emojiCategoryActivities":   "Занятия",
-			"emojiCategoryObjects":      "Предметы",
-			"emojiCategorySymbols":      "Символы",
-			"emojiCategoryFlags":        "Флаги",
-			"diffExpandAll":             "Развернуть все",
-			"diffStage":                 "Индексировать",
-			"diffDiscardChanges":        "Отменить изменения…",
-			"collapseMerge":             "Свернуть слияние",
-			"expandMerge":               "Развернуть слияние",
-			"colorHue":                  "Оттенок",
-			"colorAlpha":                "Непрозрачность",
-			"colorSaturationBrightness": "Насыщенность и яркость",
-			"colorHex":                  "HEX-цвет",
-			"colorEyeDropper":           "Выбрать цвет с экрана",
-			"colorFormat":               "Формат цвета",
-			"colorCopy":                 "Копировать цвет",
-			"colorRed":                  "Красный",
-			"colorGreen":                "Зелёный",
-			"colorBlue":                 "Синий",
-			"colorHueDegrees":           "Оттенок в градусах",
-			"colorSaturationPercent":    "Насыщенность в процентах",
-			"colorBrightnessPercent":    "Яркость в процентах",
-			"colorLightnessPercent":     "Светлота в процентах",
-			"colorOpacityPercent":       "Непрозрачность в процентах",
-			"calendarPrevious":          "Предыдущий месяц",
-			"calendarNext":              "Следующий месяц",
-			"listClear":                 "Очистить",
-			"listNothingFound":          "Ничего не найдено",
-			"listSearch":                "Поиск",
-			"commandSearch":             "Поиск команд",
-			"commandSearchPlaceholder":  "Поиск команд…",
-			"commandNoMatches":          "Подходящих команд нет",
-			"commandLoading":            "Загрузка…",
-			"commandList":               "Команды",
-			"breadcrumbsMore":           "Ещё",
-		},
-		CalendarWeekdayName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "EEEE"})
-		},
-		CalendarDay: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "yMMMMEEEEd"})
-		},
-		RatingValue: func(value string, max_ int) string {
-			return "Звёзды: " + value + " из " + i18n.FormatNumber("ru", float64(max_))
-		},
-		ListResults: func(n int) string {
-			var b strings.Builder
-			switch {
-			case n == 0:
-				b.WriteString("Нет результатов")
-			default:
-				switch i18n.Cardinal("ru", float64(n)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(n)))
-					b.WriteString(" результат")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(n)))
-					b.WriteString(" результата")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(n)))
-					b.WriteString(" результатов")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(n)))
-					b.WriteString(" результата")
-				}
-			}
-			return b.String()
-		},
-		SortBy: func(column string) string {
-			return "Сортировать по: " + column
-		},
-		DiffUnchangedLines: func(n int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(n)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(n)))
-				b.WriteString(" неизменённая строка")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(n)))
-				b.WriteString(" неизменённые строки")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(n)))
-				b.WriteString(" неизменённых строк")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(n)))
-				b.WriteString(" неизменённой строки")
-			}
-			return b.String()
-		},
-		CalendarMonth: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "yMMMM"})
-		},
-		CalendarMonthName: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "MMM"})
-		},
-		CalendarWeekday: func(hc string, d time.Time) string {
-			msgs := Messages{hc: hc}
-			return i18n.FormatDate(msgs.dated("ru"), d, i18n.DateOptions{Skeleton: "EEEEE"})
-		},
-		FlowLabel: func(nodes int, edges int) string {
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(nodes)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(nodes)))
-				b.WriteString(" узел")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(nodes)))
-				b.WriteString(" узла")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(nodes)))
-				b.WriteString(" узлов")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(nodes)))
-				b.WriteString(" узла")
-			}
-			b.WriteString(", ")
-			switch i18n.Cardinal("ru", float64(edges)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(edges)))
-				b.WriteString(" ребро")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(edges)))
-				b.WriteString(" ребра")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(edges)))
-				b.WriteString(" рёбер")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(edges)))
-				b.WriteString(" ребра")
-			}
-			return b.String()
-		},
-	})
 	baselocales.Supply("zh-Hant", baselocales.Translation{
 		Texts: map[string]string{
 			"diffExpandAll":             "全部展開",
@@ -993,69 +103,6 @@ func init() {
 			return b.String()
 		},
 	})
-	textviewlocales.Supply("de", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "Hinweis",
-			"alertTip":       "Tipp",
-			"alertImportant": "Wichtig",
-			"alertWarning":   "Warnung",
-			"alertCaution":   "Vorsicht",
-		},
-	})
-	textviewlocales.Supply("es", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "Nota",
-			"alertTip":       "Consejo",
-			"alertImportant": "Importante",
-			"alertWarning":   "Advertencia",
-			"alertCaution":   "Precaución",
-		},
-	})
-	textviewlocales.Supply("fr", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "Note",
-			"alertTip":       "Conseil",
-			"alertImportant": "Important",
-			"alertWarning":   "Avertissement",
-			"alertCaution":   "Prudence",
-		},
-	})
-	textviewlocales.Supply("ja", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "注記",
-			"alertTip":       "ヒント",
-			"alertImportant": "重要",
-			"alertWarning":   "警告",
-			"alertCaution":   "注意",
-		},
-	})
-	textviewlocales.Supply("ko", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "참고",
-			"alertTip":       "팁",
-			"alertImportant": "중요",
-			"alertWarning":   "경고",
-			"alertCaution":   "주의",
-		},
-	})
-	textviewlocales.Supply("pt-BR", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "Nota",
-			"alertTip":       "Dica",
-			"alertImportant": "Importante",
-			"alertWarning":   "Aviso",
-			"alertCaution":   "Cuidado",
-		},
-	})
-	textviewlocales.Supply("ru", textviewlocales.Translation{
-		Texts: map[string]string{
-			"alertNote":      "Примечание",
-			"alertTip":       "Совет",
-			"alertImportant": "Важно",
-			"alertWarning":   "Предупреждение",
-			"alertCaution":   "Внимание",
-		},
-	})
 	textviewlocales.Supply("zh-Hant", textviewlocales.Translation{
 		Texts: map[string]string{
 			"alertNote":      "備註",
@@ -1063,715 +110,6 @@ func init() {
 			"alertImportant": "重要",
 			"alertWarning":   "警告",
 			"alertCaution":   "注意",
-		},
-	})
-	desktoplocales.Supply("de", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "Abbrechen",
-			"ok":                             "OK",
-			"scanCode":                       "Code scannen",
-			"takePhoto":                      "Foto aufnehmen",
-			"checkForUpdates":                "Nach Updates suchen…",
-			"roleTreeGrid":                   "Baumtabelle",
-			"roleRowHeader":                  "Zeilenüberschrift",
-			"roleSpinButton":                 "Drehfeld",
-			"roleListBox":                    "Listenfeld",
-			"roleOption":                     "Option",
-			"roleComboBox":                   "Kombinationsfeld",
-			"roleGroup":                      "Gruppe",
-			"roleRegion":                     "Bereich",
-			"roleNavigation":                 "Navigation",
-			"roleTree":                       "Baumansicht",
-			"roleTreeItem":                   "Baumelement",
-			"roleToolbar":                    "Symbolleiste",
-			"statePressed":                   "gedrückt",
-			"stateBusy":                      "beschäftigt",
-			"keyEnter":                       "Eingabe",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Rücktaste",
-			"keyDelete":                      "Entf",
-			"keyHome":                        "Pos1",
-			"keyEnd":                         "Ende",
-			"keyPageUp":                      "Bild auf",
-			"keyPageDown":                    "Bild ab",
-			"keySpace":                       "Leertaste",
-			"edit":                           "Bearbeiten",
-			"window":                         "Fenster",
-			"about":                          "Über",
-			"hide":                           "Ausblenden",
-			"hideOthers":                     "Andere ausblenden",
-			"showAll":                        "Alle einblenden",
-			"quit":                           "Beenden",
-			"undo":                           "Widerrufen",
-			"redo":                           "Wiederholen",
-			"cut":                            "Ausschneiden",
-			"copy":                           "Kopieren",
-			"paste":                          "Einsetzen",
-			"delete":                         "Löschen",
-			"selectAll":                      "Alles auswählen",
-			"minimize":                       "Im Dock ablegen",
-			"zoom":                           "Zoomen",
-			"toggleFullScreen":               "Vollbild umschalten",
-			"enterFullScreen":                "Vollbild ein",
-			"exitFullScreen":                 "Vollbild aus",
-			"close":                          "Schließen",
-			"guideDragHint":                  "Ziehen",
-			"permissionAccessibility":        "Bedienungshilfen",
-			"permissionDeviceControl":        "Gerätesteuerung und Datenzugriff",
-			"permissionScreenRecording":      "Bildschirmaufnahme",
-			"permissionScreenAudioRecording": "Bildschirm- & Systemaudioaufnahme",
-			"permissionInputMonitoring":      "Eingabeüberwachung",
-			"permissionFullDiskAccess":       "Festplattenvollzugriff",
-			"permissionAppManagement":        "App-Verwaltung",
-			"permissionDeveloperTools":       "Entwicklerwerkzeuge",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "Medien & Apple Music",
-			"authSessionDone":                "Du kannst diese Seite schließen und zur App zurückkehren.",
-			"pasteAndMatchStyle":             "Einsetzen und Stil anpassen",
-			"startSpeaking":                  "Sprachausgabe starten",
-			"stopSpeaking":                   "Sprachausgabe stoppen",
-			"bringAllToFront":                "Alle nach vorne bringen",
-			"services":                       "Dienste",
-			"help":                           "Hilfe",
-			"roleLink":                       "Link",
-			"roleTab":                        "Tab",
-			"roleSearchBox":                  "Suchfeld",
-			"roleStatus":                     "Status",
-			"roleMenu":                       "Menü",
-			"roleMenuItem":                   "Menüpunkt",
-			"roleDialog":                     "Dialog",
-			"roleAlert":                      "Hinweis",
-			"roleTable":                      "Tabelle",
-			"roleGrid":                       "Raster",
-			"roleRow":                        "Zeile",
-			"roleColumnHeader":               "Spaltenkopf",
-			"roleCell":                       "Zelle",
-			"statePartiallyChecked":          "teilweise ausgewählt",
-			"stateExpanded":                  "aufgeklappt",
-			"stateCollapsed":                 "zugeklappt",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "Überschrift der Ebene " + level
-		},
-		StateLevel: func(level string) string {
-			return "Ebene " + level
-		},
-		AboutApp: func(app string) string {
-			return "Über " + app
-		},
-		HideApp: func(app string) string {
-			return app + " ausblenden"
-		},
-		QuitApp: func(app string) string {
-			return app + " beenden"
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "Ziehe " + app + " in die Liste oben, um „" + permission + "“ zu erlauben."
-		},
-	})
-	desktoplocales.Supply("es", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "Cancelar",
-			"ok":                             "Aceptar",
-			"scanCode":                       "Escanear código",
-			"takePhoto":                      "Hacer foto",
-			"checkForUpdates":                "Buscar actualizaciones…",
-			"roleTreeGrid":                   "cuadrícula de árbol",
-			"roleRowHeader":                  "encabezado de fila",
-			"roleSpinButton":                 "control de número",
-			"roleListBox":                    "cuadro de lista",
-			"roleOption":                     "opción",
-			"roleComboBox":                   "cuadro combinado",
-			"roleGroup":                      "grupo",
-			"roleRegion":                     "región",
-			"roleNavigation":                 "navegación",
-			"roleTree":                       "árbol",
-			"roleTreeItem":                   "elemento de árbol",
-			"roleToolbar":                    "barra de herramientas",
-			"statePressed":                   "pulsado",
-			"stateBusy":                      "ocupado",
-			"keyEnter":                       "Intro",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Retroceso",
-			"keyDelete":                      "Supr",
-			"keyHome":                        "Inicio",
-			"keyEnd":                         "Fin",
-			"keyPageUp":                      "Re Pág",
-			"keyPageDown":                    "Av Pág",
-			"keySpace":                       "Espacio",
-			"edit":                           "Edición",
-			"window":                         "Ventana",
-			"about":                          "Acerca de",
-			"hide":                           "Ocultar",
-			"hideOthers":                     "Ocultar otros",
-			"showAll":                        "Mostrar todo",
-			"quit":                           "Salir",
-			"undo":                           "Deshacer",
-			"redo":                           "Rehacer",
-			"cut":                            "Cortar",
-			"copy":                           "Copiar",
-			"paste":                          "Pegar",
-			"delete":                         "Eliminar",
-			"selectAll":                      "Seleccionar todo",
-			"minimize":                       "Minimizar",
-			"zoom":                           "Zoom",
-			"toggleFullScreen":               "Pantalla completa",
-			"enterFullScreen":                "Usar pantalla completa",
-			"exitFullScreen":                 "Salir de pantalla completa",
-			"close":                          "Cerrar",
-			"guideDragHint":                  "Arrastrar",
-			"permissionAccessibility":        "Accesibilidad",
-			"permissionDeviceControl":        "Control del dispositivo y acceso a datos",
-			"permissionScreenRecording":      "Grabación de pantalla",
-			"permissionScreenAudioRecording": "Grabación de pantalla y audio del sistema",
-			"permissionInputMonitoring":      "Monitorización de entrada",
-			"permissionFullDiskAccess":       "Acceso total al disco",
-			"permissionAppManagement":        "Gestión de apps",
-			"permissionDeveloperTools":       "Herramientas para desarrolladores",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "Contenido multimedia y Apple Music",
-			"authSessionDone":                "Puedes cerrar esta página y volver a la app.",
-			"pasteAndMatchStyle":             "Pegar con el mismo estilo",
-			"startSpeaking":                  "Iniciar locución",
-			"stopSpeaking":                   "Detener locución",
-			"bringAllToFront":                "Traer todo al frente",
-			"services":                       "Servicios",
-			"help":                           "Ayuda",
-			"roleLink":                       "enlace",
-			"roleTab":                        "pestaña",
-			"roleSearchBox":                  "cuadro de búsqueda",
-			"roleStatus":                     "estado",
-			"roleMenu":                       "menú",
-			"roleMenuItem":                   "elemento de menú",
-			"roleDialog":                     "cuadro de diálogo",
-			"roleAlert":                      "alerta",
-			"roleTable":                      "tabla",
-			"roleGrid":                       "cuadrícula",
-			"roleRow":                        "fila",
-			"roleColumnHeader":               "encabezado de columna",
-			"roleCell":                       "celda",
-			"statePartiallyChecked":          "parcialmente marcado",
-			"stateExpanded":                  "desplegado",
-			"stateCollapsed":                 "contraído",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "encabezado de nivel " + level
-		},
-		StateLevel: func(level string) string {
-			return "nivel " + level
-		},
-		AboutApp: func(app string) string {
-			return "Acerca de " + app
-		},
-		HideApp: func(app string) string {
-			return "Ocultar " + app
-		},
-		QuitApp: func(app string) string {
-			return "Salir de " + app
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "Arrastra " + app + " a la lista de arriba para permitir “" + permission + "”."
-		},
-	})
-	desktoplocales.Supply("fr", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "Annuler",
-			"ok":                             "OK",
-			"scanCode":                       "Scanner un code",
-			"takePhoto":                      "Prendre une photo",
-			"checkForUpdates":                "Rechercher des mises à jour…",
-			"roleTreeGrid":                   "grille arborescente",
-			"roleRowHeader":                  "en-tête de ligne",
-			"roleSpinButton":                 "bouton rotatif",
-			"roleListBox":                    "zone de liste",
-			"roleOption":                     "option",
-			"roleComboBox":                   "liste déroulante",
-			"roleGroup":                      "groupe",
-			"roleRegion":                     "région",
-			"roleNavigation":                 "navigation",
-			"roleTree":                       "arborescence",
-			"roleTreeItem":                   "élément d’arborescence",
-			"roleToolbar":                    "barre d’outils",
-			"statePressed":                   "enfoncé",
-			"stateBusy":                      "occupé",
-			"keyEnter":                       "Entrée",
-			"keyEscape":                      "Échap",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Retour arrière",
-			"keyDelete":                      "Suppr",
-			"keyHome":                        "Début",
-			"keyEnd":                         "Fin",
-			"keyPageUp":                      "Page préc.",
-			"keyPageDown":                    "Page suiv.",
-			"keySpace":                       "Espace",
-			"edit":                           "Édition",
-			"window":                         "Fenêtre",
-			"about":                          "À propos",
-			"hide":                           "Masquer",
-			"hideOthers":                     "Masquer les autres",
-			"showAll":                        "Tout afficher",
-			"quit":                           "Quitter",
-			"undo":                           "Annuler",
-			"redo":                           "Rétablir",
-			"cut":                            "Couper",
-			"copy":                           "Copier",
-			"paste":                          "Coller",
-			"delete":                         "Supprimer",
-			"selectAll":                      "Tout sélectionner",
-			"minimize":                       "Réduire",
-			"zoom":                           "Agrandir",
-			"toggleFullScreen":               "Mode plein écran",
-			"enterFullScreen":                "Activer le mode plein écran",
-			"exitFullScreen":                 "Quitter le mode plein écran",
-			"close":                          "Fermer",
-			"guideDragHint":                  "Glisser",
-			"permissionAccessibility":        "Accessibilité",
-			"permissionDeviceControl":        "Contrôle de l’appareil et accès aux données",
-			"permissionScreenRecording":      "Enregistrement de l’écran",
-			"permissionScreenAudioRecording": "Enregistrement de l’écran et audio système",
-			"permissionInputMonitoring":      "Surveillance de l’entrée",
-			"permissionFullDiskAccess":       "Accès complet au disque",
-			"permissionAppManagement":        "Gestion d’apps",
-			"permissionDeveloperTools":       "Outils de développement",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "Multimédia et Apple Music",
-			"authSessionDone":                "Vous pouvez fermer cette page et revenir à l’application.",
-			"pasteAndMatchStyle":             "Coller et adapter le style",
-			"startSpeaking":                  "Commencer la lecture",
-			"stopSpeaking":                   "Arrêter la lecture",
-			"bringAllToFront":                "Tout ramener au premier plan",
-			"services":                       "Services",
-			"help":                           "Aide",
-			"roleLink":                       "lien",
-			"roleTab":                        "onglet",
-			"roleSearchBox":                  "champ de recherche",
-			"roleStatus":                     "état",
-			"roleMenu":                       "menu",
-			"roleMenuItem":                   "élément de menu",
-			"roleDialog":                     "boîte de dialogue",
-			"roleAlert":                      "alerte",
-			"roleTable":                      "tableau",
-			"roleGrid":                       "grille",
-			"roleRow":                        "ligne",
-			"roleColumnHeader":               "en-tête de colonne",
-			"roleCell":                       "cellule",
-			"statePartiallyChecked":          "partiellement coché",
-			"stateExpanded":                  "développé",
-			"stateCollapsed":                 "réduit",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "titre de niveau " + level
-		},
-		StateLevel: func(level string) string {
-			return "niveau " + level
-		},
-		AboutApp: func(app string) string {
-			return "À propos de " + app
-		},
-		HideApp: func(app string) string {
-			return "Masquer " + app
-		},
-		QuitApp: func(app string) string {
-			return "Quitter " + app
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "Faites glisser " + app + " dans la liste ci-dessus pour autoriser « " + permission + " »."
-		},
-	})
-	desktoplocales.Supply("ja", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "キャンセル",
-			"ok":                             "OK",
-			"edit":                           "編集",
-			"window":                         "ウインドウ",
-			"about":                          "について",
-			"hide":                           "非表示",
-			"hideOthers":                     "ほかを非表示",
-			"showAll":                        "すべてを表示",
-			"quit":                           "終了",
-			"undo":                           "取り消す",
-			"redo":                           "やり直す",
-			"cut":                            "カット",
-			"copy":                           "コピー",
-			"paste":                          "ペースト",
-			"delete":                         "削除",
-			"selectAll":                      "すべてを選択",
-			"minimize":                       "しまう",
-			"zoom":                           "拡大/縮小",
-			"toggleFullScreen":               "フルスクリーンを切り替え",
-			"enterFullScreen":                "フルスクリーンにする",
-			"exitFullScreen":                 "フルスクリーンを解除",
-			"close":                          "閉じる",
-			"guideDragHint":                  "ドラッグ",
-			"permissionAccessibility":        "アクセシビリティ",
-			"permissionDeviceControl":        "デバイス制御とデータアクセス",
-			"permissionScreenRecording":      "画面収録",
-			"permissionScreenAudioRecording": "画面収録とシステムオーディオ録音",
-			"permissionInputMonitoring":      "入力監視",
-			"permissionFullDiskAccess":       "フルディスクアクセス",
-			"permissionAppManagement":        "アプリ管理",
-			"permissionDeveloperTools":       "デベロッパツール",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "メディアと Apple Music",
-			"authSessionDone":                "このページを閉じてアプリに戻ることができます。",
-			"pasteAndMatchStyle":             "ペーストしてスタイルを合わせる",
-			"startSpeaking":                  "読み上げを開始",
-			"stopSpeaking":                   "読み上げを停止",
-			"bringAllToFront":                "すべてを手前に移動",
-			"services":                       "サービス",
-			"help":                           "ヘルプ",
-			"roleLink":                       "リンク",
-			"roleTab":                        "タブ",
-			"roleSearchBox":                  "検索フィールド",
-			"roleStatus":                     "ステータス",
-			"roleMenu":                       "メニュー",
-			"roleMenuItem":                   "メニュー項目",
-			"roleDialog":                     "ダイアログ",
-			"roleAlert":                      "警告",
-			"roleTable":                      "テーブル",
-			"roleGrid":                       "グリッド",
-			"roleRow":                        "行",
-			"roleColumnHeader":               "列ヘッダー",
-			"roleCell":                       "セル",
-			"statePartiallyChecked":          "一部選択",
-			"stateExpanded":                  "展開済み",
-			"stateCollapsed":                 "折りたたみ済み",
-			"spokenSeparator":                "、",
-		},
-		AboutApp: func(app string) string {
-			return app + " について"
-		},
-		HideApp: func(app string) string {
-			return app + " を非表示"
-		},
-		QuitApp: func(app string) string {
-			return app + " を終了"
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "「" + permission + "」を許可するには、" + app + " を上のリストにドラッグしてください。"
-		},
-	})
-	desktoplocales.Supply("ko", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "취소",
-			"ok":                             "확인",
-			"scanCode":                       "코드 스캔",
-			"takePhoto":                      "사진 촬영",
-			"checkForUpdates":                "업데이트 확인…",
-			"roleTreeGrid":                   "트리 그리드",
-			"roleRowHeader":                  "행 머리글",
-			"roleSpinButton":                 "스핀 단추",
-			"roleListBox":                    "목록 상자",
-			"roleOption":                     "옵션",
-			"roleComboBox":                   "콤보 상자",
-			"roleGroup":                      "그룹",
-			"roleRegion":                     "영역",
-			"roleNavigation":                 "탐색",
-			"roleTree":                       "트리",
-			"roleTreeItem":                   "트리 항목",
-			"roleToolbar":                    "도구 모음",
-			"statePressed":                   "눌림",
-			"stateBusy":                      "사용 중",
-			"keyEnter":                       "Enter",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Backspace",
-			"keyDelete":                      "Del",
-			"keyHome":                        "Home",
-			"keyEnd":                         "End",
-			"keyPageUp":                      "PgUp",
-			"keyPageDown":                    "PgDn",
-			"keySpace":                       "스페이스바",
-			"edit":                           "편집",
-			"window":                         "윈도우",
-			"about":                          "정보",
-			"hide":                           "가리기",
-			"hideOthers":                     "기타 가리기",
-			"showAll":                        "모두 보기",
-			"quit":                           "종료",
-			"undo":                           "실행 취소",
-			"redo":                           "실행 복귀",
-			"cut":                            "오려두기",
-			"copy":                           "복사하기",
-			"paste":                          "붙여넣기",
-			"delete":                         "삭제",
-			"selectAll":                      "전체 선택",
-			"minimize":                       "최소화",
-			"zoom":                           "확대/축소",
-			"toggleFullScreen":               "전체 화면 전환",
-			"enterFullScreen":                "전체 화면 시작",
-			"exitFullScreen":                 "전체 화면 종료",
-			"close":                          "닫기",
-			"guideDragHint":                  "드래그",
-			"permissionAccessibility":        "손쉬운 사용",
-			"permissionDeviceControl":        "기기 제어 및 데이터 접근",
-			"permissionScreenRecording":      "화면 기록",
-			"permissionScreenAudioRecording": "화면 및 시스템 오디오 녹음",
-			"permissionInputMonitoring":      "입력 모니터링",
-			"permissionFullDiskAccess":       "전체 디스크 접근 권한",
-			"permissionAppManagement":        "앱 관리",
-			"permissionDeveloperTools":       "개발자 도구",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "미디어 및 Apple Music",
-			"authSessionDone":                "이제 이 페이지를 닫고 앱으로 돌아갈 수 있습니다.",
-			"pasteAndMatchStyle":             "붙여넣고 스타일 일치시키기",
-			"startSpeaking":                  "말하기 시작",
-			"stopSpeaking":                   "말하기 중단",
-			"bringAllToFront":                "모두 앞으로 가져오기",
-			"services":                       "서비스",
-			"help":                           "도움말",
-			"roleLink":                       "링크",
-			"roleTab":                        "탭",
-			"roleSearchBox":                  "검색 상자",
-			"roleStatus":                     "상태",
-			"roleMenu":                       "메뉴",
-			"roleMenuItem":                   "메뉴 항목",
-			"roleDialog":                     "대화 상자",
-			"roleAlert":                      "알림",
-			"roleTable":                      "표",
-			"roleGrid":                       "그리드",
-			"roleRow":                        "행",
-			"roleColumnHeader":               "열 머리글",
-			"roleCell":                       "셀",
-			"statePartiallyChecked":          "부분 선택됨",
-			"stateExpanded":                  "펼쳐짐",
-			"stateCollapsed":                 "접힘",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "수준 " + level + " 제목"
-		},
-		StateLevel: func(level string) string {
-			return "수준 " + level
-		},
-		AboutApp: func(app string) string {
-			return app + "에 관하여"
-		},
-		HideApp: func(app string) string {
-			return app + " 가리기"
-		},
-		QuitApp: func(app string) string {
-			return app + " 종료"
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "“" + permission + "”을(를) 허용하려면 " + app + "을(를) 위 목록으로 드래그하세요."
-		},
-	})
-	desktoplocales.Supply("pt-BR", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "Cancelar",
-			"ok":                             "OK",
-			"scanCode":                       "Escanear código",
-			"takePhoto":                      "Tirar foto",
-			"checkForUpdates":                "Verificar atualizações…",
-			"roleTreeGrid":                   "grade em árvore",
-			"roleRowHeader":                  "cabeçalho de linha",
-			"roleSpinButton":                 "botão giratório",
-			"roleListBox":                    "caixa de listagem",
-			"roleOption":                     "opção",
-			"roleComboBox":                   "caixa de combinação",
-			"roleGroup":                      "grupo",
-			"roleRegion":                     "região",
-			"roleNavigation":                 "navegação",
-			"roleTree":                       "árvore",
-			"roleTreeItem":                   "item de árvore",
-			"roleToolbar":                    "barra de ferramentas",
-			"statePressed":                   "pressionado",
-			"stateBusy":                      "ocupado",
-			"keyEnter":                       "Enter",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Backspace",
-			"keyDelete":                      "Del",
-			"keyHome":                        "Home",
-			"keyEnd":                         "End",
-			"keyPageUp":                      "PgUp",
-			"keyPageDown":                    "PgDn",
-			"keySpace":                       "Espaço",
-			"edit":                           "Editar",
-			"window":                         "Janela",
-			"about":                          "Sobre",
-			"hide":                           "Ocultar",
-			"hideOthers":                     "Ocultar Outros",
-			"showAll":                        "Mostrar Tudo",
-			"quit":                           "Encerrar",
-			"undo":                           "Desfazer",
-			"redo":                           "Refazer",
-			"cut":                            "Cortar",
-			"copy":                           "Copiar",
-			"paste":                          "Colar",
-			"delete":                         "Apagar",
-			"selectAll":                      "Selecionar Tudo",
-			"minimize":                       "Minimizar",
-			"zoom":                           "Ampliar/Reduzir",
-			"toggleFullScreen":               "Tela Cheia",
-			"enterFullScreen":                "Entrar em Tela Cheia",
-			"exitFullScreen":                 "Sair da Tela Cheia",
-			"close":                          "Fechar",
-			"guideDragHint":                  "Arrastar",
-			"permissionAccessibility":        "Acessibilidade",
-			"permissionDeviceControl":        "Controle de Dispositivo e Acesso a Dados",
-			"permissionScreenRecording":      "Gravação de Tela",
-			"permissionScreenAudioRecording": "Gravação de Tela e Áudio do Sistema",
-			"permissionInputMonitoring":      "Monitoramento de Entrada",
-			"permissionFullDiskAccess":       "Acesso Total ao Disco",
-			"permissionAppManagement":        "Gerenciamento de Apps",
-			"permissionDeveloperTools":       "Ferramentas de Desenvolvedor",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "Mídia e Apple Music",
-			"authSessionDone":                "Você pode fechar esta página e voltar ao aplicativo.",
-			"pasteAndMatchStyle":             "Colar e Combinar Estilo",
-			"startSpeaking":                  "Iniciar Fala",
-			"stopSpeaking":                   "Parar Fala",
-			"bringAllToFront":                "Trazer Todas para a Frente",
-			"services":                       "Serviços",
-			"help":                           "Ajuda",
-			"roleLink":                       "link",
-			"roleTab":                        "aba",
-			"roleSearchBox":                  "campo de busca",
-			"roleStatus":                     "status",
-			"roleMenu":                       "menu",
-			"roleMenuItem":                   "item de menu",
-			"roleDialog":                     "caixa de diálogo",
-			"roleAlert":                      "alerta",
-			"roleTable":                      "tabela",
-			"roleGrid":                       "grade",
-			"roleRow":                        "linha",
-			"roleColumnHeader":               "cabeçalho de coluna",
-			"roleCell":                       "célula",
-			"statePartiallyChecked":          "parcialmente marcado",
-			"stateExpanded":                  "expandido",
-			"stateCollapsed":                 "recolhido",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "título de nível " + level
-		},
-		StateLevel: func(level string) string {
-			return "nível " + level
-		},
-		AboutApp: func(app string) string {
-			return "Sobre " + app
-		},
-		HideApp: func(app string) string {
-			return "Ocultar " + app
-		},
-		QuitApp: func(app string) string {
-			return "Encerrar " + app
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "Arraste " + app + " para a lista acima para permitir “" + permission + "”."
-		},
-	})
-	desktoplocales.Supply("ru", desktoplocales.Translation{
-		Texts: map[string]string{
-			"cancel":                         "Отмена",
-			"ok":                             "ОК",
-			"scanCode":                       "Сканировать код",
-			"takePhoto":                      "Сделать фото",
-			"checkForUpdates":                "Проверить наличие обновлений…",
-			"roleTreeGrid":                   "древовидная таблица",
-			"roleRowHeader":                  "заголовок строки",
-			"roleSpinButton":                 "счётчик",
-			"roleListBox":                    "список",
-			"roleOption":                     "вариант",
-			"roleComboBox":                   "поле со списком",
-			"roleGroup":                      "группа",
-			"roleRegion":                     "область",
-			"roleNavigation":                 "навигация",
-			"roleTree":                       "дерево",
-			"roleTreeItem":                   "элемент дерева",
-			"roleToolbar":                    "панель инструментов",
-			"statePressed":                   "нажато",
-			"stateBusy":                      "занято",
-			"keyEnter":                       "Enter",
-			"keyEscape":                      "Esc",
-			"keyTab":                         "Tab",
-			"keyBackspace":                   "Backspace",
-			"keyDelete":                      "Del",
-			"keyHome":                        "Home",
-			"keyEnd":                         "End",
-			"keyPageUp":                      "PgUp",
-			"keyPageDown":                    "PgDn",
-			"keySpace":                       "Пробел",
-			"edit":                           "Правка",
-			"window":                         "Окно",
-			"about":                          "О программе",
-			"hide":                           "Скрыть",
-			"hideOthers":                     "Скрыть остальные",
-			"showAll":                        "Показать все",
-			"quit":                           "Завершить",
-			"undo":                           "Отменить",
-			"redo":                           "Повторить",
-			"cut":                            "Вырезать",
-			"copy":                           "Скопировать",
-			"paste":                          "Вставить",
-			"delete":                         "Удалить",
-			"selectAll":                      "Выбрать все",
-			"minimize":                       "Свернуть",
-			"zoom":                           "Изменить масштаб",
-			"toggleFullScreen":               "Полноэкранный режим",
-			"enterFullScreen":                "Перейти в полноэкранный режим",
-			"exitFullScreen":                 "Выйти из полноэкранного режима",
-			"close":                          "Закрыть",
-			"guideDragHint":                  "Перетащить",
-			"permissionAccessibility":        "Универсальный доступ",
-			"permissionDeviceControl":        "Управление устройством и доступ к данным",
-			"permissionScreenRecording":      "Запись экрана",
-			"permissionScreenAudioRecording": "Запись экрана и системного аудио",
-			"permissionInputMonitoring":      "Мониторинг ввода",
-			"permissionFullDiskAccess":       "Доступ ко всему диску",
-			"permissionAppManagement":        "Управление приложениями",
-			"permissionDeveloperTools":       "Инструменты разработчика",
-			"permissionBluetooth":            "Bluetooth",
-			"permissionMediaLibrary":         "Медиатека и Apple Music",
-			"authSessionDone":                "Вы можете закрыть эту страницу и вернуться в приложение.",
-			"pasteAndMatchStyle":             "Вставить и согласовать стиль",
-			"startSpeaking":                  "Начать чтение",
-			"stopSpeaking":                   "Остановить чтение",
-			"bringAllToFront":                "Все окна — на передний план",
-			"services":                       "Службы",
-			"help":                           "Справка",
-			"roleLink":                       "ссылка",
-			"roleTab":                        "вкладка",
-			"roleSearchBox":                  "поле поиска",
-			"roleStatus":                     "статус",
-			"roleMenu":                       "меню",
-			"roleMenuItem":                   "пункт меню",
-			"roleDialog":                     "диалог",
-			"roleAlert":                      "оповещение",
-			"roleTable":                      "таблица",
-			"roleGrid":                       "сетка",
-			"roleRow":                        "строка",
-			"roleColumnHeader":               "заголовок столбца",
-			"roleCell":                       "ячейка",
-			"statePartiallyChecked":          "частично выбрано",
-			"stateExpanded":                  "развёрнуто",
-			"stateCollapsed":                 "свёрнуто",
-			"spokenSeparator":                ", ",
-		},
-		RoleHeadingLevel: func(level string) string {
-			return "заголовок уровня " + level
-		},
-		StateLevel: func(level string) string {
-			return "уровень " + level
-		},
-		AboutApp: func(app string) string {
-			return "О " + app
-		},
-		HideApp: func(app string) string {
-			return "Скрыть " + app
-		},
-		QuitApp: func(app string) string {
-			return "Завершить " + app
-		},
-		GuideDrag: func(app string, permission string) string {
-			return "Перетащите " + app + " в список выше, чтобы разрешить «" + permission + "»."
 		},
 	})
 	desktoplocales.Supply("zh-Hant", desktoplocales.Translation{
@@ -1845,314 +183,6 @@ func init() {
 		},
 		GuideDrag: func(app string, permission string) string {
 			return "將 " + app + " 拖移至上方列表以允許「" + permission + "」。"
-		},
-	})
-	mobilelocales.Supply("de", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "Neu",
-			"shareTooLarge": "Das ist zu viel auf einmal. Teile weniger oder kleinere Elemente.",
-			"shareDone":     "Fertig",
-			"shareCancel":   "Abbrechen",
-		},
-		ShareSaved: func(app string) string {
-			return "Gespeichert. Öffne " + app + ", um fortzufahren."
-		},
-		ShareFailed: func(app string) string {
-			return app + " konnte die Daten nicht empfangen. Versuche erneut, sie zu teilen."
-		},
-	})
-	mobilelocales.Supply("es", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "Nuevo",
-			"shareTooLarge": "Es demasiado para compartir de una vez. Comparte menos elementos o elementos más pequeños.",
-			"shareDone":     "Listo",
-			"shareCancel":   "Cancelar",
-		},
-		ShareSaved: func(app string) string {
-			return "Guardado. Abre " + app + " para continuar."
-		},
-		ShareFailed: func(app string) string {
-			return app + " no pudo recibir el contenido. Intenta compartirlo de nuevo."
-		},
-	})
-	mobilelocales.Supply("fr", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "Nouveau",
-			"shareTooLarge": "Trop de contenu à partager en une fois. Partagez moins d’éléments ou des éléments plus petits.",
-			"shareDone":     "Terminé",
-			"shareCancel":   "Annuler",
-		},
-		ShareSaved: func(app string) string {
-			return "Enregistré. Ouvrez " + app + " pour continuer."
-		},
-		ShareFailed: func(app string) string {
-			return app + " n’a pas pu recevoir ce contenu. Réessayez de le partager."
-		},
-	})
-	mobilelocales.Supply("ko", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "새 항목",
-			"shareTooLarge": "한 번에 공유하기에는 너무 많습니다. 항목 수나 크기를 줄여 주세요.",
-			"shareDone":     "완료",
-			"shareCancel":   "취소",
-		},
-		ShareSaved: func(app string) string {
-			return "저장했습니다. 계속하려면 " + app + "을 여세요."
-		},
-		ShareFailed: func(app string) string {
-			return app + "에서 이 콘텐츠를 받지 못했습니다. 다시 공유해 보세요."
-		},
-	})
-	mobilelocales.Supply("pt-BR", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "Novo",
-			"shareTooLarge": "Há muito conteúdo para compartilhar de uma vez. Compartilhe menos itens ou itens menores.",
-			"shareDone":     "Concluído",
-			"shareCancel":   "Cancelar",
-		},
-		ShareSaved: func(app string) string {
-			return "Salvo. Abra o " + app + " para continuar."
-		},
-		ShareFailed: func(app string) string {
-			return "O " + app + " não conseguiu receber o conteúdo. Tente compartilhá-lo novamente."
-		},
-	})
-	mobilelocales.Supply("ru", mobilelocales.Translation{
-		Texts: map[string]string{
-			"tabBadgeNew":   "Новое",
-			"shareTooLarge": "Слишком много данных для одной отправки. Выберите меньше элементов или элементы меньшего размера.",
-			"shareDone":     "Готово",
-			"shareCancel":   "Отмена",
-		},
-		ShareSaved: func(app string) string {
-			return "Сохранено. Откройте " + app + ", чтобы продолжить."
-		},
-		ShareFailed: func(app string) string {
-			return "Не удалось передать данные в " + app + ". Попробуйте поделиться ещё раз."
-		},
-	})
-	updaterlocales.Supply("de", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "Dies ist eine Entwicklungsversion. Sie aktualisiert sich nicht selbst.",
-			"updateChannel":      "Diese Version wird über ihren Vertriebskanal aktualisiert, nicht in der App.",
-			"update":             "Aktualisieren",
-			"later":              "Später",
-			"upToDate":           "Auf dem neuesten Stand",
-			"updateError":        "Update-Prüfung fehlgeschlagen",
-			"updateErrorMessage": "Beim Prüfen auf Updates ist ein Fehler aufgetreten. Versuche es später erneut.",
-			"installError":       "Update konnte nicht installiert werden",
-			"openPage":           "Seite öffnen",
-			"ok":                 "OK",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return "Eine neue Version von " + app + " ist bereit. Starte die App neu, um sie zu verwenden."
-		},
-		UpdateStore: func(store string) string {
-			return store + " hat diese App installiert und verwaltet ihre Updates."
-		},
-		UpdateAvailable: func(app string) string {
-			return "Eine neue Version von " + app + " ist verfügbar"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " ist verfügbar. Du hast " + current + "."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " ist die neueste verfügbare Version."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return app + " " + version + " konnte nicht geladen oder installiert werden. Du kannst es stattdessen von der Website laden."
-		},
-	})
-	updaterlocales.Supply("es", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "Esta es una versión de desarrollo. No se actualiza automáticamente.",
-			"updateChannel":      "Esta versión se actualiza a través de su canal de distribución, no desde la aplicación.",
-			"update":             "Actualizar",
-			"later":              "Más tarde",
-			"upToDate":           "Estás al día",
-			"updateError":        "No se pueden buscar actualizaciones",
-			"updateErrorMessage": "Se produjo un error al buscar actualizaciones. Inténtalo más tarde.",
-			"installError":       "No se puede instalar la actualización",
-			"openPage":           "Abrir página",
-			"ok":                 "Aceptar",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return "Hay una nueva versión de " + app + " lista. Reinicia la aplicación para usarla."
-		},
-		UpdateStore: func(store string) string {
-			return store + " instaló esta aplicación y gestiona sus actualizaciones."
-		},
-		UpdateAvailable: func(app string) string {
-			return "Hay una nueva versión de " + app + " disponible"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " está disponible. Tienes " + current + "."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " es la versión más reciente disponible."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return "No se pudo descargar o instalar " + app + " " + version + ". Puedes obtenerlo desde su página."
-		},
-	})
-	updaterlocales.Supply("fr", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "Cette version de développement ne se met pas à jour automatiquement.",
-			"updateChannel":      "Cette version se met à jour via son canal de distribution, pas depuis l’application.",
-			"update":             "Mettre à jour",
-			"later":              "Plus tard",
-			"upToDate":           "Vous êtes à jour",
-			"updateError":        "Vérification impossible",
-			"updateErrorMessage": "Une erreur s’est produite lors de la recherche de mises à jour. Réessayez plus tard.",
-			"installError":       "Installation impossible",
-			"openPage":           "Ouvrir la page",
-			"ok":                 "OK",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return "Une nouvelle version de " + app + " est prête. Redémarrez l’application pour l’utiliser."
-		},
-		UpdateStore: func(store string) string {
-			return store + " a installé cette application et gère ses mises à jour."
-		},
-		UpdateAvailable: func(app string) string {
-			return "Une nouvelle version de " + app + " est disponible"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " est disponible. Vous disposez de " + current + "."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " est la version la plus récente."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return app + " " + version + " n’a pas pu être téléchargé ou installé. Vous pouvez l’obtenir depuis sa page."
-		},
-	})
-	updaterlocales.Supply("ja", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "これは開発ビルドのため、自動アップデートは行われません。",
-			"updateChannel":      "このビルドは配布チャネル経由でアップデートされるため、アプリ内からはアップデートできません。",
-			"update":             "アップデート",
-			"later":              "あとで",
-			"upToDate":           "最新バージョンです",
-			"updateError":        "アップデートを確認できません",
-			"updateErrorMessage": "アップデートの確認中にエラーが発生しました。あとでもう一度お試しください。",
-			"installError":       "アップデートをインストールできません",
-			"openPage":           "ページを開く",
-			"ok":                 "OK",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return app + " の新しいビルドの準備ができました。使用するには再起動してください。"
-		},
-		UpdateStore: func(store string) string {
-			return "このアプリは " + store + " によってインストールされ、アップデートも管理されています。"
-		},
-		UpdateAvailable: func(app string) string {
-			return app + " の新しいバージョンが利用可能です"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " が利用可能です。現在のバージョンは " + current + " です。"
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " は最新のバージョンです。"
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return app + " " + version + " をダウンロードまたはインストールできませんでした。ページから直接入手できます。"
-		},
-	})
-	updaterlocales.Supply("ko", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "개발용 빌드입니다. 자동으로 업데이트되지 않습니다.",
-			"updateChannel":      "이 빌드는 앱이 아닌 배포 채널을 통해 업데이트됩니다.",
-			"update":             "업데이트",
-			"later":              "나중에",
-			"upToDate":           "최신 버전입니다",
-			"updateError":        "업데이트를 확인할 수 없습니다",
-			"updateErrorMessage": "업데이트를 확인하는 중 문제가 발생했습니다. 나중에 다시 시도하세요.",
-			"installError":       "업데이트를 설치할 수 없습니다",
-			"openPage":           "페이지 열기",
-			"ok":                 "확인",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return app + "의 새 버전이 준비되었습니다. 사용하려면 앱을 다시 시작하세요."
-		},
-		UpdateStore: func(store string) string {
-			return store + "에서 이 앱을 설치했으며 업데이트도 관리합니다."
-		},
-		UpdateAvailable: func(app string) string {
-			return app + "의 새 버전을 사용할 수 있습니다"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " 버전을 사용할 수 있습니다. 현재 버전은 " + current + "입니다."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " 버전이 최신 버전입니다."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return app + " " + version + " 버전을 다운로드하거나 설치할 수 없습니다. 대신 해당 페이지에서 받을 수 있습니다."
-		},
-	})
-	updaterlocales.Supply("pt-BR", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "Esta é uma versão de desenvolvimento. Ela não se atualiza automaticamente.",
-			"updateChannel":      "Esta versão é atualizada pelo canal de distribuição, não pelo aplicativo.",
-			"update":             "Atualizar",
-			"later":              "Mais tarde",
-			"upToDate":           "Você está atualizado",
-			"updateError":        "Não foi possível verificar atualizações",
-			"updateErrorMessage": "Algo deu errado ao verificar atualizações. Tente novamente mais tarde.",
-			"installError":       "Não foi possível instalar a atualização",
-			"openPage":           "Abrir página",
-			"ok":                 "OK",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return "Uma nova versão do " + app + " está pronta. Reinicie o aplicativo para usá-la."
-		},
-		UpdateStore: func(store string) string {
-			return store + " instalou este aplicativo e gerencia suas atualizações."
-		},
-		UpdateAvailable: func(app string) string {
-			return "Uma nova versão do " + app + " está disponível"
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return app + " " + version + " está disponível. Você tem " + current + "."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " é a versão mais recente disponível."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return "Não foi possível baixar ou instalar " + app + " " + version + ". Você pode obtê-lo na página do app."
-		},
-	})
-	updaterlocales.Supply("ru", updaterlocales.Translation{
-		Texts: map[string]string{
-			"updateDevelopment":  "Это сборка для разработки. Она не обновляется автоматически.",
-			"updateChannel":      "Эта сборка обновляется через канал распространения, а не из приложения.",
-			"update":             "Обновить",
-			"later":              "Позже",
-			"upToDate":           "Установлена последняя версия",
-			"updateError":        "Не удалось проверить обновления",
-			"updateErrorMessage": "При проверке обновлений произошла ошибка. Попробуйте позже.",
-			"installError":       "Не удалось установить обновление",
-			"openPage":           "Открыть страницу",
-			"ok":                 "ОК",
-		},
-		UpdateReadyMessage: func(app string) string {
-			return "Новая версия " + app + " готова. Перезапустите приложение, чтобы использовать её."
-		},
-		UpdateStore: func(store string) string {
-			return "Приложение установлено через " + store + ". Обновлениями также управляет " + store + "."
-		},
-		UpdateAvailable: func(app string) string {
-			return "Доступна новая версия " + app
-		},
-		UpdateAvailableMessage: func(app string, version string, current string) string {
-			return "Доступна версия " + app + " " + version + ". У вас установлена " + current + "."
-		},
-		UpToDateMessage: func(app string, version string) string {
-			return app + " " + version + " — самая новая доступная версия."
-		},
-		InstallErrorMessage: func(app string, version string) string {
-			return "Не удалось загрузить или установить " + app + " " + version + ". Вы можете скачать его со страницы приложения."
 		},
 	})
 	updaterlocales.Supply("zh-Hant", updaterlocales.Translation{
@@ -3924,349 +1954,6 @@ var textsEn = i18n.NewTexts("Show/hide global shortcutRecord shortcutPress a mod
 		23, 12, 13,
 	})
 
-// textsDe are the messages without arguments in de.
-var textsDe = i18n.NewTexts("Globales Tastenkürzel zum Ein-/AusblendenTastenkürzel aufnehmenTastenkombination drücken (Esc zum Abbrechen)Warten auf die Registrierung des Tastenkürzels…Tastenkürzel bereits belegtTastenkürzel nicht unterstütztAbbrechenSpeichernLöschenEntfernenBearbeitenWiederherstellenPrüfenKopierenRückgängigNie—ZugangsdatenSichere NotizKarteIdentitätSSH-SchlüsselBankkontoFührerscheinReisepassBankkontenFührerscheineReisepässeBanknameKontoinhaberKontoartKontonummerBankleitzahlFilialnummerPINSWIFT-CodeIBANTelefon der BankVornameZweiter VornameNachnameGeburtsdatumAusstellungslandBundeslandAusstellungsdatumAblaufdatumAusstellende BehördeFührerscheinklasseGeschlechtGeburtsortStaatsangehörigkeitPassartNationale IdentifikationsnummerGirokontoSparkontoEinlagenzertifikatKreditlinieAnlagekonto / DepotGeldmarktkontoSonstigesEintragZugangsdatenKartenIdentitätenSichere NotizenSSH-SchlüsselBei GoVault anmeldenMit deinem Bitwarden- oder Vaultwarden-Server verbinden.Server-URLE-MailMaster-PasswortMaster-PasswortErforderlichname@example.comDieser Server verwendet kein HTTPS. Dein Master-Passwort und deine Tresordaten werden unverschlüsselt übertragen; nutze ihn nur in einem vertrauenswürdigen Netzwerk.AnmeldenZurück zum EntsperrenEnde-zu-Ende-verschlüsselt. Dein Master-Passwort verlässt dieses Gerät nie.Server-URL, E-Mail und Master-Passwort sind erforderlich.Mit SSO anmeldenoderFür die Anmeldung mit SSO ist eine Server-URL erforderlich.Anmeldung im Browser abschließenSchließe das Single Sign-On im geöffneten Browserfenster ab und kehre dann zu GoVault zurück.Der Browser konnte nicht geöffnet werden. Legen Sie einen Standardbrowser fest und melden Sie sich erneut an.Browser erneut öffnenPasswort ein- oder ausblendenBestätigung in zwei SchrittenGib den Code ein, der an deine E-Mail gesendet wurde.Gib den 6-stelligen Code aus deiner Authenticator-App ein.Stecke deinen YubiKey ein und berühre ihn.BestätigungsmethodeAuthenticator-AppE-MailYubiKeyDuoDuo (Organisation)FIDO U2FPasskey / WebAuthnGemerktes GerätVerifizierungscodeDieses Gerät merkenAuf öffentlichen Geräten deaktivieren.Zurück zur AnmeldungCode sendenCode erneut sendenDie Zwei-Faktor-Authentifizierung schützt deinen Tresor selbst bei einem Passwortleck.Gib den Verifizierungscode ein.Ungültiger Verifizierungscode. Prüfe den Code und versuche es erneut.Berühre deinen YubiKey, um den Code einzugeben.Das ist kein Code von einem YubiKey. Berühre deinen YubiKey für einen neuen Code.Der Server hat diesen YubiKey-Code nicht akzeptiert. Berühre deinen YubiKey erneut für einen neuen Code.Dieser YubiKey ist nicht für dein Konto registriert. Verwende einen YubiKey aus deinen Web-Tresor-Einstellungen.Ein Verifizierungscode wurde an deine E-Mail gesendet.Verifiziere deine IdentitätUngültiger oder abgelaufener Verifizierungscode. Prüfe den Code oder wähle „Code erneut senden“.Bei Konten ohne Zwei-Faktor-Authentifizierung fragt Bitwarden auf jedem neuen Gerät nach diesem Code.GoVault ist gesperrtEntsperrenoder Master-Passwort verwendenApp-PasswortGoVault auf diesem Gerät entsperren.Einrichten…Ändern…AusschaltenZum Einrichten mit dem Master-Passwort bestätigen.Zum Ausschalten mit dem Master-Passwort bestätigen.6 bis 128 Zeichen, davon mindestens 6 ohne äußere Leerzeichen. Auch eine reine Ziffernfolge ist möglich.App-Passwort bestätigenDie Eingaben müssen übereinstimmen.App-Passwort eingeben.Falsches App-Passwort.Nach fünf Fehlversuchen deaktiviert. Bitte Master-Passwort verwenden.Entsperren nicht verfügbar. Erneut versuchen oder Master-Passwort verwenden.Der Zugriff auf den Anmeldedatenspeicher ist erforderlich.oder App-Passwort verwendenApp-Passwort verwendenNur bis zum Beenden von GoVault.Auch nach einem Neustart verfügbar.Nach Neustarts mit App-Passwort entsperren. Eine kurze PIN hat keinen hardwaregestützten Schutz vor Rateversuchen.Abmelden oder Konto wechseln…Abmelden oder Konto wechselnGesperrte Tresore bleiben auf diesem Gerät verschlüsselt.Gib dein Master-Passwort ein.BiometrieGoVault entsperrenGoVault zu entsperrenGespeicherter biometrischer Schlüssel nicht verfügbar. Mit Master-Passwort entsperren.Beschädigter biometrischer Schlüssel. Mit Master-Passwort entsperren.Ungültiger biometrischer Schlüssel. Mit Master-Passwort entsperren.Biometrische Authentifizierung fehlgeschlagen. Master-Passwort eingeben.Schlüsselbund nicht verfügbarKein Zugriff auf den System-Schlüsselbund.Biometrisches Entsperren konnte nicht deaktiviert werdenBiometrisches Entsperren konnte nicht aktiviert werdenTresor gesperrtAutomatisch wegen Inaktivität gesperrt.Von GoVault abmelden?Dein lokaler verschlüsselter Tresor-Cache und der gespeicherte biometrische Schlüssel werden von diesem Gerät entfernt.AbmeldenAbgemeldetZurückVorwärtsTresor durchsuchenSuche löschenOfflineJetzt synchronisierenTresor sperrenNeuAlle EinträgeFavoritenKategorienOrdnerNeuer OrdnerSammlungenSammlung zuweisenEigentümerPersönlichIn Organisation verschiebenMitglieder der Sammlung erhalten möglicherweise Zugriff auf Passwörter, Passwortverlauf, benutzerdefinierte Felder, Passkeys und Anhänge. Du kannst übertragene Einträge nicht in deinen persönlichen Tresor zurückverschieben.Nach dem Verschieben sind Passwörter und andere vertrauliche Daten in dieser Sammlung möglicherweise auch für dich verborgen.Gib zum Übertragen dein Master-Passwort ein.Eintrag gespeichert, Sammlungen nicht aktualisiertWähle mindestens eine Sammlung mit Schreibzugriff aus.Diese Sammlung ist schreibgeschützt.Diese Sammlung ist nicht mehr verfügbar. Synchronisiere und versuche es erneut.Der Eigentümer lässt sich so nicht ändern.Dem Eintrag oder einem Anhang fehlt ein eigener Schlüssel. Eine Übertragung mit Anhängen ist nicht möglich.Der Eintrag oder seine Sammlungen haben sich geändert. Synchronisiere und versuche es erneut.WerkzeugeGeneratorTresor-CheckArchivPapierkorbEinstellungenImportKein OrdnerSammlungOrdnerOrdneraktionenOrdner umbenennen…Ordner löschenBereichsgröße ändernSynchronisiere…Sync ausstehendOffline · lokaler TresorSitzung abgelaufenSynchronisiertgerade ebenZum Synchronisieren erneut anmelden. Bis dahin ist dein Tresor offline verfügbar.Sitzung abgelaufen – dein lokaler Tresor ist weiter lesbar. Melde dich erneut an, um wieder zu synchronisieren.Deine Anmeldung konnte nicht gespeichert werden. Melde dich erneut an, damit GoVault nach dem Sperren weiter synchronisieren kann.Erneut anmeldenEinträge im Papierkorb können wiederhergestellt werden.Papierkorb leerenIn „Alle Einträge“Alle Einträge durchsuchenKeine TrefferPapierkorb ist leerKeine EinträgeGelöschte Einträge erscheinen hier.Wähle „Neu“, um deinen ersten Eintrag anzulegen.Kein Eintrag ausgewähltWähle einen Eintrag aus der Liste, um Details zu sehen.SuchenNeuSperrenNutzername kopierenPasswort kopierenVerifizierungscode kopierenÖffentlichen Schlüssel kopierenDauerhaft löschen…Zu Favoriten hinzufügenAus Favoriten entfernenDuplizierenArchivierenDearchivierenIn PapierkorbNutzernamePasswortVon deiner Organisation ausgeblendetPasswort anzeigenPasswort kopierenNutzername kopierenZugangsdatenWebsiteWebsite öffnenWebsite kopierenWebsitesURI-ÜbereinstimmungStandardBasisdomainHostBeginnt mitExaktRegulärer AusdruckNieUnbekannter ModusKarteninhaberKarteninhaber kopierenKartennummerKartennummer anzeigenKartennummer kopierenGültig bisAblaufdatum kopierenSicherheitscodeMarkeKartendetailsVollständiger NameUnternehmenTelefonPersönlichAdresseAdresse kopierenSozialversicherungsnummerReisepassnummerFührerscheinnummerDokumenteBenutzerdefinierte FelderNotizenFingerabdruckFingerabdruck kopierenÖffentlicher SchlüsselÖffentlichen Schlüssel kopierenPrivater SchlüsselAltes PasswortNur lesenPasswort-AbfrageIm PapierkorbArchiviertDauerhaft löschenEintrag duplizierenVerbleibende ZeitVerifizierungscode anzeigenVerifizierungscode kopierenKARTEINHABERGÜLTIG BISPasswort kopiertNutzername kopiertVerifizierungscode kopiertÖffentlicher Schlüssel kopiertWebsite kopiertKarteninhaber kopiertKartennummer kopiertAblaufdatum kopiertSicherheitscode kopiertName kopiertUnternehmen kopiertE-Mail kopiertTelefon kopiertAdresse kopiertSozialversicherungsnummer kopiertReisepassnummer kopiertFührerscheinnummer kopiertFingerabdruck kopiertPrivater Schlüssel kopiertAltes Passwort kopiertGeneriertes Passwort kopiertKopieren fehlgeschlagenVor dem Zwischenablageverlauf verborgenMaster-Passwort-PrüfungMaster-Passwort-Prüfung nicht verfügbar.Falsches Master-Passwort.Ungespeicherte Änderungen verwerfen?Deine Änderungen an diesem Eintrag wurden noch nicht gespeichert.Weiter bearbeitenVerwerfenName ist erforderlich.Offline kann nicht gespeichert werden.Eintrag gespeichertSpeichern fehlgeschlagenEintrag auf anderem Gerät geändertDieser Eintrag wurde seit der letzten Synchronisierung anderswo aktualisiert. Lade die neueste Version, um nichts zu überschreiben.Neu ladenAuf dem Server gespeichert, aber die lokale Kopie konnte nicht aktualisiert werden.Jetzt synchronisierenAktualisierung fehlgeschlagenFavorit aktualisiertVerschieben in Papierkorb fehlgeschlagenIn Papierkorb verschobenArchivieren fehlgeschlagenDearchivieren fehlgeschlagenEintrag archiviertEintrag dearchiviertWiederherstellen fehlgeschlagenEintrag wiederhergestelltDauerhaft löschen?Löschen fehlgeschlagenDauerhaft gelöschtPapierkorb leeren?Papierkorb konnte nicht geleert werdenPapierkorb geleertPasskeys werden nicht kopiertDie Kopie enthält die Zugangsdaten ohne den Passkey.Ordner umbenennenOrdnernameOrdnername ist erforderlich.Ordner gespeichertOrdner löschen?Ordner konnte nicht gelöscht werdenOrdner gelöschtMelde dich erneut an, um wieder zu synchronisieren.Lokaler Tresor wird angezeigt.Synchronisierung fehlgeschlagenTresor synchronisiertUngespeicherte ÄnderungenKeine ÄnderungenEintragTypNameFavoritMaster-Passwort erneut abfragenNotiz hinzufügenPasswort generierenAuthenticatorotpauth://-URI oder EinrichtungsschlüsselWebsite entfernenWebsite hinzufügenKarteninhaberName auf der KarteVisa, Mastercard, Amex…NummerMMJJJJCVVVornameNachname+49 30 123456StraßeHauptstraße 12OrtBundesland / PLZBundeslandPLZLandEd25519-Schlüssel erzeugenTextVerdecktFeldnameWertFeld entfernenFeld hinzufügenPasskeyBeim Speichern entferntPasskey entfernenPasskey entfernen?Du kannst dich mit diesem Passkey nicht mehr anmelden.In diesem Eintrag gespeichertAnhängeDatei anhängenAnhängenDownload fehlgeschlagenAnhang gespeichertDatei konnte nicht geöffnet werdenDatei zu großAnhänge dürfen höchstens 100 MiB groß sein.Upload fehlgeschlagenDatei angehängtAnhang löschen?Anhang gelöschtPasswortPassphraseSchwachMittelStarkSehr starkNeu generierenPasswort verwendenLängeZeichenGroßbuchstabenKleinbuchstabenZiffernSonderzeichenVerwechselbare Zeichen vermeidenSchließt l, 1, I, O und 0 ausWörterOptionenWorttrennzeichenWird zwischen den Wörtern eingefügtGroßschreibungCorrect-Horse-BatteryZahl einschließenHängt eine Ziffer an ein Wort anBenutzernamen generierenZufälliges WortPlus-adressierte E-MailCatch-all-E-MailGroßschreibungHängt vier Ziffern anMails an die generierte Adresse kommen hier anDomainNimmt Mails an jede Adresse anGib eine E-Mail-Adresse einGib deine Catch-all-Domain einBenutzernamen verwendenWiederverwendetSchwachAblaufende KartenUnsicheres HTTPKeine Probleme in dieser Kategorie.Alles in OrdnungKeine wiederverwendeten oder schwachen Passwörter, ablaufenden Karten oder unsicheren Websites.Wiederverwendete PasswörterSchwache PasswörterUnsichere WebsitesWird nur auf diesem Gerät geprüft. Nichts wird an einen Server gesendet.Häufiges PasswortÜberwiegend Zeichenfolge oder WiederholungenVerwendet nur einen ZeichentypLeicht zu erratenBackup-PasswortBackup schützenGib das Passwort ein, mit dem dieses Backup exportiert wurde.Wähle ein Passwort für das verschlüsselte Backup. Es kann bei Verlust nicht wiederhergestellt werden.Backup-PasswortPasswort bestätigenExportierenEntschlüsselnDie Passwörter stimmen nicht überein.Export fehlgeschlagenVerschlüsseltes Backup gespeichertBewahre das Backup-Passwort sicher auf; es kann nicht wiederhergestellt werden.Backup importierenImportierenImport fehlgeschlagenGib das Backup-Passwort ein.Falsches Backup-Passwort.Dies ist kein gültiger Bitwarden-CSV-Export.Dies ist kein Bitwarden-JSON-Export.Dieses Backup ist an sein Konto gebunden. Exportiere es erneut als passwortgeschützte Datei.ErstellenKopie erstellenVorhandenen aktualisierenÜberspringenKein Import aktivWähle in den Einstellungen „Backup importieren“, um ein Backup zu prüfen.Import prüfenAlle neuen wählenAlle Konflikte überspringenAlle Konflikte kopierenAlle Konflikte aktualisierenAlle überspringendeinem persönlichen Tresoreiner OrganisationZum Aktualisieren vorhandener Einträge JSON verwendenAktualisierung nicht möglich: Der Backup-Eintrag ist unvollständigAktualisierung nicht möglich: Felder oder Websites lassen sich nicht sicher zuordnenVorhandener Eintrag ist schreibgeschütztGeschützt: Aktualisieren fragt dein Master-Passwort abGoVault kann diesen Eintragstyp noch nicht speichern, daher wird er übersprungen.Mehrere Einträge tragen diesen Namen, daher keine automatische Zuordnung. Wähle „Erstellen“, um ihn neu anzulegen.Im Backup archiviert; wird im Tresor erstellt, da Archiv Premium erfordert.OrdnerFavoritPasswort-AbfrageNutzernameAllgemeinSpracheDie Anzeigesprache von GoVault. „Systemstandard“ folgt der Systemsprache.SystemstandardKontoKonto hinzufügen…Mehrere KontenMelden Sie sich bei einem weiteren Konto an und wechseln Sie per Klick auf den Kontonamen in der Seitenleiste.Konto wechselnKonto konnte nicht gewechselt werdenJetzt synchronisierenSchlüsselableitungLetzte SynchronisierungNoch nicht synchronisiertDurch Abmelden wird der lokale Tresor-Cache entfernt.SicherheitAutomatisch sperrenSperrt den Tresor nach einer Zeit ohne Aktivität.Bei Ruhezustand oder Bildschirmsperre sperrenSperrt den Tresor, wenn dein Mac in den Ruhezustand geht oder der Bildschirm gesperrt wird.BackupVerschlüsseltes Backup exportierenEine Bitwarden-kompatible JSON-Datei, geschützt durch ein eigenes Passwort.Exportieren…Backup importierenBitwarden-JSON- oder CSV-Exporte. Prüfe jeden Eintrag vor Änderungen.Importieren…DatenschutzWebsite-Symbole anzeigenLädt Website-Symbole von deinem Vaultwarden-Server.Symbol-CacheEntfernt heruntergeladene Website-Symbole von diesem Gerät.Symbol-Cache leerenSymbol-Cache geleertSymbol-Cache konnte nicht geleert werdenZwischenablageKopierte Geheimnisse löschenLeert die Zwischenablage, wenn sie den kopierten Wert noch enthält.Private ZwischenablageMarkiert Geheimnisse, sodass Zwischenablage-Manager sie überspringen.AktivMenüleisteInfoleisteMenüleisten-Symbol anzeigenInfoleisten-Symbol anzeigenGoVault über die Menüleiste öffnen, synchronisieren oder sperren.GoVault über die Infoleiste öffnen, synchronisieren oder sperren.Bei Anmeldung startenStartet GoVault automatisch beim Anmelden.Dock-Symbol ausblendenGoVault nur in der Menüleiste anzeigen.Aktiviere zuerst das Menüleisten-Symbol, damit GoVault erreichbar bleibt.Über(Entwicklung)Updates sind signiert und werden automatisch installiert.Nach Updates suchenSSH-AgentSSH-Agent aktivierenStellt SSH-Schlüssel aus dem entsperrten Tresor bereit. Schlüssel mit Master-Passwort-Abfrage werden nicht bereitgestellt.SSH-Signatur erlauben?Ein SSH-Agent-Client möchte mit diesem Tresorschlüssel signieren. Erlauben Sie dies nur, wenn Sie die Anfrage erwartet haben.AblehnenEinmal erlaubenTresorsperre beachtenWenn deaktiviert, vor jeder Signatur nachfragen. Wenn aktiviert, bei entsperrtem Tresor signieren und bei gesperrtem Tresor für passende Anfragen zum Entsperren auffordern. Öffentliche Schlüssel bleiben für lokale Agent-Clients auch bei gesperrtem Tresor verfügbar.Tresor entsperren, um diese SSH-Signaturanfrage zu genehmigenSocketSSH_AUTH_SOCK kopierenEin anderer Prozess verwendet diesen Socket bereits.Der Socket-Pfad existiert und ist kein Socket.Unix-Sockets werden auf diesem System nicht unterstützt.BefehlszeileBefehlszeilentool gvNutze deinen Tresor im Terminal und in Skripten mit Bitwarden-CLI-Befehlen. Die Installation legt einen Link unter /usr/local/bin/gv an.Diese Kopie von GoVault enthält den Befehl gv nicht.Um den Befehl gv für alle Benutzer dieses Mac zu installieren, verwende die signierte GoVault-Version im Ordner „Programme“.InstallierenReparierenDeinstallierenGoVault möchte den Befehl gv in /usr/local/bin ändern.Der Befehl gv wurde inzwischen geändert. Prüfe den Status und versuche es erneut.Befehl gv konnte nicht geändert werdenTouch ID auf diesem Mac nicht verfügbar – kopple eine Touch ID-Tastatur oder richte es in den Systemeinstellungen ein.Nach dem ersten Entsperren von GoVault verwenden Sie bis zum Beenden Ihre Windows-PIN, Ihr Gesicht oder Ihren Fingerabdruck.Funktioniert auch nach einem Neustart von GoVault.Entsperre mit deinem Master-Passwort, um Windows Hello erneut einzurichten.Windows Hello ist nicht verfügbar. Prüfe die Windows-Anmeldeoptionen.Speichert einen geschützten Schlüssel im System-Schlüsselbund zum schnellen Entsperren.Hardware-Schutz: macOS gibt den Schlüssel erst nach Touch ID frei.Automatisch abfragenGoVault öffnenNach Updates suchen…Jetzt synchronisierenJetzt sperrenGoVault beendenBearbeitenFensterDieses Konto erfordert Zwei-Faktor-Authentifizierung.Ungültige E-Mail oder falsches Master-Passwort.Server nicht erreichbar. Prüfe Verbindung und Server-URL.Der Server hat auf eine andere Adresse weitergeleitet; GoVault folgt keinen Weiterleitungen.Der Server konnte diesen Eintrag nicht finden. Synchronisiere und versuche es erneut.Dieser Eintrag wurde auf einem anderen Gerät geändert. Synchronisiere und versuche es erneut.Dieser Server unterstützt kein Archiv. Erfordert Vaultwarden 1.36 oder neuer.Das Archiv erfordert eine Premium-Mitgliedschaft.Deine Konto-ID konnte vom Server nicht bestätigt werden. Synchronisiere und versuche es erneut.Der Server hat die Änderung nicht bestätigt. GoVault hat synchronisiert, um den aktuellen Stand anzuzeigen.Einträge im Papierkorb können nicht archiviert werden. Stelle den Eintrag zuerst wieder her.Der Tresor ist gesperrt. Entsperre ihn und versuche es erneut.Du bist nicht angemeldet.Dieser Eintrag ist nicht mehr in deinem Tresor.Dieser Ordner ist nicht mehr in deinem Tresor.Dieser Eintrag ist schreibgeschützt.GoVault kann die Einträge dieser Organisation nicht lesen. Synchronisiere und versuche es erneut.Dieser Anhang ist nicht mehr im Eintrag vorhanden.Deine Organisation blendet die Geheimnisse dieses Eintrags aus.Der Server verlangt einen Anhang-Upload, den GoVault nicht unterstützt.Die gespeicherte Anmeldung gehört zu einem anderen Server als diese Tresorkopie. Melde dich erneut an.Diese Anmeldung gehört zu einem anderen Konto als der Tresor auf diesem Gerät. Melde dich zuerst ab, um das Konto zu wechseln.Dieses SSO-Konto hat noch kein Master-Passwort. Lege zuerst im Web-Tresor eines fest.Deine Organisation erfordert das Zurücksetzen des Master-Passworts. Setze es zuerst im Web-Tresor zurück.SSO mit Key Connector wird noch nicht unterstützt.Diese Anmeldung erfordert die Bestätigung durch den Administrator deiner Organisation; GoVault unterstützt das noch nicht.Der lokale SSO-Callback-Listener konnte nicht gestartet werden (Ports 8065–8070 sind belegt).Der SSO-Callback konnte nicht überprüft werden. Versuche dich erneut anzumelden.Gerätebestätigung erforderlichWähle, wie diese Anmeldung entsperrt werden soll.Auf deinem anderen Gerät bestätigenMaster-Passwort verwendenWarten auf BestätigungBestätige diese Anmeldung auf einem anderen Gerät, auf dem du angemeldet bist.Fingerabdruck-PhrasePrüfe, dass das andere Gerät dieselbe Phrase anzeigt.Das andere Gerät hat diese Anmeldung abgelehnt. Versuche es erneut.Die Bestätigungsanfrage ist abgelaufen. Versuche es erneut.Das Konto hat sich seit der Bestätigung geändert. Versuche es erneut.Der Server hat die Änderung, aber die lokale Kopie konnte nicht aktualisiert werden. Synchronisiere zum Aktualisieren.Dieser Eintrag enthält verschlüsselte Daten, die GoVault nicht auf einen neuen Schlüssel kopieren kann.Dieser Eintrag hat ein Format, das GoVault noch nicht lesen kann.Der Eintrag wurde nach der Importprüfung geändert. Prüfe ihn erneut.Zum Aktualisieren dieses geschützten Eintrags ist dein Master-Passwort erforderlich.GoVault kann diesen Eintragstyp noch nicht speichern.GoVault kann nicht erkennen, welchen vorhandenen Einträgen die Backup-Einträge entsprechen.Ein Passkey konnte nicht entschlüsselt werden.Das Backup-Passwort ist falsch.Das verschlüsselte Backup wäre zu groß für den erneuten Import in GoVault.Einträge sortierenName A–ZName Z–AGeändert, neueste zuerstGeändert, älteste zuerstServerSelbst gehostetbitwarden.com (US)bitwarden.eu (EU)ErscheinungsbildGoVault hell oder dunkel anzeigen oder dem System folgen.SystemHellDunkelHat einen PasskeyDoppelte ZugangsdatenIn Ordner…In Papierkorb…Du kannst Einträge aus dem Papierkorb wiederherstellen, bis sie dauerhaft gelöscht werden.Dies kann nicht rückgängig gemacht werden. Die Einträge werden von allen Geräten entfernt.VerschiebenOffline. Verbinde dich erneut, um diese Einträge zu ändern.TresoreinträgeDuplikateVerschieben nicht abgeschlossenAbgelaufene KarteSchwaches Passwort",
-	[]uint16{
-		42, 23, 46, 50, 28, 32, 9, 9, 8, 9, 10, 16, 7, 8, 12, 3,
-		3, 12, 13, 5, 10, 14, 9, 13, 9, 10, 14, 11, 8, 12, 8, 11,
-		12, 12, 3, 10, 4, 16, 7, 15, 8, 12, 16, 10, 17, 11, 21, 19,
-		10, 10, 20, 7, 31, 9, 9, 18, 11, 19, 14, 9, 7, 12, 6, 12,
-		15, 14, 20, 56, 10, 6, 15, 15, 12, 16, 168, 8, 22, 78, 57, 16,
-		4, 60, 33, 96, 110, 22, 29, 30, 53, 58, 43, 20, 17, 6, 7, 3,
-		18, 8, 18, 16, 18, 20, 40, 21, 11, 18, 87, 31, 71, 48, 83, 106,
-		113, 54, 28, 103, 102, 20, 10, 30, 12, 37, 13, 10, 11, 51, 52, 107,
-		24, 37, 22, 22, 70, 77, 58, 27, 22, 32, 36, 115, 31, 28, 59, 29,
-		9, 18, 21, 88, 71, 69, 72, 31, 43, 56, 54, 15, 40, 21, 122, 8,
-		10, 7, 9, 18, 14, 7, 21, 14, 3, 14, 9, 10, 6, 12, 10, 17,
-		11, 11, 27, 230, 128, 45, 50, 55, 37, 80, 45, 111, 94, 9, 9, 12,
-		6, 10, 13, 6, 11, 8, 6, 14, 20, 15, 23, 17, 15, 25, 18, 14,
-		11, 82, 113, 130, 15, 57, 17, 23, 26, 13, 19, 15, 37, 53, 24, 56,
-		6, 3, 7, 19, 17, 27, 33, 21, 24, 23, 11, 11, 13, 13, 10, 8,
-		36, 17, 17, 19, 12, 7, 15, 16, 8, 20, 8, 11, 4, 11, 5, 19,
-		3, 17, 13, 22, 12, 21, 21, 11, 20, 15, 5, 13, 19, 11, 7, 11,
-		7, 16, 25, 15, 19, 9, 25, 7, 13, 22, 24, 33, 19, 14, 9, 16,
-		13, 10, 18, 19, 17, 27, 27, 5, 7, 11, 16, 18, 26, 32, 15, 21,
-		20, 19, 23, 12, 19, 14, 15, 15, 33, 23, 27, 21, 27, 22, 28, 23,
-		39, 24, 42, 25, 37, 66, 17, 9, 22, 38, 19, 24, 36, 132, 9, 83,
-		21, 29, 20, 40, 24, 26, 28, 18, 20, 31, 25, 19, 23, 19, 18, 38,
-		18, 29, 53, 17, 10, 28, 18, 16, 36, 16, 51, 30, 31, 21, 26, 17,
-		7, 3, 4, 7, 31, 17, 19, 13, 42, 17, 19, 13, 18, 25, 6, 2,
-		4, 3, 7, 8, 13, 7, 15, 3, 16, 10, 3, 4, 27, 4, 8, 8,
-		4, 14, 16, 7, 23, 17, 18, 54, 29, 8, 15, 9, 23, 18, 35, 14,
-		47, 21, 16, 16, 16, 8, 10, 7, 6, 5, 10, 14, 18, 6, 7, 15,
-		15, 7, 13, 32, 30, 7, 8, 16, 37, 15, 21, 18, 33, 24, 16, 23,
-		16, 15, 22, 46, 6, 30, 27, 30, 23, 15, 7, 17, 15, 35, 16, 96,
-		28, 20, 18, 74, 18, 45, 30, 17, 15, 16, 61, 104, 15, 20, 11, 14,
-		39, 21, 35, 79, 18, 11, 21, 28, 25, 45, 36, 93, 9, 15, 25, 13,
-		17, 79, 14, 18, 28, 23, 28, 18, 27, 18, 54, 68, 85, 41, 55, 82,
-		120, 75, 6, 7, 16, 10, 9, 7, 77, 14, 5, 20, 14, 110, 14, 36,
-		21, 19, 23, 25, 53, 10, 19, 50, 45, 91, 6, 35, 76, 14, 18, 71,
-		14, 11, 24, 52, 12, 60, 19, 20, 40, 14, 29, 68, 22, 70, 5, 11,
-		10, 28, 27, 68, 67, 21, 42, 22, 40, 74, 5, 13, 57, 19, 9, 20,
-		124, 22, 127, 8, 15, 21, 270, 61, 6, 22, 52, 46, 57, 12, 20, 136,
-		53, 129, 12, 10, 14, 56, 83, 39, 121, 124, 50, 75, 71, 90, 67, 20,
-		15, 22, 21, 13, 15, 10, 7, 53, 48, 58, 92, 85, 95, 78, 49, 96,
-		109, 94, 62, 25, 47, 46, 37, 98, 50, 63, 72, 103, 128, 85, 107, 51,
-		124, 95, 82, 32, 50, 37, 25, 23, 80, 20, 55, 68, 60, 71, 119, 106,
-		65, 71, 85, 53, 93, 47, 31, 78, 19, 10, 10, 25, 26, 6, 15, 18,
-		17, 16, 57, 6, 4, 6, 17, 21, 12, 16, 92, 94, 11, 61, 15, 9,
-		31, 17, 18,
-	})
-
-// textsEs are the messages without arguments in es.
-var textsEs = i18n.NewTexts("Atajo global para mostrar u ocultarGrabar atajoPulsa una combinación (Esc para cancelar)Esperando el registro del atajo…Atajo ya en usoAtajo no compatibleCancelarGuardarEliminarQuitarEditarRestaurarVerificarCopiarDeshacerNunca—EntradaNota seguraTarjetaIdentidadClave SSHCuenta bancariaLicencia de conducirPasaporteCuentas bancariasLicencias de conducirPasaportesNombre del bancoTitular de la cuentaTipo de cuentaNúmero de cuentaNúmero de rutaNúmero de sucursalPINCódigo SWIFTIBANTeléfono del bancoNombreSegundo nombreApellidosFecha de nacimientoPaís de expediciónEstado de expediciónFecha de expediciónFecha de vencimientoAutoridad emisoraClase de licenciaSexoLugar de nacimientoNacionalidadTipo de pasaporteNúmero de identificación nacionalCuenta corrienteCuenta de ahorrosCertificado de depósitoLínea de créditoInversión / corretajeMercado monetarioOtroElementoEntradasTarjetasIdentidadesNotas segurasClaves SSHIniciar sesión en GoVaultConéctate a tu servidor Bitwarden o Vaultwarden.URL del servidorCorreo electrónicoContraseña maestraContraseña maestraObligatorionombre@ejemplo.comEste servidor no usa HTTPS. Tu contraseña maestra y los datos de tu caja fuerte se envían sin cifrar; úsalo solo en una red de confianza.Iniciar sesiónVolver a desbloquearCifrado de extremo a extremo. Tu contraseña maestra nunca sale de este dispositivo.La URL del servidor, el correo electrónico y la contraseña maestra son obligatorios.Iniciar sesión con SSOoSe requiere la URL del servidor para iniciar sesión con SSO.Completa el inicio de sesión en tu navegadorCompleta el inicio de sesión único en la ventana del navegador que se abrió y vuelve a GoVault.No se pudo abrir el navegador. Configura un navegador predeterminado e intenta iniciar sesión de nuevo.Volver a abrir el navegadorMostrar u ocultar contraseñaVerificación en dos pasosIntroduce el código enviado a tu correo electrónico.Introduce el código de 6 dígitos de tu app de autenticación.Inserta tu YubiKey y tócala.Método de verificaciónApp de autenticaciónCorreo electrónicoYubiKeyDuoDuo (Organización)FIDO U2FClave de acceso / WebAuthnDispositivo recordadoCódigo de verificaciónRecordar este dispositivoDesmarca esta opción en un dispositivo público.Volver a iniciar sesiónEnviar códigoReenviar códigoLa autenticación en dos pasos protege tu caja fuerte incluso si se filtra tu contraseña.Introduce el código de verificación.Código de verificación no válido. Compruébalo e inténtalo de nuevo.Toca tu YubiKey para introducir su código.Ese no es un código de una YubiKey. Toca tu YubiKey para introducir uno nuevo.El servidor no aceptó este código de YubiKey. Toca tu YubiKey de nuevo para introducir uno nuevo.Esta YubiKey no está registrada en tu cuenta. Usa una YubiKey que hayas añadido en los ajustes web de tu caja fuerte.Se envió un código de verificación a tu correo electrónico.Verifica tu identidadCódigo de verificación no válido o caducado. Compruébalo o elige “Reenviar código” para obtener uno nuevo.Bitwarden pide este código en cada dispositivo nuevo para cuentas sin autenticación en dos pasos.GoVault está bloqueadoDesbloquearo usa tu contraseña maestraContraseña de la aplicaciónDesbloquea GoVault en este dispositivo.Configurar…Cambiar…DesactivarConfirma con tu contraseña maestra para configurar el desbloqueo.Confirma con tu contraseña maestra para desactivarlo.Usa de 6 a 128 caracteres, al menos 6 sin contar los espacios de los extremos. Puedes usar solo dígitos.Confirmar contraseña de la aplicaciónLas entradas deben coincidir.Introduce la contraseña de la aplicación.Contraseña de la aplicación incorrecta.Desactivada tras cinco intentos fallidos. Usa tu contraseña maestra.Desbloqueo no disponible. Reinténtalo o usa tu contraseña maestra.Se necesita acceso al almacén de credenciales del sistema.o usa la contraseña de la aplicaciónUsar contraseña de la aplicaciónSolo hasta cerrar GoVault.Disponible incluso después de reiniciar.Desbloquear con la contraseña de la aplicación después de reiniciar. Un PIN corto no tiene protección por hardware contra intentos de adivinación.Cerrar sesión o cambiar cuenta…Cerrar sesión o cambiar cuentaLas cajas fuertes bloqueadas permanecen cifradas en este dispositivo.Introduce tu contraseña maestra.BiometríaDesbloquear GoVaultdesbloquear GoVaultClave biométrica guardada no disponible. Desbloquea con tu contraseña maestra.Clave biométrica dañada. Desbloquea con tu contraseña maestra.Clave biométrica no válida. Desbloquea con tu contraseña maestra.Error de autenticación biométrica. Introduce tu contraseña maestra.Llavero no disponibleNo se puede acceder al llavero del sistema.No se pudo desactivar el desbloqueo biométricoNo se pudo activar el desbloqueo biométricoCaja fuerte bloqueadaBloqueado automáticamente por inactividad.¿Cerrar sesión en GoVault?Se eliminarán de este dispositivo la caché cifrada local de la caja fuerte y la clave biométrica guardada.Cerrar sesiónSesión cerradaAtrásAdelanteBuscar en la caja fuerteBorrar búsquedaSin conexiónSincronizar ahoraBloquear caja fuerteNuevo elementoTodosFavoritosCategoríasCarpetasNueva carpetaColeccionesAsignar a colecciónPropietarioPersonalMover a la organizaciónLos miembros de la colección podrían acceder a las contraseñas, su historial, los campos personalizados, las claves de acceso y los archivos adjuntos. No podrás devolver los elementos transferidos a tu bóveda personal.Tras el traslado, esta colección podría ocultarte las contraseñas y otros datos secretos.Introduce tu contraseña maestra para realizar la transferencia.Elemento guardado, pero no se actualizaron las coleccionesSelecciona al menos una colección con permiso de escritura.Esta colección es de solo lectura.Esta colección ya no está disponible. Sincroniza e inténtalo de nuevo.No puedes cambiar el propietario de esta forma.El elemento o uno de sus adjuntos no tiene una clave de cifrado propia. No se puede transferir con los adjuntos.El elemento o sus colecciones han cambiado. Sincroniza e inténtalo de nuevo.HerramientasGeneradorSalud de la cajaArchivoPapeleraAjustesImportarSin carpetaColecciónCarpetaAcciones de carpetaRenombrar carpeta…Eliminar carpetaCambiar tamaño del panelSincronizando…Sync pendienteSin conexión · caché localSesión caducadaSincronizadoahora mismoInicia sesión de nuevo para sincronizar. Mientras tanto tu caja fuerte está disponible sin conexión.Sesión caducada — tu caja fuerte en caché sigue siendo legible. Inicia sesión de nuevo para reanudar la sincronización.No se pudo guardar tu inicio de sesión. Inicia sesión de nuevo para que GoVault pueda sincronizar tras bloquearse.Iniciar sesión de nuevoLos elementos de la papelera se pueden restaurar.Vaciar papeleraEn TodosBuscar en todoSin resultadosLa papelera está vacíaNo hay elementosLos elementos que elimines aparecen aquí.Elige “Nuevo elemento” para añadir tu primera entrada.Ningún elemento seleccionadoElige un elemento de la lista para ver sus detalles.BuscarNuevo elementoBloquearCopiar usuarioCopiar contraseñaCopiar código de verificaciónCopiar clave públicaEliminar permanentemente…Añadir a favoritosQuitar de favoritosClonarArchivarDesarchivarMover a la papeleraUsuarioContraseñaOculto por tu organizaciónMostrar contraseñaCopiar contraseñaCopiar usuarioCredencialesSitio webAbrir sitio webCopiar sitio webSitios webCoincidencia de URIPredeterminadoDominio baseHostEmpieza porExactaExpresión regularNuncaModo desconocidoTitular de la tarjetaCopiar titularNúmero de tarjetaMostrar número de tarjetaCopiar número de tarjetaCaducidadCopiar caducidadCódigo de seguridadMarcaDetalles de la tarjetaNombre completoEmpresaTeléfonoPersonalDirecciónCopiar direcciónNº de seguridad socialNº de pasaporteNúmero de licenciaDocumentosCampos personalizadosNotasHuella digitalCopiar huella digitalClave públicaCopiar clave públicaClave privadacontraseña anteriorSolo lecturaPedir contraseñaEn la papeleraArchivadoEliminar permanentementeClonar elementoTiempo restanteMostrar código de verificaciónCopiar código de verificaciónTARJETATITULARCADUCAContraseña copiadaUsuario copiadoCódigo de verificación copiadoClave pública copiadaSitio web copiadoTitular copiadoNúmero de tarjeta copiadoCaducidad copiadaCódigo de seguridad copiadoNombre completo copiadoEmpresa copiadaCorreo electrónico copiadoTeléfono copiadoDirección copiadaNº de seguridad social copiadoNº de pasaporte copiadoNúmero de licencia copiadoHuella digital copiadaClave privada copiadaContraseña anterior copiadaContraseña generada copiadaError al copiarOculto del historial del portapapelesVerificación de contraseña maestraLa verificación de contraseña maestra no está disponible.Contraseña maestra incorrecta.¿Descartar cambios sin guardar?Tus cambios en este elemento no se han guardado.Seguir editandoDescartarEl nombre es obligatorio.No se puede guardar sin conexión.Elemento guardadoError al guardarElemento modificado en otro dispositivoEste elemento se actualizó en otro lugar desde tu última sincronización. Recarga la última versión para evitar sobrescribir cambios.Recargar versiónGuardado en el servidor, pero no se pudo actualizar la copia en este dispositivo.SincronizarError al actualizarFavorito actualizadoError al mover a la papeleraMovido a la papeleraError al archivarError al desarchivarElemento archivadoElemento desarchivadoError al restaurarElemento restaurado¿Eliminar permanentemente?Error al eliminarEliminado permanentemente¿Vaciar la papelera?Error al vaciar la papeleraPapelera vaciadaLas claves de acceso no se copianLa copia incluye los datos de acceso sin la clave de acceso.Renombrar carpetaNombre de la carpetaEl nombre de la carpeta es obligatorio.Carpeta guardada¿Eliminar carpeta?Error al eliminar la carpetaCarpeta eliminadaInicia sesión de nuevo para reanudar la sincronización.Mostrando caja fuerte en caché.Error de sincronizaciónCaja fuerte sincronizadaCambios sin guardarSin cambiosElementoTipoNombreFavoritoVolver a pedir contraseña maestraAñadir una notaGenerar contraseñaAutenticadorURI otpauth:// o clave de configuraciónQuitar sitio webAñadir sitio webTitularNombre en la tarjetaVisa, Mastercard, Amex…NúmeroMMAAAACVVNombreApellidos+34 612 345 678CalleCalle Mayor 12CiudadProvincia / CPProvinciaCódigo postalPaísGenerar clave Ed25519TextoOcultoNombre del campoValorQuitar campoAñadir campoClave de accesoSe quitará al guardarQuitar clave de acceso¿Quitar clave de acceso?Ya no podrás iniciar sesión con esta clave de acceso.Guardada en este elementoAdjuntosAdjuntar archivoAdjuntarError al descargarAdjunto guardadoNo se pudo abrir el archivoArchivo demasiado grandeLos adjuntos tienen un límite de 100 MiB.Error al subirArchivo adjuntado¿Eliminar adjunto?Adjunto eliminadoContraseñaFrase de contraseñaDébilAceptableFuerteMuy fuerteRegenerarUsar contraseñaLongitudCaracteresMayúsculasMinúsculasNúmerosSímbolosEvitar caracteres ambiguosExcluye l, 1, I, O y 0PalabrasOpcionesSeparador de palabrasSe coloca entre cada palabraInicial en mayúsculaCorrect-Horse-BatteryIncluir un númeroAñade un dígito a una palabraGenerar nombre de usuarioPalabra aleatoriaCorreo con signo +Correo comodínInicial en mayúsculaAñade cuatro dígitosEl correo enviado a la dirección generada llega aquíDominioConfigurado para aceptar correo de cualquier direcciónIntroduce una dirección de correoIntroduce tu dominio comodínUsar nombre de usuarioReutilizadasDébilesTarjetas por caducarHTTP inseguroNo hay problemas en esta categoría.Todo correctoNo hay contraseñas reutilizadas o débiles, tarjetas por caducar ni sitios inseguros.Contraseñas reutilizadasContraseñas débilesSitios web insegurosComprobado solo en este dispositivo. No se envía nada a ningún servidor.Contraseña comúnSobre todo una secuencia o caracteres repetidosUsa un solo tipo de carácterFácil de adivinarContraseña de copiaProteger tu copia de seguridadIntroduce la contraseña con la que se exportó esta copia de seguridad.Elige una contraseña para la copia cifrada. No se podrá recuperar si la olvidas.Contraseña de copiaConfirmar contraseñaExportarDescifrarLas contraseñas no coinciden.Error al exportarCopia cifrada guardadaGuarda esta contraseña en un lugar seguro; no se puede recuperar.Importar copia de seguridadImportarError al importarIntroduce la contraseña de la copia.Contraseña de copia incorrecta.Este archivo no es una exportación CSV válida de Bitwarden.Esto no es una exportación JSON de Bitwarden.Esta copia está bloqueada a su cuenta. Expórtala de nuevo como archivo protegido con contraseña.CrearCrear copiaActualizar existenteOmitirNinguna importación en cursoElige “Importar copia de seguridad” en Ajustes para revisar una copia.Revisar importaciónSeleccionar nuevosOmitir conflictosCopiar conflictosActualizar conflictosOmitir todotu caja fuerte personaluna organizaciónusa JSON para actualizar los elementos existentesno se puede actualizar: el elemento de copia está incompletono se puede actualizar: sus campos o sitios web no pueden emparejarse con seguridadel elemento existente es de solo lecturaprotegido: actualizar solicita tu contraseña maestraGoVault aún no puede guardar este tipo de elemento, por lo que se omite.Varios elementos tienen este nombre y no se puede emparejar con ninguno. Elige “Crear” para añadirlo como nuevo.Archivado en la copia; se crea en tu caja fuerte porque el archivo requiere suscripción Premium.CarpetaFavoritoPedir contraseñaUsuarioGeneralIdiomaIdioma que muestra GoVault. “Predeterminado del sistema” sigue el idioma del sistema.Predeterminado del sistemaCuentaAñadir cuenta…Varias cuentasInicia sesión en otra cuenta y cambia entre ellas haciendo clic en el nombre de la cuenta en la barra lateral.Cambiar de cuentaNo se pudo cambiar de cuentaSincronizar ahoraDerivación de claveÚltima sincronizaciónAún no sincronizadoCerrar sesión elimina la caché local de la caja fuerte.SeguridadBloqueo automáticoBloquea la caja fuerte tras un periodo de inactividad.Bloquear al reposar o bloquear pantallaBloquea la caja fuerte cuando tu Mac entra en reposo o se bloquea la pantalla.Copia de seguridadExportar copia cifradaArchivo JSON compatible con Bitwarden protegido con una contraseña que elijas.Exportar…Importar copia de seguridadExportaciones de Bitwarden en JSON o CSV. Revisa cada elemento antes de cambiar nada.Importar…PrivacidadMostrar iconos de sitios webObtiene iconos de sitios desde tu servidor Vaultwarden.Caché de iconosElimina los iconos de sitios descargados de este dispositivo.Borrar caché de iconosCaché de iconos borradaNo se pudo borrar la caché de iconosPortapapelesBorrar secretos copiadosBorra el portapapeles si aún contiene el valor copiado.Portapapeles privadoMarca los secretos para que los gestores de portapapeles los omitan.ActivoBarra de menúsBandejaMostrar icono en barra de menúsMostrar icono en bandejaAbre, sincroniza o bloquea GoVault desde la barra de menús.Abre, sincroniza o bloquea GoVault desde la bandeja del sistema.Abrir al iniciar sesiónInicia GoVault automáticamente al iniciar sesión.Ocultar icono del DockMantener GoVault solo en la barra de menús.Activa primero el icono de la barra de menús para mantener accesible GoVault.Acerca de(desarrollo)Las actualizaciones están firmadas y se instalan automáticamente.Buscar actualizacionesAgente SSHActivar agente SSHSirve claves SSH desde la caja fuerte desbloqueada. Las claves con petición de contraseña maestra no se sirven.¿Permitir la firma SSH?Un cliente del agente SSH solicita firmar con esta clave de la bóveda. Permítelo solo si esperabas esta solicitud.DenegarPermitir una vezSeguir el bloqueo de la bóvedaSi se desactiva, se pide permiso antes de cada firma. Si se activa, se firma con la bóveda desbloqueada y se pide desbloquearla cuando una solicitud coincide con una clave. Las claves públicas siguen disponibles para los clientes locales del agente mientras la bóveda está bloqueada.Desbloquea la bóveda para aprobar esta solicitud de firma SSHSocketCopiar SSH_AUTH_SOCKOtro proceso ya está usando este socket.La ruta del socket existe y no es un socket.Los sockets Unix no son compatibles en este sistema.Línea de comandosHerramienta de línea de comandos gvUsa tu caja fuerte desde Terminal y scripts con comandos de Bitwarden CLI. Al instalar se añade un enlace en /usr/local/bin/gv.Esta copia de GoVault no incluye el comando gv.Para instalar el comando gv para todos los usuarios de este Mac, usa la versión firmada de GoVault en la carpeta Aplicaciones.InstalarRepararDesinstalarGoVault quiere cambiar el comando gv en /usr/local/bin.El comando gv cambió mientras tanto. Revisa su estado e inténtalo de nuevo.No se pudo cambiar el comando gvTouch ID no está disponible en este Mac — enlaza un teclado con Touch ID o configúralo en Ajustes del Sistema.Tras desbloquear GoVault una vez en cada inicio, puedes usar tu PIN de Windows, tu rostro o tu huella.Funciona después de cerrar y volver a abrir GoVault.Desbloquea con tu contraseña maestra para volver a configurar Windows Hello.Windows Hello no está disponible. Revisa las opciones de inicio de sesión de Windows.Guarda una clave envuelta en el llavero del sistema para desbloquear rápido.Protección por hardware: macOS solo libera la clave tras Touch ID.Solicitar automáticamenteAbrir GoVaultBuscar actualizaciones…Sincronizar ahoraBloquear ahoraSalir de GoVaultEdiciónVentanaEsta cuenta requiere autenticación en dos pasos.Correo electrónico o contraseña maestra no válidos.Servidor inaccesible. Comprueba tu conexión y la URL del servidor.El servidor redirigió a otra dirección; GoVault no sigue redirecciones.El servidor no encontró este elemento. Sincroniza e inténtalo de nuevo.Este elemento cambió en otro dispositivo. Sincroniza e inténtalo de nuevo.Este servidor no admite Archivo. Requiere Vaultwarden 1.36 o posterior.El archivo requiere una suscripción Premium.No se pudo confirmar tu ID de cuenta con el servidor. Sincroniza e inténtalo de nuevo.El servidor no confirmó el cambio. GoVault sincronizó para mostrar dónde está el elemento.Los elementos de la papelera no pueden archivarse. Restaura el elemento primero.La caja fuerte está bloqueada. Desbloquéala e inténtalo de nuevo.No has iniciado sesión.Este elemento ya no está en tu caja fuerte.Esta carpeta ya no está en tu caja fuerte.Este elemento es de solo lectura.GoVault no puede leer los elementos de esta organización. Sincroniza e inténtalo de nuevo.Este adjunto ya no está en el elemento.Tu organización oculta los secretos de este elemento.El servidor solicitó una carga de adjunto no compatible con GoVault.El inicio de sesión guardado pertenece a un servidor distinto al de esta copia. Inicia sesión de nuevo.Esto inicia sesión en una cuenta distinta a la de la caja fuerte en este dispositivo. Para cambiar de cuenta, cierra sesión primero.Esta cuenta SSO aún no tiene contraseña maestra. Configura una primero en la caja fuerte web.Tu organización requiere restablecer la contraseña maestra. Restablécela primero en la caja fuerte web.SSO con Key Connector aún no es compatible.Este inicio de sesión requiere la aprobación del administrador de tu organización, que GoVault aún no admite.No se pudo iniciar la escucha local de SSO (los puertos 8065–8070 están en uso).No se pudo verificar la respuesta de SSO. Intenta iniciar sesión de nuevo.Se requiere aprobación del dispositivoElige cómo desbloquear este inicio de sesión.Aprobar desde tu otro dispositivoUsar contraseña maestraEsperando aprobaciónAprueba este inicio de sesión en otro dispositivo donde hayas iniciado sesión.Frase de huella digitalComprueba que el otro dispositivo muestre la misma frase.El otro dispositivo denegó este inicio de sesión. Inténtalo de nuevo.La solicitud de aprobación caducó. Inténtalo de nuevo.La cuenta cambió desde que se confirmó. Inténtalo de nuevo.El servidor tiene el cambio, pero no se pudo actualizar la copia en este dispositivo. Sincroniza para actualizarla.Este elemento contiene datos cifrados que GoVault no puede copiar a una nueva clave.Este elemento tiene un formato que GoVault aún no puede leer.El elemento cambió después de revisar la importación. Revísala de nuevo.Actualizar este elemento protegido requiere tu contraseña maestra.GoVault aún no puede guardar este tipo de elemento.GoVault no puede determinar a qué elementos existentes corresponden los de la copia.No se pudo descifrar una clave de acceso.La contraseña de la copia de seguridad es incorrecta.La copia cifrada sería demasiado grande para volver a importarla en GoVault.Ordenar elementosNombre A–ZNombre Z–AModificado, más recientesModificado, más antiguosServidorAutoalojadobitwarden.com (US)bitwarden.eu (EU)AspectoMuestra GoVault en modo claro u oscuro, o sigue el sistema.SistemaClaroOscuroTiene clave de accesoEntradas duplicadasMover a carpeta…Mover a la papelera…Puedes restaurar los elementos de la papelera hasta que los elimines permanentemente.Esto no se puede deshacer. Los elementos se eliminan de todos los dispositivos.MoverSin conexión. Vuelve a conectarte para cambiar estos elementos.Elementos de la caja fuerteDuplicadosEl traslado no finalizóTarjeta caducadaContraseña débil",
-	[]uint16{
-		35, 12, 42, 34, 15, 19, 8, 7, 8, 6, 6, 9, 9, 6, 8, 5,
-		3, 7, 11, 7, 9, 9, 15, 20, 9, 17, 21, 10, 16, 20, 14, 17,
-		15, 19, 3, 13, 4, 19, 6, 14, 9, 19, 20, 21, 20, 20, 17, 17,
-		4, 19, 12, 17, 35, 16, 17, 24, 18, 22, 17, 4, 8, 8, 8, 11,
-		13, 10, 26, 49, 16, 19, 19, 19, 11, 18, 140, 15, 20, 84, 86, 23,
-		1, 61, 45, 98, 104, 27, 29, 26, 54, 63, 29, 24, 21, 19, 7, 3,
-		19, 8, 26, 21, 24, 25, 49, 24, 14, 16, 90, 38, 72, 43, 79, 99,
-		119, 63, 21, 115, 99, 23, 11, 28, 29, 39, 13, 10, 10, 66, 54, 105,
-		39, 29, 43, 41, 69, 68, 59, 38, 34, 26, 41, 151, 34, 31, 69, 33,
-		10, 19, 19, 80, 65, 68, 70, 21, 43, 47, 44, 21, 43, 28, 109, 14,
-		15, 6, 8, 24, 16, 13, 17, 20, 14, 5, 9, 11, 8, 13, 11, 20,
-		11, 8, 24, 223, 92, 64, 58, 60, 35, 73, 47, 112, 77, 12, 9, 16,
-		7, 8, 7, 8, 11, 10, 7, 19, 20, 16, 25, 16, 14, 29, 16, 12,
-		11, 103, 125, 116, 24, 49, 15, 8, 14, 14, 24, 16, 42, 59, 29, 52,
-		6, 14, 8, 14, 18, 31, 21, 27, 19, 19, 6, 8, 11, 19, 7, 11,
-		27, 19, 18, 14, 12, 9, 15, 16, 10, 19, 14, 12, 4, 11, 6, 18,
-		5, 16, 21, 14, 18, 26, 25, 9, 16, 20, 5, 22, 15, 7, 9, 8,
-		10, 17, 23, 16, 19, 10, 21, 5, 14, 21, 14, 21, 13, 20, 12, 17,
-		14, 9, 24, 15, 15, 32, 31, 7, 7, 6, 19, 15, 32, 22, 17, 15,
-		26, 17, 28, 23, 15, 27, 17, 18, 31, 24, 27, 22, 21, 28, 28, 15,
-		37, 36, 60, 31, 32, 48, 15, 9, 25, 34, 17, 16, 39, 137, 17, 81,
-		11, 19, 20, 28, 20, 17, 20, 18, 21, 18, 19, 27, 17, 25, 21, 27,
-		16, 33, 60, 17, 20, 39, 16, 19, 28, 17, 57, 32, 24, 24, 19, 11,
-		8, 4, 6, 8, 34, 16, 19, 12, 40, 16, 17, 7, 20, 25, 7, 2,
-		4, 3, 6, 9, 15, 5, 14, 6, 14, 9, 14, 5, 21, 5, 6, 16,
-		5, 12, 13, 15, 22, 22, 25, 55, 25, 8, 16, 8, 18, 16, 27, 24,
-		42, 14, 17, 19, 17, 11, 20, 6, 9, 6, 10, 9, 16, 8, 10, 11,
-		11, 8, 9, 26, 22, 8, 8, 21, 28, 21, 21, 18, 31, 25, 17, 18,
-		15, 21, 22, 54, 7, 55, 34, 29, 22, 12, 8, 20, 13, 36, 13, 86,
-		25, 21, 20, 74, 18, 47, 29, 18, 20, 30, 72, 82, 20, 21, 8, 9,
-		30, 17, 22, 66, 27, 8, 17, 37, 32, 61, 46, 99, 5, 11, 20, 6,
-		29, 74, 20, 18, 17, 17, 21, 11, 23, 17, 49, 61, 83, 40, 53, 73,
-		117, 97, 7, 8, 17, 7, 7, 6, 89, 26, 6, 17, 14, 111, 17, 28,
-		17, 20, 23, 20, 57, 9, 19, 54, 39, 78, 18, 22, 79, 11, 27, 85,
-		11, 10, 28, 55, 16, 61, 23, 24, 37, 12, 24, 56, 20, 68, 6, 15,
-		7, 32, 24, 60, 64, 24, 51, 22, 44, 78, 9, 12, 67, 22, 10, 18,
-		113, 24, 116, 7, 16, 31, 287, 62, 6, 20, 41, 44, 52, 18, 36, 128,
-		47, 127, 8, 7, 11, 55, 77, 32, 114, 102, 53, 77, 87, 77, 67, 26,
-		13, 25, 17, 14, 16, 8, 7, 49, 54, 67, 73, 73, 76, 71, 45, 87,
-		94, 80, 68, 24, 44, 43, 33, 92, 40, 54, 69, 105, 134, 95, 106, 44,
-		113, 83, 75, 39, 47, 33, 24, 21, 80, 23, 57, 72, 57, 62, 115, 84,
-		62, 76, 67, 52, 85, 41, 54, 77, 17, 12, 12, 26, 25, 8, 11, 18,
-		17, 7, 59, 7, 5, 6, 21, 19, 18, 22, 85, 79, 5, 64, 27, 10,
-		24, 16, 18,
-	})
-
-// textsFr are the messages without arguments in fr.
-var textsFr = i18n.NewTexts("Raccourci global pour afficher ou masquerEnregistrer un raccourciAppuyez sur une combinaison (Échap pour annuler)En attente de l’enregistrement du raccourci…Raccourci déjà utiliséRaccourci non pris en chargeAnnulerEnregistrerSupprimerRetirerModifierRestaurerVérifierCopierAnnulerJamais—IdentifiantNote sécuriséeCarteIdentitéClé SSHCompte bancairePermis de conduirePasseportComptes bancairesPermis de conduirePasseportsNom de la banqueTitulaire du compteType de compteNuméro de compteNuméro de routageNuméro d’agenceCode PINCode SWIFTIBANTéléphone de la banquePrénomDeuxième prénomNom de familleDate de naissancePays de délivranceÉtat de délivranceDate de délivranceDate d’expirationAutorité de délivranceCatégorie du permisSexeLieu de naissanceNationalitéType de passeportNuméro national d’identitéCompte courantCompte d’épargneCertificat de dépôtLigne de créditPlacement / courtageMarché monétaireAutreÉlémentIdentifiantsCartesIdentitésNotes sécuriséesClés SSHSe connecter à GoVaultConnectez-vous à votre serveur Bitwarden ou Vaultwarden.URL du serveurAdresse e-mailMot de passe principalMot de passe principalRequisnom@exemple.frCe serveur n’utilise pas HTTPS. Votre mot de passe principal et vos données seront transmis en clair ; utilisez-le uniquement sur un réseau de confiance.Se connecterRetour au déverrouillageChiffrement de bout en bout. Votre mot de passe principal ne quitte jamais cet appareil.L’URL du serveur, l’adresse e-mail et le mot de passe principal sont requis.Se connecter avec SSOouL’URL du serveur est requise pour la connexion SSO.Terminez la connexion dans votre navigateurTerminez l’authentification unique dans la fenêtre de navigateur ouverte, puis revenez dans GoVault.Impossible d’ouvrir le navigateur. Définissez un navigateur par défaut et réessayez de vous connecter.Rouvrir le navigateurAfficher ou masquer le mot de passeVérification en deux étapesSaisissez le code envoyé à votre adresse e-mail.Saisissez le code à 6 chiffres de votre application d’authentification.Insérez votre YubiKey et touchez-la.Méthode de vérificationApplication d’authentificationE-mailYubiKeyDuoDuo (Organisation)FIDO U2FClé d’accès / WebAuthnAppareil mémoriséCode de vérificationMémoriser cet appareilDécochez cette option sur un appareil public.Retour à la connexionEnvoyer le codeRenvoyer le codeL’authentification à deux facteurs protège votre coffre même si votre mot de passe est compromis.Saisissez le code de vérification.Code de vérification invalide. Vérifiez-le et réessayez.Touchez votre YubiKey pour saisir son code.Ce code ne provient pas d’une YubiKey. Touchez votre YubiKey pour en saisir un nouveau.Le serveur n’a pas accepté ce code YubiKey. Touchez à nouveau votre YubiKey pour en saisir un nouveau.Cette YubiKey n’est pas enregistrée sur votre compte. Utilisez une YubiKey ajoutée dans les paramètres web de votre coffre.Un code de vérification a été envoyé à votre adresse e-mail.Vérifiez votre identitéCode de vérification invalide ou expiré. Vérifiez-le ou choisissez « Renvoyer le code ».Bitwarden demande ce code sur chaque nouvel appareil pour les comptes sans authentification à deux facteurs.GoVault est verrouilléDéverrouillerou utiliser le mot de passe principalMot de passe de l’applicationDéverrouillez GoVault sur cet appareil.Configurer…Modifier…DésactiverConfirmez la configuration avec votre mot de passe maître.Confirmez la désactivation avec votre mot de passe maître.Utilisez de 6 à 128 caractères, dont au moins 6 hors espaces en début et fin. Les chiffres seuls sont acceptés.Confirmer le mot de passe de l’applicationLes deux saisies doivent correspondre.Saisissez le mot de passe de l’application.Mot de passe de l’application incorrect.Désactivé après cinq échecs. Utilisez votre mot de passe maître.Déverrouillage indisponible. Réessayez ou utilisez votre mot de passe maître.L’accès au trousseau du système est nécessaire.ou utilisez le mot de passe de l’applicationUtiliser le mot de passe de l’applicationJusqu’à la fermeture de GoVault uniquement.Disponible même après un redémarrage.Déverrouiller après redémarrage avec le mot de passe de l’application. Un code court ne bénéficie d’aucune protection matérielle contre les essais répétés.Se déconnecter ou changer de compte…Se déconnecter ou changer de compteLes coffres verrouillés restent chiffrés sur cet appareil.Saisissez votre mot de passe principal.BiométrieDéverrouiller GoVaultdéverrouiller GoVaultClé biométrique enregistrée indisponible. Déverrouillez avec le mot de passe principal.Clé biométrique corrompue. Déverrouillez avec le mot de passe principal.Clé biométrique invalide. Déverrouillez avec le mot de passe principal.Échec de l’authentification biométrique. Saisissez le mot de passe principal.Trousseau indisponibleImpossible d’accéder au trousseau système.Impossible de désactiver le déverrouillage biométriqueImpossible d’activer le déverrouillage biométriqueCoffre verrouilléVerrouillé automatiquement après inactivité.Se déconnecter de GoVault ?Le cache chiffré local du coffre et la clé biométrique enregistrée seront supprimés de cet appareil.Se déconnecterDéconnectéPrécédentSuivantRechercher dans le coffreEffacer la rechercheHors ligneSynchroniser maintenantVerrouiller le coffreNouvel élémentTous les élémentsFavorisCatégoriesDossiersNouveau dossierCollectionsAffecter à une collectionPropriétairePersonnelDéplacer vers l’organisationLes membres de la collection pourront avoir accès aux mots de passe, à leur historique, aux champs personnalisés, aux clés d’accès et aux pièces jointes. Vous ne pourrez pas remettre les éléments transférés dans votre coffre personnel.Après le transfert, cette collection pourra vous masquer les mots de passe et d’autres données confidentielles.Saisissez votre mot de passe maître pour effectuer le transfert.Élément enregistré, mais collections non mises à jourChoisissez au moins une collection accessible en écriture.Cette collection est en lecture seule.Cette collection n’est plus disponible. Synchronisez et réessayez.Vous ne pouvez pas changer de propriétaire de cette façon.L’élément ou une pièce jointe n’a pas de clé de chiffrement propre. Le transfert avec les pièces jointes est impossible.L’élément ou ses collections ont changé. Synchronisez et réessayez.OutilsGénérateurSanté du coffreArchiveCorbeilleParamètresImporterAucun dossierCollectionDossierActions du dossierRenommer le dossier…Supprimer le dossierRedimensionner le panneauSynchronisation…Sync en attenteHors ligne · coffre en cacheSession expiréeSynchroniséà l’instantReconnectez-vous pour synchroniser. Votre coffre reste accessible hors ligne en attendant.Session expirée — votre coffre en cache reste lisible. Reconnectez-vous pour reprendre la synchronisation.Votre connexion n’a pas pu être enregistrée. Reconnectez-vous afin que GoVault puisse synchroniser après le verrouillage.Se reconnecterLes éléments de la corbeille peuvent être restaurés.Vider la corbeilleDans tous les élémentsTout rechercherAucun résultatCorbeille videAucun élémentLes éléments supprimés apparaissent ici.Choisissez « Nouvel élément » pour ajouter votre première entrée.Aucun élément sélectionnéSélectionnez un élément dans la liste pour afficher ses détails.RechercherNouvel élémentVerrouillerCopier le nom d’utilisateurCopier le mot de passeCopier le code de vérificationCopier la clé publiqueSupprimer définitivement…Ajouter aux favorisRetirer des favorisClonerArchiverDésarchiverMettre à la corbeilleNom d’utilisateurMot de passeMasqué par votre organisationAfficher le mot de passeCopier le mot de passeCopier le nom d’utilisateurIdentifiantsSite webOuvrir le site webCopier le site webSites webCorrespondance d’URIPar défautDomaine de baseHôteCommence parExacteExpression régulièreJamaisMode inconnuTitulaire de la carteCopier le titulaireNuméro de carteAfficher le numéro de carteCopier le numéro de carteExpirationCopier l’expirationCode de sécuritéMarqueDétails de la carteNom completEntrepriseTéléphonePersonnelAdresseCopier l’adresseNuméro de sécurité socialeNuméro de passeportNuméro de permisDocumentsChamps personnalisésNotesEmpreinteCopier l’empreinteClé publiqueCopier la clé publiqueClé privéeancien mot de passeLecture seuleRessaisie requiseDans la corbeilleArchivéSupprimer définitivementCloner l’élémentTemps restantAfficher le code de vérificationCopier le code de vérificationCARTETITULAIREEXPIREMot de passe copiéNom d’utilisateur copiéCode de vérification copiéClé publique copiéeSite web copiéTitulaire copiéNuméro de carte copiéExpiration copiéeCode de sécurité copiéNom complet copiéEntreprise copiéeAdresse e-mail copiéeTéléphone copiéAdresse copiéeNuméro de sécurité sociale copiéNuméro de passeport copiéNuméro de permis copiéEmpreinte copiéeClé privée copiéeAncien mot de passe copiéMot de passe généré copiéÉchec de la copieMasqué de l’historique du presse-papiersVérification du mot de passe principalVérification du mot de passe principal indisponible.Mot de passe principal incorrect.Ignorer les modifications non enregistrées ?Vos modifications sur cet élément n’ont pas été enregistrées.ContinuerIgnorerLe nom est requis.Impossible d’enregistrer hors ligne.Élément enregistréÉchec de l’enregistrementÉlément modifié sur un autre appareilCet élément a été mis à jour ailleurs depuis la dernière synchronisation. Rechargez la dernière version pour éviter d’écraser des modifications.RechargerEnregistré sur le serveur, mais la copie sur cet appareil n’a pas pu être mise à jour.SynchroniserÉchec de la mise à jourFavori mis à jourImpossible de mettre à la corbeilleMis à la corbeilleÉchec de l’archivageÉchec du désarchivageÉlément archivéÉlément désarchivéÉchec de la restaurationÉlément restauréSupprimer définitivement ?Échec de la suppressionSupprimé définitivementVider la corbeille ?Impossible de vider la corbeilleCorbeille vidéeLes clés d’accès ne sont pas copiéesLa copie contient les identifiants sans la clé d’accès.Renommer le dossierNom du dossierLe nom du dossier est requis.Dossier enregistréSupprimer le dossier ?Impossible de supprimer le dossierDossier suppriméReconnectez-vous pour reprendre la synchronisation.Affichage du coffre en cache.Échec de la synchronisationCoffre synchroniséModifications non enregistréesAucune modificationÉlémentTypeNomFavoriRessaisir le mot de passe principalAjouter une noteGénérer un mot de passeAuthentificateurURI otpauth:// ou clé de configurationRetirer le site webAjouter un site webTitulaireNom sur la carteVisa, Mastercard, Amex…NuméroMMAAAACVVPrénomNom+33 1 42 68 53 00Rue12 rue de RivoliVilleRégion / Code postalRégionCode postalPaysGénérer une clé Ed25519TexteMasquéNom du champValeurRetirer le champAjouter un champClé d’accèsRetirée à l’enregistrementRetirer la clé d’accèsRetirer la clé d’accès ?Vous ne pourrez plus vous connecter avec cette clé d’accès.Stockée dans cet élémentPièces jointesJoindre un fichierJoindreÉchec du téléchargementPièce jointe enregistréeImpossible d’ouvrir le fichierFichier trop volumineuxLes pièces jointes sont limitées à 100 MiB.Échec de l’envoiFichier jointSupprimer la pièce jointe ?Pièce jointe suppriméeMot de passePhrase de passeFaibleMoyenFortTrès fortRégénérerUtiliser ce mot de passeLongueurCaractèresMajusculesMinusculesChiffresSymbolesÉviter les caractères ambigusExclut l, 1, I, O et 0MotsOptionsSéparateur de motsPlacé entre chaque motMajuscule initialeCorrect-Horse-BatteryInclure un chiffreAjoute un chiffre à un motGénérer un nom d’utilisateurMot aléatoireAdresse e-mail avec « + »Adresse e-mail fourre-toutMajuscule initialeAjoute quatre chiffresLes e-mails envoyés à l’adresse générée arrivent iciDomaineConfiguré pour accepter les e-mails de toute adresseSaisissez une adresse e-mailSaisissez votre domaine fourre-toutUtiliser ce nom d’utilisateurRéutilisésFaiblesCartes expirant bientôtHTTP non sécuriséAucun problème dans cette catégorie.Tout est en ordreAucun mot de passe réutilisé ou faible, aucune carte expirant bientôt ni aucun site non sécurisé.Mots de passe réutilisésMots de passe faiblesSites web non sécurisésVérifié uniquement sur cet appareil. Rien n’est envoyé au serveur.Mot de passe courantSurtout une suite ou des répétitionsN’utilise qu’un seul type de caractèreFacile à devinerMot de passe de sauvegardeProtéger votre sauvegardeSaisissez le mot de passe utilisé lors de l’export de cette sauvegarde.Choisissez un mot de passe pour la sauvegarde chiffrée. Il ne pourra pas être récupéré en cas d’oubli.Mot de passe de sauvegardeConfirmer le mot de passeExporterDéchiffrerLes mots de passe ne correspondent pas.Échec de l’exportSauvegarde chiffrée enregistréeConservez ce mot de passe en lieu sûr ; il ne peut pas être récupéré.Importer une sauvegardeImporterÉchec de l’importSaisissez le mot de passe de sauvegarde.Mot de passe de sauvegarde incorrect.Ce fichier n’est pas un export CSV Bitwarden valide.Ce fichier n’est pas un export JSON Bitwarden.Cette sauvegarde est liée à son compte. Exportez-la à nouveau en fichier protégé par mot de passe.CréerCréer une copieMettre à jourIgnorerAucun import en coursChoisissez « Importer une sauvegarde » dans Paramètres pour examiner un fichier.Examiner l’importTout sélectionner (nouveaux)Ignorer les conflitsCopier les conflitsMettre à jour les conflitsTout ignorervotre coffre personnelune organisationutilisez JSON pour mettre à jour les éléments existantsImpossible de mettre à jour : l’élément de sauvegarde est incompletImpossible de mettre à jour : ses champs ou sites web ne peuvent pas être associés de façon sûrel’élément existant est en lecture seuleprotégé : la mise à jour demande votre mot de passe principalGoVault ne peut pas encore enregistrer ce type d’élément ; il est ignoré.Plusieurs éléments portent ce nom et aucune correspondance n’est sûre. Choisissez « Créer » pour l’ajouter comme nouvel élément.Archivé dans la sauvegarde ; créé dans votre coffre car l’archive nécessite un abonnement Premium.DossierFavoriRessaisieNom d’utilisateurGénéralLangueLangue affichée par GoVault. « Langue du système » suit celle de votre appareil.Langue du systèmeCompteAjouter un compte…Plusieurs comptesConnectez-vous à un autre compte et passez de l’un à l’autre en cliquant sur le nom du compte dans la barre latérale.Changer de compteImpossible de changer de compteSynchroniserDérivation de cléDernière synchronisationPas encore synchroniséLa déconnexion supprime le cache local du coffre.SécuritéVerrouillage automatiqueVerrouille le coffre après une période d’inactivité.Verrouiller en veille ou écran verrouilléVerrouille le coffre lorsque votre Mac passe en veille ou que l’écran se verrouille.SauvegardeExporter une sauvegarde chiffréeFichier JSON compatible Bitwarden protégé par un mot de passe de votre choix.Exporter…Importer une sauvegardeExports Bitwarden JSON ou CSV. Examinez chaque élément avant toute modification.Importer…ConfidentialitéAfficher les icônes des sites webRécupère les icônes depuis votre serveur Vaultwarden.Cache des icônesSupprime les icônes de sites téléchargées sur cet appareil.Vider le cacheCache des icônes vidéImpossible de vider le cache des icônesPresse-papiersEffacer les secrets copiésEfface le presse-papiers s’il contient encore la valeur copiée.Presse-papiers privéMarque les secrets afin que les gestionnaires de presse-papiers les ignorent.ActifBarre des menusZone de notificationAfficher l’icône dans la barre des menusAfficher l’icône dans la zone de notificationOuvrir, synchroniser ou verrouiller GoVault depuis la barre des menus.Ouvrir, synchroniser ou verrouiller GoVault depuis la zone de notification.Lancer à la connexionDémarre GoVault automatiquement à l’ouverture de session.Masquer l’icône du DockGarder GoVault uniquement dans la barre des menus.Activez d’abord l’icône de la barre des menus pour garder accès à GoVault.À propos(développement)Les mises à jour sont signées et installées automatiquement.Rechercher des mises à jourAgent SSHActiver l’agent SSHSert les clés SSH du coffre déverrouillé. Les clés avec ressaisie du mot de passe principal ne sont pas servies.Autoriser la signature SSH ?Un client de l’agent SSH demande à signer avec cette clé du coffre. N’autorisez la signature que si vous attendiez cette demande.RefuserAutoriser une foisSuivre le verrouillage du coffreSi cette option est désactivée, chaque signature nécessite votre accord. Sinon, l’agent signe lorsque le coffre est déverrouillé et demande de le déverrouiller pour toute demande correspondant à une clé. Les clés publiques restent accessibles aux clients locaux de l’agent lorsque le coffre est verrouillé.Déverrouillez le coffre pour approuver cette demande de signature SSHSocketCopier SSH_AUTH_SOCKUn autre processus utilise déjà ce socket.Ce chemin existe et n’est pas un socket.Les sockets Unix ne sont pas pris en charge sur ce système.Ligne de commandeOutil en ligne de commande gvUtilisez votre coffre dans Terminal et vos scripts avec des commandes Bitwarden CLI. L’installation crée un lien dans /usr/local/bin/gv.Cette copie de GoVault n’inclut pas la commande gv.Pour installer la commande gv pour tous les utilisateurs de ce Mac, utilisez la version signée de GoVault dans le dossier Applications.InstallerRéparerDésinstallerGoVault souhaite modifier la commande gv dans /usr/local/bin.La commande gv a été modifiée entre-temps. Vérifiez son état et réessayez.Impossible de modifier la commande gvTouch ID indisponible sur ce Mac — jumelez un clavier Touch ID ou configurez-le dans Réglages Système.Après avoir déverrouillé GoVault une fois à chaque démarrage, utilisez votre code PIN Windows, votre visage ou votre empreinte.Fonctionne après avoir quitté et rouvert GoVault.Déverrouillez avec votre mot de passe maître pour reconfigurer Windows Hello.Windows Hello est indisponible. Vérifiez les options de connexion de Windows.Conserve une clé chiffrée dans le trousseau système pour un déverrouillage rapide.Protection matérielle : macOS ne libère la clé qu’après Touch ID.Demander automatiquementOuvrir GoVaultRechercher des mises à jour…Synchroniser maintenantVerrouiller maintenantQuitter GoVaultÉditionFenêtreCe compte nécessite une connexion en deux étapes.Adresse e-mail ou mot de passe principal invalide.Serveur inaccessible. Vérifiez votre connexion et l’URL du serveur.Le serveur a redirigé vers une autre adresse ; GoVault ne suit pas les redirections.Le serveur n’a pas trouvé cet élément. Synchronisez et réessayez.Cet élément a été modifié sur un autre appareil. Synchronisez et réessayez.Ce serveur ne prend pas en charge l’archive. Vaultwarden 1.36 ou supérieur est requis.L’archive nécessite un abonnement Premium.Impossible de confirmer votre identifiant de compte auprès du serveur. Synchronisez et réessayez.Le serveur n’a pas confirmé la modification. GoVault a synchronisé pour afficher l’emplacement actuel.Les éléments de la corbeille ne peuvent pas être archivés. Restaurez l’élément d’abord.Le coffre est verrouillé. Déverrouillez-le et réessayez.Vous n’êtes pas connecté.Cet élément ne se trouve plus dans votre coffre.Ce dossier ne se trouve plus dans votre coffre.Cet élément est en lecture seule.GoVault ne peut pas lire les éléments de cette organisation. Synchronisez et réessayez.Cette pièce jointe ne figure plus dans l’élément.Votre organisation masque les secrets de cet élément.Le serveur a demandé un envoi de pièce jointe non pris en charge par GoVault.La connexion enregistrée correspond à un autre serveur que cette copie du coffre. Reconnectez-vous.Cette connexion correspond à un autre compte que le coffre sur cet appareil. Déconnectez-vous d’abord pour changer de compte.Ce compte SSO n’a pas encore de mot de passe principal. Définissez-en un d’abord dans le coffre web.Votre organisation exige la réinitialisation du mot de passe principal. Réinitialisez-le d’abord dans le coffre web.La connexion SSO avec Key Connector n’est pas encore prise en charge.Cette connexion nécessite l’approbation de l’administrateur de votre organisation, que GoVault ne prend pas encore en charge.Impossible de démarrer l’écoute locale SSO (les ports 8065–8070 sont utilisés).Impossible de vérifier le retour SSO. Essayez de vous reconnecter.Approbation de l’appareil requiseChoisissez comment déverrouiller cette connexion.Approuver depuis votre autre appareilUtiliser le mot de passe principalEn attente d’approbationApprouvez cette connexion sur un autre appareil où vous êtes connecté.Phrase d’empreinteVérifiez que l’autre appareil affiche la même phrase.L’autre appareil a refusé cette connexion. Réessayez.La demande d’approbation a expiré. Réessayez.Le compte a changé depuis la confirmation. Réessayez.Le serveur a enregistré la modification, mais la copie locale n’a pas pu être mise à jour. Synchronisez pour actualiser.Cet élément contient des données chiffrées que GoVault ne peut pas copier vers une nouvelle clé.Cet élément utilise un format que GoVault ne peut pas encore lire.L’élément a changé après votre examen de l’import. Examinez-le à nouveau.La mise à jour de cet élément protégé requiert votre mot de passe principal.GoVault ne peut pas encore enregistrer ce type d’élément.GoVault ne parvient pas à associer les éléments de la sauvegarde aux éléments existants.Une clé d’accès n’a pas pu être déchiffrée.Le mot de passe de sauvegarde est incorrect.La sauvegarde chiffrée serait trop volumineuse pour être réimportée dans GoVault.Trier les élémentsNom A–ZNom Z–AModifié, plus récentsModifié, plus anciensServeurAuto-hébergébitwarden.com (US)bitwarden.eu (EU)ApparenceAfficher GoVault en clair ou en sombre, ou suivre le système.SystèmeClairSombreContient une clé d’accèsIdentifiants en doubleVers un dossier…Mettre à la corbeille…Vous pouvez restaurer les éléments de la corbeille tant qu’ils ne sont pas supprimés définitivement.Cette action est irréversible. Les éléments sont supprimés de tous vos appareils.DéplacerHors ligne. Reconnectez-vous pour modifier ces éléments.Éléments du coffreDoublonsLe déplacement ne s’est pas terminéCarte expiréeMot de passe faible",
-	[]uint16{
-		41, 24, 49, 48, 25, 28, 7, 11, 9, 7, 8, 9, 9, 6, 7, 6,
-		3, 11, 16, 5, 9, 8, 15, 18, 9, 17, 18, 10, 16, 19, 14, 17,
-		18, 18, 8, 10, 4, 24, 7, 17, 14, 17, 19, 20, 19, 19, 24, 20,
-		4, 17, 12, 17, 30, 14, 19, 21, 16, 20, 18, 5, 9, 12, 6, 10,
-		18, 9, 23, 57, 14, 14, 22, 22, 6, 14, 157, 12, 25, 88, 80, 21,
-		2, 53, 43, 103, 107, 21, 35, 29, 50, 74, 37, 25, 32, 6, 7, 3,
-		18, 8, 26, 19, 21, 23, 46, 22, 15, 16, 102, 35, 59, 43, 89, 106,
-		128, 65, 25, 93, 109, 23, 14, 37, 31, 40, 13, 11, 11, 59, 60, 115,
-		44, 38, 45, 42, 69, 80, 52, 46, 43, 46, 40, 168, 39, 36, 60, 39,
-		10, 22, 22, 91, 75, 74, 81, 22, 46, 57, 54, 18, 47, 28, 105, 15,
-		12, 11, 7, 25, 20, 10, 23, 21, 16, 19, 7, 11, 8, 15, 11, 26,
-		13, 9, 31, 247, 115, 65, 57, 59, 38, 69, 60, 129, 73, 6, 12, 16,
-		7, 9, 11, 8, 13, 10, 7, 18, 22, 20, 25, 18, 15, 29, 16, 12,
-		14, 90, 109, 126, 14, 56, 18, 24, 15, 15, 14, 15, 43, 71, 29, 68,
-		10, 16, 11, 29, 22, 31, 23, 28, 19, 19, 6, 8, 12, 22, 19, 12,
-		30, 24, 22, 29, 12, 8, 18, 18, 9, 22, 11, 15, 5, 12, 6, 22,
-		6, 12, 21, 19, 16, 28, 26, 10, 21, 18, 6, 20, 11, 10, 11, 9,
-		7, 18, 29, 20, 17, 9, 21, 5, 9, 20, 13, 23, 12, 19, 13, 17,
-		17, 8, 25, 20, 13, 33, 31, 5, 9, 6, 19, 26, 28, 21, 15, 16,
-		23, 18, 25, 18, 18, 22, 18, 15, 36, 27, 24, 17, 20, 26, 29, 18,
-		43, 39, 53, 33, 45, 68, 9, 7, 18, 38, 21, 28, 40, 155, 9, 91,
-		12, 25, 18, 36, 19, 23, 23, 18, 22, 25, 19, 27, 24, 25, 20, 32,
-		16, 41, 59, 19, 14, 29, 19, 22, 34, 17, 51, 29, 28, 19, 31, 19,
-		9, 4, 3, 6, 35, 16, 25, 16, 39, 19, 19, 9, 16, 25, 7, 2,
-		4, 3, 7, 3, 17, 3, 16, 5, 21, 7, 11, 4, 26, 5, 7, 12,
-		6, 16, 16, 15, 30, 26, 28, 63, 27, 15, 18, 7, 26, 26, 32, 23,
-		46, 19, 13, 28, 24, 12, 15, 6, 5, 4, 10, 12, 24, 8, 11, 10,
-		10, 8, 8, 31, 22, 4, 7, 19, 23, 18, 21, 18, 27, 32, 14, 27,
-		26, 18, 22, 59, 7, 53, 28, 35, 31, 12, 7, 24, 19, 38, 17, 102,
-		26, 21, 25, 71, 20, 38, 43, 17, 26, 26, 74, 109, 26, 25, 8, 11,
-		39, 20, 33, 74, 23, 8, 20, 40, 37, 54, 48, 103, 6, 16, 14, 7,
-		21, 83, 19, 29, 20, 19, 27, 12, 22, 16, 58, 72, 101, 43, 64, 78,
-		140, 104, 7, 6, 9, 19, 9, 6, 84, 18, 6, 20, 17, 124, 17, 31,
-		12, 19, 25, 23, 50, 10, 24, 57, 43, 87, 10, 33, 79, 11, 23, 82,
-		11, 16, 34, 56, 17, 63, 14, 23, 40, 14, 27, 66, 21, 77, 5, 15,
-		20, 43, 48, 70, 75, 22, 61, 26, 50, 81, 9, 16, 63, 28, 9, 21,
-		116, 28, 135, 7, 18, 32, 320, 70, 6, 20, 44, 42, 60, 17, 29, 139,
-		53, 136, 9, 8, 13, 61, 80, 37, 106, 132, 51, 79, 78, 86, 71, 24,
-		14, 31, 23, 22, 15, 8, 8, 51, 50, 70, 85, 71, 81, 89, 45, 99,
-		108, 97, 59, 29, 50, 47, 35, 90, 54, 55, 79, 101, 129, 105, 120, 71,
-		130, 86, 67, 35, 50, 37, 34, 26, 73, 20, 57, 57, 49, 55, 125, 101,
-		68, 82, 81, 61, 93, 52, 44, 85, 20, 9, 9, 23, 22, 7, 14, 18,
-		17, 9, 62, 8, 5, 6, 28, 22, 18, 25, 106, 85, 9, 58, 20, 8,
-		39, 14, 19,
-	})
-
-// textsJa are the messages without arguments in ja.
-var textsJa = i18n.NewTexts("表示・非表示のグローバルショートカットショートカットを記録修飾キーと他のキーを押す（Escでキャンセル）ショートカットの登録を待っています…使用中のショートカットです対応していないショートカットですキャンセル保存削除削除編集復元確認コピー取り消すしない—ログインセキュアメモカードIDSSH キー銀行口座運転免許証パスポート銀行口座運転免許証パスポート銀行名口座名義口座の種類口座番号ルーティング番号支店番号暗証番号SWIFT コードIBAN銀行の電話番号名ミドルネーム姓生年月日発行国発行州発行日有効期限発行機関免許の種類性別出生地国籍旅券の種類国民識別番号当座預金貯蓄預金譲渡性預金証書信用枠投資・証券口座マネーマーケット口座その他アイテムログインカードIDセキュアメモSSH キーGoVault にログインBitwarden または Vaultwarden サーバーに接続します。サーバー URLメールアドレスマスターパスワードマスターパスワード必須name@example.comこのサーバーは HTTPS を使用していません。マスターパスワードと保管庫のデータが暗号化されずに送信されるため、信頼できるネットワークでのみ使用してください。ログインロック解除に戻るエンドツーエンド暗号化。マスターパスワードがこのデバイスから外部に送信されることはありません。サーバー URL、メールアドレス、マスターパスワードを入力してください。SSO でサインインまたはSSO でサインインするにはサーバー URL が必要です。ブラウザーでサインインを完了してください開いたブラウザーウィンドウでシングルサインオンを完了してから、GoVault に戻ってください。ブラウザーを開けませんでした。既定のブラウザーを設定して、もう一度サインインしてください。ブラウザーをもう一度開くパスワードの表示を切り替え2段階認証メールで送信された認証コードを入力してください。認証アプリの 6 桁のコードを入力してください。YubiKey を挿入してタッチしてください。認証方法認証アプリメールYubiKeyDuoDuo（組織）FIDO U2Fパスキー / WebAuthn記憶済みデバイス認証コードこのデバイスを記憶する公共のデバイスではチェックを外してください。ログインに戻るコードを送信コードを再送信パスワードが漏えいしても、2段階認証により保管庫を保護できます。認証コードを入力してください。認証コードが無効です。確認してもう一度お試しください。YubiKey にタッチしてコードを入力してください。YubiKey のコードではありません。YubiKey にタッチして新しいコードを入力してください。サーバーがこの YubiKey コードを受け入れませんでした。もう一度 YubiKey にタッチして新しいコードを入力してください。この YubiKey はアカウントに登録されていません。ウェブ保管庫の設定で追加した YubiKey を使用してください。認証コードをメールで送信しました。本人確認認証コードが無効または期限切れです。コードを確認するか、「コードを再送信」で新しいコードを取得してください。2段階認証が有効でないアカウントでは、新しいデバイスごとに Bitwarden がこのコードを求めます。GoVault はロックされていますロック解除またはマスターパスワードを使用アプリパスワードこの端末で GoVault を解除します。設定…変更…無効にする設定するにはマスターパスワードを入力してください。無効にするにはマスターパスワードを入力してください。6～128文字で、前後の空白を除いて6文字以上必要です。数字だけでも設定できます。アプリパスワードの確認入力内容が一致しません。アプリパスワードを入力してください。アプリパスワードが違います。5回失敗したため無効になりました。マスターパスワードを使用してください。解除できません。再試行するかマスターパスワードを使用してください。システムの資格情報ストアへのアクセスが必要です。またはアプリパスワードを使用アプリパスワードを使用GoVault を終了するまで有効です。再起動後も有効です。再起動後もアプリパスワードで解除する。短い PIN には推測攻撃に対するハードウェア保護がありません。ログアウトまたはアカウント切り替え…ログアウトまたはアカウント切り替えロックされた保管庫はこのデバイス上で暗号化されたまま保存されます。マスターパスワードを入力してください。生体認証GoVault のロックを解除GoVault のロックを解除保存された生体認証キーを使用できません。マスターパスワードでロック解除してください。生体認証キーが破損しています。マスターパスワードでロック解除してください。生体認証キーが無効です。マスターパスワードでロック解除してください。生体認証に失敗しました。マスターパスワードを入力してください。キーチェーンを利用できませんシステムキーチェーンにアクセスできません。生体認証ロック解除をオフにできませんでした生体認証ロック解除をオンにできませんでした保管庫をロックしました一定時間操作がなかったため自動ロックされました。GoVault からログアウトしますか？このデバイスに保存されている暗号化済み保管庫キャッシュと生体認証キーが削除されます。ログアウトログアウトしました戻る進む保管庫を検索検索をクリアオフライン今すぐ同期保管庫をロック新規アイテムすべてのアイテムお気に入りカテゴリーフォルダー新規フォルダーコレクションコレクションに割り当て所有者個人組織に移動コレクションのメンバーがパスワード、パスワード履歴、カスタムフィールド、パスキー、添付ファイルにアクセスできるようになる場合があります。移管したアイテムを個人保管庫に戻すことはできません。移動後、このコレクションのパスワードなどの機密情報が自分にも表示されなくなる場合があります。移管するにはマスターパスワードを入力してください。アイテムは保存されましたが、コレクションは更新されませんでした書き込み可能なコレクションを少なくとも 1 つ選択してください。このコレクションは読み取り専用です。このコレクションは利用できません。同期して再試行してください。この方法では所有者を変更できません。アイテムまたは添付ファイルに個別の暗号鍵がないため、添付ファイルごと移管できません。アイテムまたは所属コレクションが変更されました。同期して再試行してください。ツールジェネレーター保管庫の健全性アーカイブごみ箱設定インポートフォルダーなしコレクションフォルダーフォルダー操作フォルダー名を変更…フォルダーを削除ペインのサイズを変更同期中…同期待ちオフライン · キャッシュ済み保管庫セッション期限切れ同期済みたった今同期するには再ログインしてください。それまではオフラインで保管庫を利用できます。セッションの有効期限が切れました。キャッシュ済みの保管庫は引き続き閲覧できます。同期を再開するには再ログインしてください。ログイン情報を保存できませんでした。ロック後も同期できるよう、もう一度ログインしてください。再ログインごみ箱のアイテムは復元できます。ごみ箱を空にするすべてのアイテム内すべてのアイテムを検索結果なしごみ箱は空ですアイテムがありません削除したアイテムがここに表示されます。「新規アイテム」から最初のアイテムを追加してください。アイテム未選択リストからアイテムを選択すると詳細が表示されます。検索新規アイテムロックユーザー名をコピーパスワードをコピー認証コードをコピー公開鍵をコピー完全に削除…お気に入りに追加お気に入りから削除複製アーカイブアーカイブ解除ごみ箱に移動ユーザー名パスワード組織により非表示パスワードを表示パスワードをコピーユーザー名をコピー認証情報ウェブサイトウェブサイトを開くウェブサイトをコピーウェブサイトURI の一致判定既定ベースドメインホスト前方一致完全一致正規表現一致しない不明なモード名義人名名義人名をコピーカード番号カード番号を表示カード番号をコピー有効期限有効期限をコピーセキュリティコードブランドカード詳細氏名会社電話番号個人情報住所住所をコピー社会保障番号パスポート番号免許証番号身分証明書カスタムフィールドメモフィンガープリントフィンガープリントをコピー公開鍵公開鍵をコピー秘密鍵旧パスワード閲覧のみマスターパスワードの再要求ごみ箱内アーカイブ済み完全に削除アイテムを複製残り時間認証コードを表示認証コードをコピーCARD名義人有効期限パスワードをコピーしましたユーザー名をコピーしました認証コードをコピーしました公開鍵をコピーしましたウェブサイトをコピーしました名義人名をコピーしましたカード番号をコピーしました有効期限をコピーしましたセキュリティコードをコピーしました氏名をコピーしました会社をコピーしましたメールアドレスをコピーしました電話番号をコピーしました住所をコピーしました社会保障番号をコピーしましたパスポート番号をコピーしました免許証番号をコピーしましたフィンガープリントをコピーしました秘密鍵をコピーしました旧パスワードをコピーしました生成したパスワードをコピーしましたコピーに失敗しましたクリップボード履歴から非表示マスターパスワードの確認マスターパスワードの確認を利用できません。マスターパスワードが正しくありません。未保存の変更を破棄しますか？このアイテムの編集内容はまだ保存されていません。編集を続ける破棄名前を入力してください。オフライン時は保存できません。アイテムを保存しました保存に失敗しました別のデバイスでアイテムが変更されました前回の同期以降、このアイテムは別の場所で更新されました。変更を上書きしないよう最新バージョンを再読み込みしてください。最新を読み込むサーバーに保存されましたが、このデバイス上のコピーを更新できませんでした。今すぐ同期更新に失敗しましたお気に入りを更新しましたごみ箱への移動に失敗しましたごみ箱に移動しましたアーカイブに失敗しましたアーカイブ解除に失敗しましたアイテムをアーカイブしましたアーカイブを解除しました復元に失敗しましたアイテムを復元しました完全に削除しますか？削除に失敗しました完全に削除しましたごみ箱を空にしますか？ごみ箱を空にできませんでしたごみ箱を空にしましたパスキーはコピーされません複製にはログイン情報のみ含まれ、パスキーは含まれません。フォルダー名を変更フォルダー名フォルダー名を入力してください。フォルダーを保存しましたフォルダーを削除しますか？フォルダーの削除に失敗しましたフォルダーを削除しました同期を再開するには再ログインしてください。キャッシュ済みの保管庫を表示しています。同期に失敗しました保管庫を同期しました未保存の変更あり変更なしアイテム種類名前お気に入りマスターパスワードの再要求メモを追加パスワードを生成認証キーotpauth:// URI またはセットアップキーウェブサイトを削除ウェブサイトを追加名義人カード記載の氏名Visa、Mastercard、Amex…番号MMYYYYCVV名姓+81 90-1234-5678番地・建物名丸の内 1-1-1市区町村都道府県 / 郵便番号都道府県郵便番号国/地域Ed25519 鍵を生成テキスト非表示フィールド名値フィールドを削除フィールドを追加パスキー保存時に削除パスキーを削除パスキーを削除しますか？削除すると、このパスキーではログインできなくなります。このアイテムに保存済み添付ファイルファイルを添付添付ダウンロードに失敗しました添付ファイルを保存しましたファイルを開けませんでしたファイルが大きすぎます添付ファイルの上限は 100 MiB です。アップロードに失敗しましたファイルを添付しました添付ファイルを削除しますか？添付ファイルを削除しましたパスワードパスフレーズ弱い普通強い非常に強い再生成このパスワードを使用長さ文字種大文字小文字数字記号紛らわしい文字を除外l、1、I、O、0 を除外単語数オプション単語の区切り文字各単語の間に挿入先頭を大文字にするCorrect-Horse-Battery数字を含めるいずれかの単語の末尾に数字を追加ユーザー名を生成ランダムな単語プラス付きメールアドレスキャッチオールメール先頭を大文字にする末尾に4桁の数字を追加生成したアドレス宛てのメールはここに届きますドメインすべてのアドレス宛てのメールを受信する設定のものメールアドレスを入力してくださいキャッチオールのドメインを入力してくださいこのユーザー名を使用使い回し弱いパスワード期限切れ間近のカード安全でない HTTPこのカテゴリーに問題はありません。問題ありません使い回しや弱いパスワード、期限切れ間近のカード、安全でないウェブサイトはありません。使い回されたパスワード弱いパスワード安全でないウェブサイトこのデバイス上でのみチェックされます。サーバーには何も送信されません。よくあるパスワード連続文字や繰り返しが多い1 種類の文字のみ使用推測されやすいバックアップパスワードバックアップを保護このバックアップのエクスポート時に設定したパスワードを入力してください。暗号化バックアップ用のパスワードを設定してください。忘れると復元できません。バックアップパスワードパスワードを確認エクスポート復号パスワードが一致しません。エクスポートに失敗しました暗号化バックアップを保存しましたバックアップパスワードは安全に保管してください。忘れると復元できません。バックアップをインポートインポートインポートに失敗しましたバックアップパスワードを入力してください。バックアップパスワードが正しくありません。有効な Bitwarden CSV エクスポートファイルではありません。Bitwarden JSON エクスポートファイルではありません。このバックアップは元のアカウントに制限されています。パスワード保護ファイルとして再エクスポートしてください。新規作成コピーを作成既存を更新スキップ進行中のインポートはありません「設定」から「バックアップをインポート」を選ぶと内容を確認できます。インポートを確認新規をすべて選択競合をすべてスキップ競合をすべてコピー競合をすべて更新すべてスキップ個人保管庫組織既存のアイテムを更新するには JSON を使用してください更新不可：バックアップアイテムが不完全です更新不可：フィールドまたはウェブサイトを安全に照合できません既存のアイテムは読み取り専用です保護済み：更新にはマスターパスワードが必要ですGoVault はこの種類のアイテムをまだ保存できないためスキップされました。保管庫に同じ名前のアイテムが複数あるため一致させられません。新しいアイテムとして追加するには「新規作成」を選んでください。バックアップではアーカイブ済みですが、アーカイブ機能にはプレミアムプランが必要なため通常の保管庫に作成されます。フォルダーお気に入りパスワード再要求ユーザー名一般言語GoVault の表示言語。「システム設定に従う」はシステムの言語を使用します。システム設定に従うアカウントアカウントを追加…複数のアカウント別のアカウントにサインインし、サイドバーのアカウント名をクリックして切り替えます。アカウントを切り替えアカウントを切り替えられませんでした今すぐ同期鍵導出最終同期未同期ログアウトするとローカルの保管庫キャッシュが削除されます。セキュリティ自動ロック一定時間操作がない場合に保管庫をロックします。スリープまたは画面ロック時にロックMac がスリープするか画面がロックされたときに保管庫をロックします。バックアップ暗号化バックアップをエクスポート指定したパスワードで保護された Bitwarden 互換の JSON ファイル。エクスポート…バックアップをインポートBitwarden JSON または CSV エクスポート。変更前にすべてのアイテムを確認できます。インポート…プライバシーウェブサイトアイコンを表示Vaultwarden サーバーからサイトアイコンを取得します。アイコンキャッシュこのデバイスにダウンロードされたサイトアイコンを削除します。アイコンキャッシュを消去アイコンキャッシュを消去しましたアイコンキャッシュを消去できませんでしたクリップボードコピーしたシークレットを消去コピーした値がクリップボードに残っている場合に自動消去します。プライベートクリップボードクリップボード管理アプリに記録されないようマークします。有効メニューバートレイメニューバーアイコンを表示トレイアイコンを表示メニューバーから GoVault を開く・同期・ロックできます。トレイから GoVault を開く・同期・ロックできます。ログイン時に起動サインイン時に GoVault を自動で起動します。Dock アイコンを隠すGoVault をメニューバーのみに表示します。GoVault にアクセスできるよう、先にメニューバーアイコンをオンにしてください。このアプリについて(開発版)アップデートは署名され、自動的にインストールされます。アップデートを確認SSH エージェントSSH エージェントを有効にするロック解除中の保管庫から SSH キーを提供します。マスターパスワード再要求が設定されたキーは提供されません。SSH 署名を許可しますか？SSH エージェントのクライアントが保管庫のこの鍵で署名しようとしています。心当たりがある場合にのみ許可してください。拒否今回のみ許可保管庫のロックと連動オフの場合は署名のたびに確認します。オンの場合はロック解除中はそのまま署名し、ロック中に該当する鍵の要求があるとロック解除を求めます。ロック中もローカルのエージェントクライアントは公開鍵を取得できます。この SSH 署名要求を承認するにはロックを解除してくださいソケットSSH_AUTH_SOCK をコピー別のプロセスがこのソケットを使用中です。このパスは既に存在し、ソケットではありません。このシステムでは Unix ソケットがサポートされていません。コマンドラインgv コマンドラインツールターミナルやスクリプトから Bitwarden CLI コマンドで保管庫を利用できます。インストールすると /usr/local/bin/gv にリンクを作成します。この GoVault には gv コマンドが含まれていません。この Mac のすべてのユーザー向けに gv コマンドをインストールするには、「アプリケーション」フォルダにある署名済みの GoVault リリース版を使用してください。インストール修復アンインストールGoVault が /usr/local/bin の gv コマンドを変更しようとしています。gv コマンドの状態が途中で変更されました。状態を確認してやり直してください。gv コマンドを変更できませんでしたこの Mac では Touch ID を利用できません。Touch ID 対応キーボードをペアリングするか、「システム設定」で登録してください。GoVault の起動後に一度ロックを解除すると、Windows の PIN、顔認証、指紋認証を使えます。GoVault を終了して再度開いた後も使えます。マスターパスワードで解除して Windows Hello を再設定してください。Windows Hello を利用できません。Windows のサインイン オプションを確認してください。すばやくロック解除できるよう、ラップされたキーをシステムキーチェーンに保存します。ハードウェアレベルの保護：macOS は Touch ID 認証後にのみキーを解放します。自動で認証を求めるGoVault を開くアップデートを確認…今すぐ同期今すぐロックGoVault を終了編集ウインドウこのアカウントは2段階認証が必要です。メールアドレスまたはマスターパスワードが無効です。サーバーに接続できません。接続とサーバー URL を確認してください。サーバーが別のアドレスにリダイレクトしました。GoVault はリダイレクトを追従しません。サーバー上でこのアイテムが見つかりませんでした。同期してからやり直してください。このアイテムは別のデバイスで変更されました。同期してからやり直してください。このサーバーはアーカイブに対応していません。Vaultwarden 1.36 以降が必要です。アーカイブにはプレミアムプランが必要です。サーバーでアカウント ID を確認できませんでした。同期してからやり直してください。サーバーが変更を確認できませんでした。現在の位置を表示するため同期しました。ごみ箱のアイテムはアーカイブできません。先に復元してください。保管庫がロックされています。ロック解除してからやり直してください。ログインしていません。このアイテムは保管庫にもう存在しません。このフォルダーは保管庫にもう存在しません。このアイテムは読み取り専用です。GoVault はこの組織のアイテムを読み取れません。同期してからやり直してください。この添付ファイルはアイテムにもう存在しません。組織によってこのアイテムのシークレットが非表示になっています。サーバーが GoVault 未対応の添付ファイルアップロード方式を要求しました。保存されたログイン情報は、この保管庫コピーとは異なるサーバーのものです。再ログインしてください。このログインはこのデバイス上の保管庫とは別のアカウントです。別のアカウントを使うには先にログアウトしてください。この SSO アカウントにはまだマスターパスワードが設定されていません。先にウェブ保管庫で設定してください。所属組織によりマスターパスワードのリセットが必要です。先にウェブ保管庫でリセットしてください。Key Connector を使用した SSO はまだサポートされていません。このサインインには組織の管理者による承認が必要ですが、GoVault はまだ対応していません。ローカルの SSO コールバック待受を開始できませんでした（ポート 8065–8070 が使用中です）。SSO コールバックを検証できませんでした。もう一度サインインしてください。デバイスの承認が必要ですこのサインインのロック解除方法を選択してください。別のデバイスで承認マスターパスワードを使用承認を待っていますサインイン済みの別のデバイスでこのサインインを承認してください。フィンガープリントフレーズ別のデバイスに同じフレーズが表示されていることを確認してください。別のデバイスがこのサインインを拒否しました。もう一度お試しください。承認リクエストの有効期限が切れました。もう一度お試しください。確認後にアカウントが変更されました。やり直してください。サーバーには変更が保存されましたが、このデバイスのコピーを更新できませんでした。同期して更新してください。このアイテムには、GoVault が新しい鍵へコピーできない暗号化データが含まれています。このアイテムは GoVault がまだ読み取れない形式です。インポート確認後にアイテムが変更されました。もう一度確認してください。この保護されたアイテムを更新するにはマスターパスワードが必要です。GoVault はこの種類のアイテムをまだ保存できません。バックアップアイテムがどの既存アイテムに対応するか判別できません。パスキーを復号できませんでした。バックアップパスワードが正しくありません。暗号化バックアップが大きすぎるため、GoVault で再インポートできません。アイテムを並べ替え名前 A–Z名前 Z–A更新日（新しい順）更新日（古い順）サーバーセルフホストbitwarden.com (US)bitwarden.eu (EU)外観GoVault をライトまたはダークで表示するか、システム設定に従います。システムライトダークパスキーあり重複したログインフォルダーに移動…ごみ箱に移動…完全に削除するまで、ごみ箱からアイテムを復元できます。この操作は取り消せません。すべてのデバイスからアイテムが削除されます。移動オフラインです。アイテムを変更するには再接続してください。保管庫のアイテム重複移動が完了しませんでした有効期限切れのカード弱いパスワード",
-	[]uint16{
-		57, 30, 63, 54, 39, 48, 15, 6, 6, 6, 6, 6, 6, 9, 12, 9,
-		3, 12, 18, 9, 2, 10, 12, 15, 15, 12, 15, 15, 9, 12, 15, 12,
-		24, 12, 12, 15, 4, 21, 3, 18, 3, 12, 9, 9, 9, 12, 12, 15,
-		6, 9, 6, 15, 18, 12, 12, 21, 9, 21, 30, 9, 12, 12, 9, 2,
-		18, 10, 23, 65, 16, 21, 27, 27, 6, 16, 226, 12, 24, 141, 100, 22,
-		9, 69, 60, 128, 135, 36, 39, 13, 72, 66, 53, 12, 15, 9, 7, 3,
-		15, 8, 23, 24, 15, 33, 66, 21, 18, 21, 94, 45, 81, 65, 118, 162,
-		147, 51, 12, 162, 132, 38, 15, 45, 24, 45, 9, 9, 15, 75, 78, 113,
-		33, 36, 54, 42, 106, 99, 72, 42, 33, 44, 30, 143, 54, 51, 99, 57,
-		12, 29, 29, 126, 111, 102, 93, 42, 63, 63, 63, 33, 72, 44, 126, 15,
-		27, 6, 6, 18, 18, 15, 15, 21, 18, 24, 15, 15, 15, 21, 18, 33,
-		9, 6, 15, 282, 138, 75, 93, 90, 54, 93, 54, 126, 114, 9, 21, 21,
-		15, 9, 6, 15, 21, 18, 15, 21, 30, 24, 30, 12, 12, 49, 27, 12,
-		12, 120, 183, 138, 15, 48, 24, 27, 33, 12, 21, 30, 57, 81, 21, 75,
-		6, 18, 9, 27, 27, 27, 21, 18, 24, 27, 6, 15, 21, 18, 15, 15,
-		24, 24, 27, 27, 12, 18, 27, 30, 18, 19, 6, 21, 9, 12, 12, 12,
-		15, 18, 12, 24, 15, 24, 27, 12, 24, 27, 12, 15, 6, 6, 12, 12,
-		6, 18, 18, 21, 15, 15, 27, 6, 27, 39, 9, 21, 9, 18, 12, 39,
-		12, 21, 15, 21, 12, 24, 27, 4, 9, 12, 39, 39, 39, 33, 42, 36,
-		39, 36, 51, 30, 30, 45, 36, 30, 42, 45, 39, 51, 33, 42, 51, 30,
-		42, 36, 63, 57, 42, 72, 18, 6, 36, 45, 33, 27, 57, 177, 21, 111,
-		15, 27, 36, 42, 30, 36, 42, 42, 36, 27, 33, 30, 27, 27, 33, 42,
-		30, 39, 84, 27, 18, 48, 36, 39, 45, 36, 63, 60, 27, 30, 24, 12,
-		12, 6, 6, 15, 39, 15, 24, 12, 48, 27, 27, 9, 24, 27, 6, 2,
-		4, 3, 3, 3, 16, 18, 15, 12, 27, 12, 12, 10, 20, 12, 9, 18,
-		3, 24, 24, 12, 18, 21, 36, 81, 33, 18, 21, 6, 39, 39, 39, 33,
-		48, 39, 33, 42, 39, 15, 18, 6, 6, 6, 15, 9, 30, 6, 9, 9,
-		9, 6, 6, 30, 27, 9, 15, 24, 24, 27, 21, 18, 48, 24, 21, 36,
-		30, 27, 31, 66, 12, 72, 48, 63, 30, 12, 21, 30, 20, 51, 21, 126,
-		33, 21, 33, 105, 27, 36, 29, 21, 33, 27, 108, 114, 33, 24, 18, 6,
-		39, 39, 48, 108, 36, 15, 36, 63, 63, 78, 69, 162, 12, 18, 15, 12,
-		45, 102, 24, 24, 30, 27, 24, 21, 15, 6, 75, 63, 90, 48, 69, 101,
-		183, 168, 15, 15, 24, 15, 6, 6, 104, 27, 15, 27, 24, 123, 30, 54,
-		15, 9, 12, 9, 87, 18, 15, 69, 51, 97, 18, 48, 86, 21, 36, 110,
-		18, 18, 39, 72, 27, 90, 36, 48, 60, 21, 42, 93, 39, 84, 6, 18,
-		9, 39, 30, 78, 69, 24, 60, 26, 56, 110, 27, 11, 81, 27, 22, 40,
-		155, 34, 169, 6, 18, 30, 303, 80, 12, 26, 60, 69, 81, 21, 33, 181,
-		67, 219, 18, 6, 24, 85, 111, 48, 168, 119, 59, 90, 113, 123, 103, 27,
-		17, 30, 15, 18, 17, 6, 15, 55, 75, 95, 122, 120, 114, 107, 63, 118,
-		114, 93, 99, 33, 60, 63, 48, 113, 69, 93, 102, 144, 168, 152, 141, 79,
-		125, 126, 106, 36, 75, 27, 36, 27, 96, 39, 99, 102, 93, 84, 159, 119,
-		72, 105, 99, 71, 99, 48, 63, 101, 27, 12, 12, 27, 24, 12, 18, 18,
-		17, 6, 95, 12, 9, 9, 18, 24, 27, 21, 81, 105, 6, 87, 24, 6,
-		36, 30, 21,
-	})
-
-// textsKo are the messages without arguments in ko.
-var textsKo = i18n.NewTexts("표시 및 숨기기 전역 단축키단축키 기록조합 키를 누르세요 (Esc로 취소)단축키 등록을 기다리는 중…이미 사용 중인 단축키지원하지 않는 단축키취소저장삭제제거편집복원확인복사실행 취소안 함—로그인보안 메모카드신원SSH 키은행 계좌운전면허증여권은행 계좌운전면허증여권은행 이름예금주계좌 유형계좌 번호라우팅 번호지점 번호PINSWIFT 코드IBAN은행 전화번호이름중간 이름성생년월일발급 국가발급 주발급일만료일발급 기관면허 종류성별출생지국적여권 종류국가 식별 번호당좌 예금저축 예금양도성 예금 증서신용 한도투자 / 증권머니 마켓기타항목로그인카드신원보안 메모SSH 키GoVault 로그인Bitwarden 또는 Vaultwarden 서버에 연결합니다.서버 URL이메일마스터 비밀번호마스터 비밀번호필수name@example.com이 서버는 HTTPS를 사용하지 않습니다. 마스터 비밀번호와 보관함 데이터가 암호화되지 않은 상태로 전송되므로 신뢰할 수 있는 네트워크에서만 사용하세요.로그인잠금 해제로 돌아가기종단간 암호화. 마스터 비밀번호는 이 기기를 떠나지 않습니다.서버 URL, 이메일, 마스터 비밀번호를 모두 입력하세요.SSO로 로그인또는SSO로 로그인하려면 서버 URL이 필요합니다.브라우저에서 로그인을 완료하세요열린 브라우저 창에서 싱글 사인온을 완료한 뒤 GoVault로 돌아오세요.브라우저를 열 수 없습니다. 기본 브라우저를 설정한 후 다시 로그인하세요.브라우저 다시 열기비밀번호 표시 전환2단계 인증이메일로 전송된 인증 코드를 입력하세요.인증 앱의 6자리 코드를 입력하세요.YubiKey를 삽입하고 터치하세요.인증 방법인증 앱이메일YubiKeyDuoDuo(조직)FIDO U2F패스키 / WebAuthn기억된 기기인증 코드이 기기 기억공용 기기에서는 선택을 해제하세요.로그인으로 돌아가기코드 전송코드 재전송비밀번호가 유출되더라도 2단계 인증으로 보관함을 안전하게 보호합니다.인증 코드를 입력하세요.인증 코드가 올바르지 않습니다. 확인 후 다시 시도하세요.YubiKey를 터치하여 코드를 입력하세요.YubiKey 코드가 아닙니다. YubiKey를 터치하여 새 코드를 입력하세요.서버가 이 YubiKey 코드를 거부했습니다. YubiKey를 다시 터치하여 새 코드를 입력하세요.이 YubiKey는 계정에 등록되어 있지 않습니다. 웹 보관함 설정에서 추가한 YubiKey를 사용하세요.이메일로 인증 코드를 보냈습니다.신원을 인증하세요인증 코드가 올바르지 않거나 만료되었습니다. 코드를 확인하거나 “코드 재전송”을 선택해 새 코드를 받으세요.2단계 인증을 사용하지 않는 계정의 경우 Bitwarden은 새 기기마다 이 코드를 요청합니다.GoVault 잠김잠금 해제또는 마스터 비밀번호 사용앱 비밀번호이 기기에서 GoVault의 잠금을 해제합니다.설정…변경…끄기설정하려면 마스터 비밀번호로 확인하세요.끄려면 마스터 비밀번호로 확인하세요.6~128자이며 앞뒤 공백을 제외하고 6자 이상이어야 합니다. 숫자만 사용해도 됩니다.앱 비밀번호 확인두 입력값이 일치해야 합니다.앱 비밀번호를 입력하세요.앱 비밀번호가 올바르지 않습니다.5회 실패하여 비활성화되었습니다. 마스터 비밀번호를 사용하세요.잠금을 해제할 수 없습니다. 다시 시도하거나 마스터 비밀번호를 사용하세요.시스템 자격 증명 저장소에 접근해야 합니다.또는 앱 비밀번호 사용앱 비밀번호 사용GoVault를 종료할 때까지만 유효합니다.다시 시작한 후에도 유효합니다.다시 시작한 후에도 앱 비밀번호로 잠금 해제. 짧은 PIN에는 추측 공격을 막는 하드웨어 보호 기능이 없습니다.로그아웃 또는 계정 전환…로그아웃 또는 계정 전환잠긴 보관함은 이 기기에 암호화된 상태로 보관됩니다.마스터 비밀번호를 입력하세요.생체 인식GoVault 잠금 해제GoVault 잠금 해제저장된 생체 인식 키를 사용할 수 없습니다. 마스터 비밀번호로 잠금을 해제하세요.생체 인식 키가 손상되었습니다. 마스터 비밀번호로 잠금을 해제하세요.생체 인식 키가 유효하지 않습니다. 마스터 비밀번호로 잠금을 해제하세요.생체 인식 인증에 실패했습니다. 마스터 비밀번호를 입력하세요.키체인을 사용할 수 없음시스템 키체인에 접근할 수 없습니다.생체 인식 잠금 해제를 끌 수 없습니다생체 인식 잠금 해제를 켤 수 없습니다보관함 잠김일정 시간 활동이 없어 자동으로 잠겼습니다.GoVault에서 로그아웃할까요?이 기기에 저장된 암호화된 보관함 캐시와 생체 인식 키가 제거됩니다.로그아웃로그아웃됨뒤로앞으로보관함 검색검색 지우기오프라인지금 동기화보관함 잠금새 항목모든 항목즐겨찾기카테고리폴더새 폴더컬렉션컬렉션에 할당소유자개인조직으로 이동컬렉션 구성원이 비밀번호, 비밀번호 기록, 사용자 지정 필드, 패스키 및 첨부 파일에 접근할 수 있게 될 수 있습니다. 이전한 항목은 개인 보관함으로 다시 옮길 수 없습니다.이동 후에는 이 컬렉션의 비밀번호와 기타 기밀 정보가 나에게도 숨겨질 수 있습니다.항목을 이전하려면 마스터 비밀번호를 입력하세요.항목은 저장되었지만 컬렉션은 업데이트되지 않았습니다쓰기 가능한 컬렉션을 하나 이상 선택하세요.이 컬렉션은 읽기 전용입니다.이 컬렉션은 더 이상 사용할 수 없습니다. 동기화 후 다시 시도하세요.이 방법으로는 소유자를 변경할 수 없습니다.항목 또는 첨부 파일에 별도의 암호화 키가 없어 첨부 파일과 함께 이전할 수 없습니다.항목 또는 소속 컬렉션이 변경되었습니다. 동기화 후 다시 시도하세요.도구생성기보관함 상태아카이브휴지통설정가져오기폴더 없음컬렉션폴더폴더 작업폴더 이름 변경…폴더 삭제창 크기 조절동기화 중…동기화 대기 중오프라인 · 캐시된 보관함세션 만료됨동기화됨방금동기화하려면 다시 로그인하세요. 그전까지 보관함을 오프라인으로 사용할 수 있습니다.세션이 만료되었습니다. 캐시된 보관함은 계속 볼 수 있습니다. 동기화를 재개하려면 다시 로그인하세요.로그인 정보를 저장할 수 없습니다. 잠금 후에도 동기화할 수 있도록 다시 로그인하세요.다시 로그인휴지통의 항목은 복원할 수 있습니다.휴지통 비우기모든 항목에서모든 항목 검색결과 없음휴지통이 비어 있음항목 없음삭제한 항목이 여기에 표시됩니다.“새 항목”을 선택해 첫 번째 항목을 추가하세요.선택된 항목 없음목록에서 항목을 선택하면 세부 정보가 표시됩니다.검색새 항목잠금사용자 이름 복사비밀번호 복사인증 코드 복사공개 키 복사영구 삭제…즐겨찾기에 추가즐겨찾기에서 제거복제보관보관 해제휴지통으로 이동사용자 이름비밀번호조직에서 숨김비밀번호 표시비밀번호 복사사용자 이름 복사자격 증명웹사이트웹사이트 열기웹사이트 복사웹사이트URI 일치 방식기본값기본 도메인호스트다음으로 시작정확히 일치정규 표현식일치하지 않음알 수 없는 방식카드 소유자 이름카드 소유자 이름 복사카드 번호카드 번호 표시카드 번호 복사만료일만료일 복사보안 코드브랜드카드 세부 정보이름회사전화번호개인 정보주소주소 복사주민등록번호여권 번호면허 번호신분증사용자 지정 필드메모지문지문 복사공개 키공개 키 복사비공개 키이전 비밀번호보기 전용마스터 비밀번호 재확인휴지통에 있음보관됨영구 삭제항목 복제남은 시간인증 코드 표시인증 코드 복사CARD카드 소유자만료일비밀번호 복사됨사용자 이름 복사됨인증 코드 복사됨공개 키 복사됨웹사이트 복사됨카드 소유자 이름 복사됨카드 번호 복사됨만료일 복사됨보안 코드 복사됨이름 복사됨회사 복사됨이메일 복사됨전화번호 복사됨주소 복사됨주민등록번호 복사됨여권 번호 복사됨면허 번호 복사됨지문 복사됨비공개 키 복사됨이전 비밀번호 복사됨생성된 비밀번호 복사됨복사 실패클립보드 기록에서 숨겨짐마스터 비밀번호 확인마스터 비밀번호 확인을 사용할 수 없습니다.마스터 비밀번호가 올바르지 않습니다.저장하지 않은 변경 사항을 버릴까요?이 항목에 대한 편집 내용이 아직 저장되지 않았습니다.계속 편집버리기이름을 입력하세요.오프라인 상태에서는 저장할 수 없습니다.항목 저장됨저장 실패다른 기기에서 항목이 변경됨마지막 동기화 이후 다른 곳에서 이 항목이 업데이트되었습니다. 변경 사항을 덮어쓰지 않도록 최신 버전을 다시 불러오세요.최신 버전 불러오기서버에 저장되었지만 이 기기의 사본을 업데이트하지 못했습니다.지금 동기화업데이트 실패즐겨찾기 업데이트됨휴지통으로 이동 실패휴지통으로 이동됨보관 실패보관 해제 실패항목이 보관됨항목 보관 해제됨복원 실패항목 복원됨영구 삭제할까요?삭제 실패영구 삭제됨휴지통을 비울까요?휴지통 비우기 실패휴지통 비워짐패스키는 복사되지 않습니다복제본에는 패스키를 제외한 로그인 정보만 포함됩니다.폴더 이름 변경폴더 이름폴더 이름을 입력하세요.폴더 저장됨폴더를 삭제할까요?폴더 삭제 실패폴더 삭제됨동기화를 재개하려면 다시 로그인하세요.캐시된 보관함을 표시하고 있습니다.동기화 실패보관함 동기화됨저장되지 않은 변경 사항변경 사항 없음항목유형이름즐겨찾기마스터 비밀번호 재확인메모 추가비밀번호 생성인증기otpauth:// URI 또는 설정 키웹사이트 제거웹사이트 추가카드 소유자카드에 표시된 이름Visa, Mastercard, Amex…번호MMYYYYCVV이름성+82 10-1234-5678도로명 주소세종대로 110시/군/구시/도 / 우편번호시/도우편번호국가/지역Ed25519 키 생성텍스트숨김필드 이름값필드 제거필드 추가패스키저장 시 제거됨패스키 제거패스키를 제거할까요?제거하면 더 이상 이 패스키로 로그인할 수 없습니다.이 항목에 저장됨첨부 파일파일 첨부첨부다운로드 실패첨부 파일 저장됨파일을 열 수 없습니다파일이 너무 큼첨부 파일은 최대 100 MiB까지 가능합니다.업로드 실패파일 첨부됨첨부 파일을 삭제할까요?첨부 파일 삭제됨비밀번호패스프레이즈약함보통강함매우 강함다시 생성이 비밀번호 사용길이문자대문자소문자숫자특수문자혼동하기 쉬운 문자 제외l, 1, I, O, 0 제외단어 수옵션단어 구분 기호각 단어 사이에 삽입첫 글자 대문자Correct-Horse-Battery숫자 포함단어 하나에 숫자 추가사용자 이름 생성무작위 단어플러스 주소 이메일캐치올 이메일첫 글자 대문자끝에 숫자 네 자리 추가생성된 주소로 보낸 메일이 이 주소로 전달됩니다도메인모든 주소의 메일을 받도록 설정된 도메인이메일 주소를 입력하세요캐치올 도메인을 입력하세요이 사용자 이름 사용중복 사용취약한 비밀번호만료 예정 카드안전하지 않은 HTTP이 카테고리에 문제가 없습니다.모두 안전함중복되거나 취약한 비밀번호, 만료 예정 카드 또는 안전하지 않은 웹사이트가 없습니다.중복 사용된 비밀번호취약한 비밀번호안전하지 않은 웹사이트이 기기에서만 검사됩니다. 서버로 아무것도 전송되지 않습니다.흔한 비밀번호주로 연속되거나 반복되는 문자한 가지 문자 유형만 사용추측하기 쉬움백업 비밀번호백업 보호이 백업을 내보낼 때 설정한 비밀번호를 입력하세요.암호화된 백업에 사용할 비밀번호를 입력하세요. 잊어버리면 복구할 수 없습니다.백업 비밀번호비밀번호 확인내보내기복호화비밀번호가 일치하지 않습니다.내보내기 실패암호화된 백업 저장됨백업 비밀번호를 안전하게 보관하세요. 잊어버리면 복구할 수 없습니다.백업 가져오기가져오기가져오기 실패백업 비밀번호를 입력하세요.백업 비밀번호가 올바르지 않습니다.올바른 Bitwarden CSV 내보내기 파일이 아닙니다.Bitwarden JSON 내보내기 파일이 아닙니다.이 백업은 원래 계정에 잠겨 있습니다. 비밀번호로 보호된 파일로 다시 내보내세요.새로 만들기사본 만들기기존 항목 업데이트건너뛰기진행 중인 가져오기 없음“설정”에서 “백업 가져오기”를 선택해 백업을 검토하세요.가져오기 검토새 항목 모두 선택모든 충돌 건너뛰기모든 충돌 사본 만들기모든 충돌 업데이트모두 건너뛰기개인 보관함조직기존 항목을 업데이트하려면 JSON을 사용하세요업데이트 불가: 백업 항목이 불완전함업데이트 불가: 필드나 웹사이트를 안전하게 일치시킬 수 없음기존 항목이 읽기 전용임보호됨: 업데이트 시 마스터 비밀번호 필요GoVault가 아직 이 유형의 항목을 저장할 수 없어 건너뛰었습니다.같은 이름의 항목이 여러 개 있어 자동으로 일치시킬 수 없습니다. 새 항목으로 추가하려면 “새로 만들기”를 선택하세요.백업에서 보관된 항목이지만 아카이브 기능은 프리미엄 멤버십이 필요하므로 보관함에 바로 생성됩니다.폴더즐겨찾기비밀번호 재확인사용자 이름일반언어GoVault에 표시되는 언어입니다. “시스템 기본값”은 시스템 언어를 따릅니다.시스템 기본값계정계정 추가…여러 계정다른 계정에 로그인하고 사이드바의 계정 이름을 클릭해 전환하세요.계정 전환계정을 전환할 수 없습니다지금 동기화키 파생마지막 동기화아직 동기화 안 됨로그아웃하면 로컬 보관함 캐시가 제거됩니다.보안자동 잠금일정 시간 활동이 없으면 보관함을 자동으로 잠급니다.잠자기 또는 화면 잠금 시 잠금Mac이 잠자기 상태가 되거나 화면이 잠길 때 보관함을 잠급니다.백업암호화된 백업 내보내기지정한 비밀번호로 보호되는 Bitwarden 호환 JSON 파일입니다.내보내기…백업 가져오기Bitwarden JSON 또는 CSV 내보내기. 변경 전에 모든 항목을 검토할 수 있습니다.가져오기…개인정보 보호웹사이트 아이콘 표시Vaultwarden 서버에서 사이트 아이콘을 가져옵니다.아이콘 캐시이 기기에 다운로드된 사이트 아이콘을 제거합니다.아이콘 캐시 지우기아이콘 캐시 지워짐아이콘 캐시를 지울 수 없습니다클립보드복사한 비밀 정보 지우기복사한 값이 클립보드에 그대로 남아 있으면 자동으로 지웁니다.비공개 클립보드클립보드 관리자가 기록하지 않도록 비밀 정보를 표시합니다.활성메뉴 막대트레이메뉴 막대 아이콘 표시트레이 아이콘 표시메뉴 막대에서 GoVault 열기, 동기화 또는 잠금을 실행합니다.트레이에서 GoVault 열기, 동기화 또는 잠금을 실행합니다.로그인 시 시작시스템에 로그인할 때 GoVault를 자동으로 실행합니다.Dock 아이콘 숨기기GoVault를 메뉴 막대에만 표시합니다.GoVault에 접근할 수 있도록 먼저 메뉴 막대 아이콘을 켜세요.정보(개발 버전)업데이트는 서명되어 자동으로 설치됩니다.업데이트 확인SSH 에이전트SSH 에이전트 활성화잠금 해제된 보관함에서 SSH 키를 제공합니다. 마스터 비밀번호 재확인이 설정된 키는 제공되지 않습니다.SSH 서명을 허용할까요?SSH 에이전트 클라이언트가 이 보관함 키로 서명을 요청했습니다. 예상한 요청인 경우에만 허용하세요.거부한 번만 허용보관함 잠금과 연동끄면 서명할 때마다 확인합니다. 켜면 잠금 해제 상태에서는 바로 서명하고, 잠금 상태에서 해당 키로 요청이 들어오면 잠금 해제를 요청합니다. 잠금 상태에서도 로컬 에이전트 클라이언트는 공개 키를 조회할 수 있습니다.이 SSH 서명 요청을 승인하려면 잠금을 해제하세요소켓SSH_AUTH_SOCK 복사다른 프로세스가 이미 이 소켓을 사용 중입니다.해당 경로가 이미 존재하며 소켓이 아닙니다.이 시스템에서는 Unix 소켓이 지원되지 않습니다.명령줄gv 명령줄 도구터미널과 스크립트에서 Bitwarden CLI 명령으로 보관함을 사용합니다. 설치하면 /usr/local/bin/gv에 링크가 추가됩니다.이 GoVault 사본에는 gv 명령이 포함되어 있지 않습니다.이 Mac의 모든 사용자를 위해 gv 명령을 설치하려면 응용 프로그램 폴더에 있는 서명된 GoVault 정식 버전을 사용하세요.설치복구제거GoVault가 /usr/local/bin의 gv 명령을 변경하려고 합니다.그 사이에 gv 명령이 변경되었습니다. 상태를 확인한 후 다시 시도하세요.gv 명령을 변경할 수 없습니다이 Mac에서 Touch ID를 사용할 수 없습니다. Touch ID 키보드를 페어링하거나 “시스템 설정”에서 등록하세요.GoVault를 시작할 때마다 처음 한 번 잠금을 해제하면 Windows PIN, 얼굴 또는 지문을 사용할 수 있습니다.GoVault를 종료한 후 다시 열어도 사용할 수 있습니다.마스터 비밀번호로 잠금을 해제하여 Windows Hello를 다시 설정하세요.Windows Hello를 사용할 수 없습니다. Windows 로그인 옵션을 확인하세요.빠른 잠금 해제를 위해 래핑된 키를 시스템 키체인에 보관합니다.하드웨어 수준 보호: macOS는 Touch ID 인증 후에만 키를 해제합니다.자동으로 요청GoVault 열기업데이트 확인…지금 동기화지금 잠금GoVault 종료편집윈도우이 계정은 2단계 인증이 필요합니다.이메일 또는 마스터 비밀번호가 올바르지 않습니다.서버에 연결할 수 없습니다. 네트워크 연결과 서버 URL을 확인하세요.서버가 다른 주소로 리디렉션했습니다. GoVault는 리디렉션을 따르지 않습니다.서버에서 이 항목을 찾을 수 없습니다. 동기화한 후 다시 시도하세요.다른 기기에서 이 항목이 변경되었습니다. 동기화한 후 다시 시도하세요.이 서버는 아카이브를 지원하지 않습니다. Vaultwarden 1.36 이상이 필요합니다.아카이브 기능은 프리미엄 멤버십이 필요합니다.서버에서 계정 ID를 확인할 수 없습니다. 동기화한 후 다시 시도하세요.서버가 변경 사항을 확인하지 못했습니다. 현재 위치를 표시하기 위해 다시 동기화했습니다.휴지통의 항목은 보관할 수 없습니다. 먼저 항목을 복원하세요.보관함이 잠겨 있습니다. 잠금을 해제한 후 다시 시도하세요.로그인되어 있지 않습니다.이 항목은 더 이상 보관함에 없습니다.이 폴더는 더 이상 보관함에 없습니다.이 항목은 읽기 전용입니다.GoVault가 이 조직의 항목을 읽을 수 없습니다. 동기화한 후 다시 시도하세요.이 첨부 파일은 더 이상 항목에 없습니다.조직에서 이 항목의 비밀 정보를 숨겼습니다.서버가 GoVault에서 지원하지 않는 첨부 파일 업로드 방식을 요청했습니다.저장된 로그인 정보가 이 보관함 사본과 다른 서버의 것입니다. 다시 로그인하세요.이 기기의 보관함과 다른 계정으로 로그인했습니다. 다른 계정을 사용하려면 먼저 로그아웃하세요.이 SSO 계정에는 아직 마스터 비밀번호가 설정되어 있지 않습니다. 먼저 웹 보관함에서 설정하세요.조직에서 마스터 비밀번호 재설정을 요구합니다. 먼저 웹 보관함에서 마스터 비밀번호를 재설정하세요.Key Connector를 사용하는 SSO는 아직 지원하지 않습니다.이 로그인은 조직 관리자의 승인이 필요하며 GoVault는 아직 지원하지 않습니다.로컬 SSO 콜백 리스너를 시작할 수 없습니다(포트 8065–8070 사용 중).SSO 콜백을 확인할 수 없습니다. 다시 로그인해 보세요.기기 승인이 필요합니다이 로그인의 잠금을 해제할 방법을 선택하세요.다른 기기에서 승인마스터 비밀번호 사용승인을 기다리는 중로그인되어 있는 다른 기기에서 이 로그인을 승인하세요.지문 문구다른 기기에 같은 문구가 표시되는지 확인하세요.다른 기기에서 이 로그인을 거부했습니다. 다시 시도하세요.승인 요청이 만료되었습니다. 다시 시도하세요.확인 이후 계정이 변경되었습니다. 다시 시도하세요.서버에는 변경 사항이 저장되었지만 이 기기의 사본을 업데이트하지 못했습니다. 동기화하여 새로 고치세요.이 항목에는 GoVault가 새 키로 복사할 수 없는 암호화 데이터가 포함되어 있습니다.이 항목은 GoVault가 아직 읽을 수 없는 형식입니다.가져오기를 검토한 후 항목이 변경되었습니다. 다시 검토하세요.이 보호된 항목을 업데이트하려면 마스터 비밀번호가 필요합니다.GoVault는 아직 이 유형의 항목을 저장할 수 없습니다.백업 항목이 어떤 기존 항목에 해당하는지 판단할 수 없습니다.패스키를 복호화할 수 없습니다.백업 비밀번호가 올바르지 않습니다.암호화된 백업이 너무 커서 GoVault에서 다시 가져올 수 없습니다.항목 정렬이름 A–Z이름 Z–A수정일(최신순)수정일(오래된순)서버자체 호스팅bitwarden.com (US)bitwarden.eu (EU)화면 모드GoVault를 라이트 또는 다크 모드로 표시하거나 시스템 설정을 따릅니다.시스템라이트다크패스키 있음중복 로그인폴더로 이동…휴지통으로 이동…영구 삭제하기 전까지 휴지통에서 항목을 복원할 수 있습니다.이 작업은 되돌릴 수 없으며 모든 기기에서 항목이 삭제됩니다.이동오프라인 상태입니다. 항목을 변경하려면 다시 연결하세요.보관함 항목중복이동이 완료되지 않음만료된 카드취약한 비밀번호",
-	[]uint16{
-		37, 16, 42, 39, 30, 29, 6, 6, 6, 6, 6, 6, 6, 6, 13, 7,
-		3, 9, 13, 6, 6, 7, 13, 15, 6, 13, 15, 6, 13, 9, 13, 13,
-		16, 13, 3, 12, 4, 19, 6, 13, 3, 12, 13, 10, 9, 9, 13, 13,
-		6, 9, 6, 13, 20, 13, 13, 23, 13, 15, 13, 6, 6, 9, 6, 6,
-		13, 7, 17, 55, 10, 9, 22, 22, 6, 16, 207, 9, 29, 84, 72, 16,
-		6, 56, 47, 91, 101, 26, 26, 14, 56, 48, 40, 13, 10, 9, 7, 3,
-		11, 8, 20, 16, 13, 17, 49, 28, 13, 16, 98, 33, 78, 50, 86, 113,
-		123, 46, 25, 152, 115, 14, 13, 36, 16, 54, 9, 9, 6, 58, 52, 110,
-		23, 40, 36, 46, 89, 103, 60, 30, 23, 50, 43, 146, 36, 33, 73, 42,
-		13, 21, 21, 111, 96, 100, 86, 33, 50, 51, 51, 16, 60, 36, 94, 12,
-		15, 6, 9, 16, 16, 12, 16, 16, 10, 13, 12, 12, 6, 10, 9, 19,
-		9, 6, 19, 231, 114, 68, 76, 60, 40, 93, 60, 116, 94, 6, 9, 16,
-		12, 9, 6, 12, 13, 9, 6, 13, 23, 13, 17, 16, 20, 35, 16, 12,
-		6, 118, 140, 118, 16, 50, 19, 19, 20, 13, 26, 13, 46, 67, 23, 69,
-		6, 10, 6, 23, 19, 20, 17, 16, 22, 25, 6, 6, 13, 22, 16, 12,
-		19, 19, 19, 23, 13, 12, 19, 19, 12, 17, 9, 16, 9, 19, 16, 16,
-		19, 21, 23, 30, 13, 20, 20, 9, 16, 13, 9, 20, 6, 6, 12, 13,
-		6, 13, 18, 13, 13, 9, 23, 6, 6, 13, 10, 17, 13, 19, 13, 32,
-		19, 9, 13, 13, 13, 20, 20, 4, 16, 9, 22, 26, 23, 20, 22, 33,
-		23, 19, 23, 16, 16, 19, 22, 16, 28, 23, 23, 16, 23, 29, 32, 13,
-		35, 29, 60, 52, 50, 74, 13, 9, 26, 56, 16, 13, 39, 167, 26, 88,
-		16, 19, 28, 29, 25, 13, 20, 19, 23, 13, 16, 23, 13, 16, 26, 26,
-		19, 38, 75, 20, 13, 33, 16, 26, 20, 16, 55, 49, 16, 22, 33, 20,
-		6, 6, 6, 12, 32, 13, 19, 9, 32, 19, 19, 16, 26, 25, 6, 2,
-		4, 3, 6, 3, 16, 16, 16, 11, 22, 7, 12, 13, 18, 9, 6, 13,
-		3, 13, 13, 9, 20, 16, 29, 71, 23, 13, 13, 6, 19, 23, 30, 20,
-		54, 16, 16, 33, 23, 12, 18, 6, 6, 6, 13, 13, 23, 6, 6, 9,
-		9, 6, 12, 33, 20, 10, 6, 20, 27, 20, 21, 13, 30, 23, 16, 26,
-		19, 20, 31, 66, 9, 56, 35, 38, 27, 13, 22, 20, 24, 43, 16, 117,
-		29, 22, 32, 86, 19, 42, 34, 19, 19, 13, 70, 109, 19, 19, 12, 9,
-		42, 19, 29, 96, 19, 12, 19, 39, 49, 60, 51, 111, 16, 16, 26, 12,
-		33, 84, 19, 24, 26, 30, 26, 19, 16, 6, 62, 50, 83, 33, 57, 85,
-		164, 140, 6, 12, 22, 16, 6, 6, 103, 19, 6, 16, 13, 92, 13, 36,
-		16, 10, 19, 24, 62, 6, 13, 73, 41, 84, 6, 32, 77, 15, 19, 98,
-		15, 19, 29, 64, 16, 69, 26, 26, 43, 12, 33, 86, 22, 82, 6, 13,
-		9, 30, 26, 79, 75, 20, 70, 24, 47, 79, 6, 15, 58, 19, 16, 26,
-		140, 30, 136, 6, 17, 26, 296, 66, 6, 20, 64, 60, 64, 9, 19, 149,
-		71, 155, 6, 6, 6, 68, 97, 39, 140, 133, 69, 89, 89, 87, 86, 19,
-		14, 22, 16, 13, 14, 6, 9, 48, 69, 91, 103, 92, 97, 100, 65, 94,
-		123, 84, 81, 36, 51, 51, 37, 100, 55, 60, 97, 111, 132, 131, 138, 70,
-		104, 89, 72, 32, 63, 26, 29, 26, 76, 13, 66, 80, 63, 70, 145, 109,
-		66, 86, 88, 69, 84, 43, 49, 85, 13, 12, 12, 20, 23, 6, 16, 18,
-		17, 13, 94, 9, 9, 6, 16, 16, 19, 25, 83, 84, 6, 79, 16, 6,
-		29, 16, 22,
-	})
-
-// textsPtBR are the messages without arguments in pt-BR.
-var textsPtBR = i18n.NewTexts("Atalho global para mostrar ou ocultarGravar atalhoPressione uma combinação (Esc para cancelar)Aguardando o registro do atalho…Atalho já em usoAtalho não compatívelCancelarSalvarExcluirRemoverEditarRestaurarVerificarCopiarDesfazerNunca—CredencialAnotação seguraCartãoIdentidadeChave SSHConta bancáriaCarteira de motoristaPassaporteContas bancáriasCarteiras de motoristaPassaportesNome do bancoTitular da contaTipo de contaNúmero da contaNúmero de roteamentoNúmero da agênciaPINCódigo SWIFTIBANTelefone do bancoNomeNome do meioSobrenomeData de nascimentoPaís emissorEstado emissorData de emissãoData de validadeÓrgão emissorCategoria da habilitaçãoSexoLocal de nascimentoNacionalidadeTipo de passaporteNúmero de identificação nacionalConta correntePoupançaCertificado de depósitoLinha de créditoInvestimento / corretagemMercado monetárioOutroItemCredenciaisCartõesIdentidadesAnotações segurasChaves SSHEntrar no GoVaultConecte-se ao seu servidor Bitwarden ou Vaultwarden.URL do servidorE-mailSenha principalSenha principalObrigatórionome@exemplo.com.brEste servidor não usa HTTPS. Sua senha principal e os dados do cofre serão enviados sem criptografia; use-o apenas em uma rede confiável.EntrarVoltar ao desbloqueioCriptografia de ponta a ponta. Sua senha principal nunca sai deste dispositivo.URL do servidor, e-mail e senha principal são obrigatórios.Entrar com SSOouA URL do servidor é obrigatória para entrar com SSO.Conclua o login no navegadorConclua o login único na janela do navegador aberta e retorne ao GoVault.Não foi possível abrir o navegador. Defina um navegador padrão e tente entrar novamente.Abrir navegador novamenteMostrar ou ocultar senhaVerificação em duas etapasDigite o código enviado para seu e-mail.Digite o código de 6 dígitos do seu aplicativo autenticador.Insira sua YubiKey e toque nela.Método de verificaçãoAplicativo autenticadorE-mailYubiKeyDuoDuo (Organização)FIDO U2FChave de acesso / WebAuthnDispositivo lembradoCódigo de verificaçãoLembrar este dispositivoDesmarque esta opção em um dispositivo público.Voltar ao loginEnviar códigoReenviar códigoA autenticação em duas etapas mantém seu cofre seguro mesmo se sua senha vazar.Digite o código de verificação.Código de verificação inválido. Verifique e tente novamente.Toque na sua YubiKey para inserir o código.Esse código não é de uma YubiKey. Toque na sua YubiKey para inserir um novo.O servidor não aceitou este código da YubiKey. Toque novamente na sua YubiKey para inserir um novo.Esta YubiKey não está registrada na sua conta. Use uma YubiKey adicionada nas configurações web do seu cofre.Um código de verificação foi enviado para seu e-mail.Verifique sua identidadeCódigo de verificação inválido ou expirado. Verifique o código ou escolha “Reenviar código” para obter um novo.O Bitwarden solicita este código em cada novo dispositivo para contas sem autenticação em duas etapas.O GoVault está bloqueadoDesbloquearou use sua senha principalSenha do aplicativoDesbloqueie o GoVault neste dispositivo.Configurar…Alterar…DesativarConfirme a configuração com sua senha mestra.Confirme a desativação com sua senha mestra.Use de 6 a 128 caracteres, pelo menos 6 sem contar os espaços nas extremidades. É possível usar apenas dígitos.Confirmar senha do aplicativoAs duas entradas devem ser iguais.Digite a senha do aplicativo.Senha do aplicativo incorreta.Desativada após cinco tentativas incorretas. Use sua senha mestra.Desbloqueio indisponível. Tente novamente ou use sua senha mestra.É necessário acessar o armazenamento de credenciais do sistema.ou use a senha do aplicativoUsar senha do aplicativoSomente até fechar o GoVault.Disponível mesmo após reiniciar.Desbloquear com a senha do aplicativo após reiniciar. Um PIN curto não tem proteção por hardware contra tentativas de adivinhação.Sair ou trocar de conta…Sair ou trocar de contaCofres bloqueados permanecem criptografados neste dispositivo.Digite sua senha principal.BiometriaDesbloquear o GoVaultdesbloquear o GoVaultChave biométrica salva indisponível. Desbloqueie com sua senha principal.Chave biométrica corrompida. Desbloqueie com sua senha principal.Chave biométrica inválida. Desbloqueie com sua senha principal.Falha na autenticação biométrica. Digite sua senha principal.Chaves indisponíveisNão foi possível acessar as chaves do sistema.Não foi possível desativar o desbloqueio biométricoNão foi possível ativar o desbloqueio biométricoCofre bloqueadoBloqueado automaticamente por inatividade.Sair do GoVault?O cache local criptografado do cofre e a chave biométrica salva serão removidos deste dispositivo.SairDesconectadoVoltarAvançarPesquisar no cofreLimpar pesquisaOfflineSincronizar agoraBloquear cofreNovo itemTodos os itensFavoritosCategoriasPastasNova pastaConjuntosAtribuir a um conjuntoProprietárioPessoalMover para a organizaçãoOs membros do conjunto poderão ter acesso às senhas, ao histórico de senhas, aos campos personalizados, às chaves de acesso e aos anexos. Você não poderá mover os itens transferidos de volta para o cofre pessoal.Após a transferência, este conjunto poderá ocultar de você as senhas e outros dados sigilosos.Digite sua senha mestra para fazer a transferência.Item salvo, mas os conjuntos não foram atualizadosSelecione pelo menos um conjunto com permissão de gravação.Este conjunto é somente leitura.Este conjunto não está mais disponível. Sincronize e tente novamente.Não é possível alterar o proprietário dessa forma.O item ou um anexo não tem uma chave de criptografia própria. Não é possível transferir o item com os anexos.O item ou seus conjuntos foram alterados. Sincronize e tente novamente.FerramentasGeradorSaúde do cofreArquivoLixeiraConfiguraçõesImportarSem pastaConjuntoPastaAções da pastaRenomear pasta…Excluir pastaRedimensionar painelSincronizando…Sync pendenteOffline · cofre em cacheSessão expiradaSincronizadoagora mesmoEntre novamente para sincronizar. Até lá, seu cofre continua disponível offline.Sessão expirada — seu cofre em cache continua legível. Entre novamente para retomar a sincronização.Não foi possível salvar seu login. Entre novamente para que o GoVault possa sincronizar após o bloqueio.Entrar novamenteItens na lixeira podem ser restaurados.Esvaziar lixeiraEm Todos os itensPesquisar em tudoSem resultadosA lixeira está vaziaNenhum itemItens excluídos aparecem aqui.Escolha “Novo item” para adicionar sua primeira entrada.Nenhum item selecionadoEscolha um item da lista para ver seus detalhes.PesquisarNovo itemBloquearCopiar usuárioCopiar senhaCopiar código de verificaçãoCopiar chave públicaExcluir permanentemente…Adicionar aos favoritosRemover dos favoritosClonarArquivarDesarquivarMover para a lixeiraNome de usuárioSenhaOculto pela sua organizaçãoMostrar senhaCopiar senhaCopiar usuárioCredenciaisSiteAbrir siteCopiar siteSitesCorrespondência de URIPadrãoDomínio baseHostComeça comExataExpressão regularNuncaModo desconhecidoNome do titularCopiar titularNúmero do cartãoMostrar número do cartãoCopiar número do cartãoVencimentoCopiar vencimentoCódigo de segurançaBandeiraDetalhes do cartãoNome completoEmpresaTelefonePessoalEndereçoCopiar endereçoNúmero de CPFNúmero do passaporteNúmero da CNHDocumentosCampos personalizadosAnotaçõesImpressão digitalCopiar impressão digitalChave públicaCopiar chave públicaChave privadasenha antigaSomente leituraPedir senhaNa lixeiraArquivadoExcluir permanentementeClonar itemTempo restanteMostrar código de verificaçãoCopiar código de verificaçãoCARTÃOTITULARVALIDADESenha copiadaNome de usuário copiadoCódigo de verificação copiadoChave pública copiadaSite copiadoTitular copiadoNúmero do cartão copiadoVencimento copiadoCódigo de segurança copiadoNome completo copiadoEmpresa copiadaE-mail copiadoTelefone copiadoEndereço copiadoNúmero de CPF copiadoNúmero do passaporte copiadoNúmero da CNH copiadoImpressão digital copiadaChave privada copiadaSenha antiga copiadaSenha gerada copiadaFalha ao copiarOculto do histórico da área de transferênciaVerificação de senha principalA verificação de senha principal não está disponível.Senha principal incorreta.Descartar alterações não salvas?Suas edições neste item ainda não foram salvas.Continuar editandoDescartarO nome é obrigatório.Não é possível salvar offline.Item salvoFalha ao salvarItem alterado em outro dispositivoEste item foi atualizado em outro lugar desde a última sincronização. Recarregue a versão mais recente para não sobrescrever alterações.Recarregar versãoSalvo no servidor, mas a cópia neste dispositivo não pôde ser atualizada.SincronizarFalha ao atualizarFavorito atualizadoFalha ao mover para a lixeiraMovido para a lixeiraFalha ao arquivarFalha ao desarquivarItem arquivadoItem desarquivadoFalha ao restaurarItem restauradoExcluir permanentemente?Falha ao excluirExcluído permanentementeEsvaziar a lixeira?Falha ao esvaziar a lixeiraLixeira esvaziadaChaves de acesso não são copiadasA cópia contém os dados de login sem a chave de acesso.Renomear pastaNome da pastaO nome da pasta é obrigatório.Pasta salvaExcluir pasta?Falha ao excluir pastaPasta excluídaEntre novamente para retomar a sincronização.Exibindo cofre em cache.Falha na sincronizaçãoCofre sincronizadoAlterações não salvasSem alteraçõesItemTipoNomeFavoritoResolicitar senha principalAdicionar uma anotaçãoGerar senhaAutenticadorURI otpauth:// ou chave de configuraçãoRemover siteAdicionar siteTitularNome no cartãoVisa, Mastercard, Amex…NúmeroMMAAAACVVNomeSobrenome+55 11 91234-5678EndereçoAv. Paulista, 1000CidadeEstado / CEPEstadoCEPPaísGerar chave Ed25519TextoOcultoNome do campoValorRemover campoAdicionar campoChave de acessoRemovida ao salvarRemover chave de acessoRemover chave de acesso?Você não poderá mais entrar com esta chave de acesso.Armazenada neste itemAnexosAnexar arquivoAnexarFalha no downloadAnexo salvoNão foi possível abrir o arquivoArquivo muito grandeOs anexos têm limite de 100 MiB.Falha no envioArquivo anexadoExcluir anexo?Anexo excluídoSenhaFrase secretaFracaRazoávelForteMuito forteRegerarUsar senhaComprimentoCaracteresMaiúsculasMinúsculasNúmerosSímbolosEvitar caracteres ambíguosExclui l, 1, I, O e 0PalavrasOpçõesSeparador de palavrasColocado entre cada palavraInicial maiúsculaCorrect-Horse-BatteryIncluir um númeroAdiciona um dígito a uma palavraGerar nome de usuárioPalavra aleatóriaE-mail com sinal de +E-mail pega-tudoInicial maiúsculaAdiciona quatro dígitosE-mails enviados ao endereço gerado chegam aquiDomínioConfigurado para aceitar e-mails de qualquer endereçoDigite um endereço de e-mailDigite seu domínio pega-tudoUsar nome de usuárioReutilizadasFracasCartões vencendoHTTP inseguroNenhum problema nesta categoria.Tudo certoNenhuma senha reutilizada ou fraca, cartão vencendo ou site inseguro.Senhas reutilizadasSenhas fracasSites insegurosVerificado apenas neste dispositivo. Nada é enviado a servidores.Senha comumMaioria em sequência ou caracteres repetidosUsa apenas um tipo de caractereFácil de adivinharSenha do backupProteger seu backupDigite a senha usada para exportar este backup.Escolha uma senha para o backup criptografado. Ela não pode ser recuperada se você esquecer.Senha do backupConfirmar senhaExportarDescriptografarAs senhas não coincidem.Falha ao exportarBackup criptografado salvoGuarde a senha do backup em segurança; ela não pode ser recuperada.Importar backupImportarFalha ao importarDigite a senha do backup.Senha do backup incorreta.Este arquivo não é uma exportação CSV válida do Bitwarden.Este não é um arquivo JSON exportado do Bitwarden.Este backup está vinculado à sua conta. Exporte-o novamente como arquivo protegido por senha.CriarCriar cópiaAtualizar existenteIgnorarNenhuma importação em andamentoEscolha “Importar backup” em Configurações para revisar um backup.Revisar importaçãoSelecionar novosIgnorar conflitosCopiar conflitosAtualizar conflitosIgnorar tudoseu cofre pessoaluma organizaçãouse JSON para atualizar itens existentesnão pode atualizar: o item do backup está incompletonão pode atualizar: seus campos ou sites não podem ser combinados com segurançao item existente é somente leituraprotegido: atualizar solicita sua senha principalO GoVault ainda não pode salvar este tipo de item, portanto foi ignorado.Vários itens do cofre têm este nome, sem correspondência segura. Escolha “Criar” para adicioná-lo como novo item.Arquivado no backup; será criado no seu cofre porque o Arquivo exige assinatura Premium.PastaFavoritoPedir senhaUsuárioGeralIdiomaIdioma exibido pelo GoVault. “Padrão do sistema” segue o idioma do sistema.Padrão do sistemaContaAdicionar conta…Várias contasEntre em outra conta e alterne entre elas clicando no nome da conta na barra lateral.Trocar de contaNão foi possível trocar de contaSincronizar agoraDerivação de chaveÚltima sincronizaçãoAinda não sincronizadoSair remove o cache local do cofre.SegurançaBloqueio automáticoBloqueia o cofre após um período de inatividade.Bloquear ao repousar ou bloquear telaBloqueia o cofre quando seu Mac entra em repouso ou a tela é bloqueada.BackupExportar backup criptografadoArquivo JSON compatível com Bitwarden protegido por uma senha de sua escolha.Exportar…Importar backupExportações do Bitwarden em JSON ou CSV. Revise cada item antes de alterar qualquer coisa.Importar…PrivacidadeMostrar ícones de sitesObtém ícones de sites do seu servidor Vaultwarden.Cache de íconesRemove ícones de sites baixados deste dispositivo.Limpar cache de íconesCache de ícones limpoNão foi possível limpar o cache de íconesÁrea de transferênciaLimpar segredos copiadosLimpa a área de transferência se ainda contiver o valor copiado.Área de transferência privadaMarca segredos para que gerenciadores de área de transferência os ignorem.AtivoBarra de menusBandejaMostrar ícone na barra de menusMostrar ícone na bandejaAbra, sincronize ou bloqueie o GoVault pela barra de menus.Abra, sincronize ou bloqueie o GoVault pela bandeja do sistema.Iniciar no loginInicia o GoVault automaticamente ao iniciar sessão.Ocultar ícone no DockManter o GoVault apenas na barra de menus.Ative primeiro o ícone da barra de menus para manter o GoVault acessível.Sobre(desenvolvimento)As atualizações são assinadas e instaladas automaticamente.Verificar atualizaçõesAgente SSHAtivar agente SSHFornece chaves SSH do cofre desbloqueado. Chaves com resolicitação de senha principal não são fornecidas.Permitir assinatura SSH?Um cliente do agente SSH está pedindo para assinar com esta chave do cofre. Permita somente se esperava esta solicitação.NegarPermitir uma vezSeguir o bloqueio do cofreQuando desativado, pede autorização antes de cada assinatura. Quando ativado, assina com o cofre desbloqueado e pede para desbloqueá-lo se uma solicitação corresponder a uma chave. As chaves públicas continuam disponíveis para clientes locais do agente enquanto o cofre está bloqueado.Desbloqueie o cofre para aprovar esta solicitação de assinatura SSHSocketCopiar SSH_AUTH_SOCKOutro processo já está usando este socket.O caminho do socket existe e não é um socket.Sockets Unix não são suportados neste sistema.Linha de comandoFerramenta de linha de comando gvUse seu cofre no Terminal e em scripts com comandos do Bitwarden CLI. A instalação cria um link em /usr/local/bin/gv.Esta cópia do GoVault não inclui o comando gv.Para instalar o comando gv para todos os usuários deste Mac, use a versão assinada do GoVault na pasta Aplicativos.InstalarRepararDesinstalarO GoVault deseja alterar o comando gv em /usr/local/bin.O comando gv foi alterado nesse meio-tempo. Verifique o status e tente novamente.Não foi possível alterar o comando gvTouch ID indisponível neste Mac — emparelhe um teclado com Touch ID ou configure nos Ajustes do Sistema.Depois de desbloquear o GoVault uma vez a cada inicialização, use seu PIN do Windows, rosto ou impressão digital.Funciona após fechar e reabrir o GoVault.Desbloqueie com sua senha mestra para configurar o Windows Hello novamente.O Windows Hello está indisponível. Verifique as opções de entrada do Windows.Mantém uma chave protegida nas chaves do sistema para desbloqueio rápido.Proteção por hardware: o macOS libera a chave somente após Touch ID.Solicitar automaticamenteAbrir GoVaultVerificar atualizações…Sincronizar agoraBloquear agoraEncerrar GoVaultEditarJanelaEsta conta exige autenticação em duas etapas.E-mail ou senha principal inválidos.Servidor inacessível. Verifique sua conexão e a URL do servidor.O servidor redirecionou para outro endereço; o GoVault não segue redirecionamentos.O servidor não encontrou este item. Sincronize e tente novamente.Este item foi alterado em outro dispositivo. Sincronize e tente novamente.Este servidor não suporta Arquivo. Requer Vaultwarden 1.36 ou posterior.O Arquivo exige uma assinatura Premium.Não foi possível confirmar seu ID de conta com o servidor. Sincronize e tente novamente.O servidor não confirmou a alteração. O GoVault sincronizou para mostrar onde o item está.Itens na lixeira não podem ser arquivados. Restaure o item primeiro.O cofre está bloqueado. Desbloqueie e tente novamente.Você não está conectado.Este item não está mais no seu cofre.Esta pasta não está mais no seu cofre.Este item é somente leitura.O GoVault não consegue ler os itens desta organização. Sincronize e tente novamente.Este anexo não está mais no item.Sua organização oculta os segredos deste item.O servidor solicitou um envio de anexo não suportado pelo GoVault.O login salvo pertence a um servidor diferente desta cópia do cofre. Entre novamente.Este login é de uma conta diferente da do cofre neste dispositivo. Para trocar de conta, saia primeiro.Esta conta SSO ainda não tem uma senha principal. Defina uma primeiro no cofre web.Sua organização exige a redefinição da senha principal. Redefina-a primeiro no cofre web.SSO com Key Connector ainda não é compatível.Este login precisa da aprovação do administrador da sua organização, que o GoVault ainda não suporta.Não foi possível iniciar o retorno local de SSO (as portas 8065–8070 estão em uso).Não foi possível verificar o retorno do SSO. Tente entrar novamente.Aprovação do dispositivo necessáriaEscolha como desbloquear este login.Aprovar no seu outro dispositivoUsar senha mestraAguardando aprovaçãoAprove este login em outro dispositivo em que você esteja conectado.Frase de impressão digitalVerifique se o outro dispositivo mostra a mesma frase.O outro dispositivo negou este login. Tente novamente.A solicitação de aprovação expirou. Tente novamente.A conta mudou desde a confirmação. Tente novamente.O servidor tem a alteração, mas a cópia neste dispositivo não pôde ser atualizada. Sincronize para atualizar.Este item contém dados criptografados que o GoVault não pode copiar para uma nova chave.Este item está em um formato que o GoVault ainda não consegue ler.O item mudou depois que você revisou a importação. Revise novamente.Atualizar este item protegido exige sua senha principal.O GoVault ainda não pode salvar este tipo de item.O GoVault não consegue identificar a quais itens existentes correspondem os itens do backup.Não foi possível descriptografar uma chave de acesso.A senha do backup está incorreta.O backup criptografado seria grande demais para o GoVault reimportar.Ordenar itensNome A–ZNome Z–AModificado, mais recentesModificado, mais antigosServidorAuto-hospedadobitwarden.com (US)bitwarden.eu (EU)AparênciaMostra o GoVault em modo claro ou escuro, ou segue o sistema.SistemaClaroEscuroTem chave de acessoCredenciais duplicadasMover para pasta…Mover para a lixeira…Você pode restaurar itens da lixeira até excluí-los permanentemente.Isso não pode ser desfeito. Os itens serão removidos de todos os dispositivos.MoverOffline. Reconecte-se para alterar estes itens.Itens do cofreDuplicadosA movimentação não terminouCartão vencidoSenha fraca",
-	[]uint16{
-		37, 13, 46, 34, 17, 23, 8, 6, 7, 7, 6, 9, 9, 6, 8, 5,
-		3, 10, 17, 7, 10, 9, 15, 21, 10, 17, 22, 11, 13, 16, 13, 16,
-		21, 19, 3, 13, 4, 17, 4, 12, 9, 18, 13, 14, 16, 16, 15, 26,
-		4, 19, 13, 18, 35, 14, 9, 24, 17, 25, 18, 5, 4, 11, 8, 11,
-		19, 10, 17, 52, 15, 6, 15, 15, 12, 19, 140, 6, 21, 79, 61, 14,
-		2, 54, 28, 74, 91, 25, 24, 28, 41, 62, 32, 24, 23, 6, 7, 3,
-		19, 8, 26, 20, 24, 24, 50, 15, 14, 16, 82, 34, 64, 44, 79, 101,
-		113, 56, 24, 121, 105, 25, 11, 26, 19, 40, 13, 10, 9, 47, 46, 115,
-		29, 34, 29, 30, 67, 67, 65, 28, 24, 30, 34, 136, 26, 23, 62, 27,
-		9, 21, 21, 75, 66, 65, 64, 21, 48, 54, 51, 15, 42, 16, 100, 4,
-		12, 6, 8, 18, 15, 7, 17, 14, 9, 14, 9, 10, 6, 10, 9, 22,
-		13, 7, 26, 219, 98, 52, 51, 62, 33, 72, 54, 114, 71, 11, 7, 15,
-		7, 7, 15, 8, 9, 8, 5, 16, 17, 13, 20, 16, 13, 25, 16, 12,
-		11, 83, 106, 107, 16, 39, 16, 17, 17, 14, 21, 11, 31, 60, 23, 48,
-		9, 9, 8, 15, 12, 31, 21, 26, 23, 21, 6, 8, 11, 20, 16, 5,
-		29, 13, 12, 15, 11, 4, 10, 11, 5, 23, 7, 13, 4, 11, 5, 18,
-		5, 17, 15, 14, 18, 26, 25, 10, 17, 21, 8, 19, 13, 7, 8, 7,
-		9, 16, 14, 21, 14, 10, 21, 11, 18, 25, 14, 21, 13, 12, 15, 11,
-		10, 9, 23, 11, 14, 32, 31, 7, 7, 8, 13, 24, 32, 22, 12, 15,
-		26, 18, 29, 21, 15, 14, 16, 17, 22, 29, 22, 26, 21, 20, 20, 15,
-		47, 32, 58, 26, 35, 50, 18, 9, 23, 33, 10, 15, 34, 143, 18, 76,
-		11, 18, 19, 29, 21, 17, 20, 14, 17, 18, 15, 24, 16, 25, 19, 27,
-		17, 35, 57, 14, 13, 32, 11, 14, 22, 15, 47, 24, 24, 18, 24, 16,
-		4, 4, 4, 8, 27, 24, 11, 12, 41, 12, 14, 7, 15, 25, 7, 2,
-		4, 3, 4, 9, 17, 9, 18, 6, 12, 6, 3, 5, 19, 5, 6, 13,
-		5, 13, 15, 15, 18, 23, 24, 56, 21, 6, 14, 6, 17, 11, 34, 20,
-		33, 14, 15, 14, 15, 5, 13, 5, 9, 5, 11, 7, 10, 11, 10, 11,
-		11, 8, 9, 27, 21, 8, 8, 21, 27, 18, 21, 18, 33, 22, 18, 21,
-		16, 18, 24, 48, 8, 54, 29, 29, 21, 12, 6, 17, 13, 32, 10, 70,
-		19, 13, 15, 66, 11, 45, 31, 19, 15, 19, 47, 94, 15, 15, 8, 15,
-		25, 17, 26, 69, 15, 8, 17, 25, 26, 63, 52, 95, 5, 12, 19, 7,
-		33, 72, 20, 16, 17, 16, 19, 12, 17, 17, 40, 54, 82, 35, 49, 74,
-		121, 89, 5, 8, 11, 8, 5, 6, 80, 18, 5, 18, 14, 85, 15, 34,
-		17, 20, 23, 23, 35, 10, 20, 50, 37, 72, 6, 29, 78, 11, 15, 92,
-		11, 11, 24, 52, 16, 51, 23, 22, 44, 23, 24, 66, 31, 76, 5, 14,
-		7, 32, 25, 59, 63, 16, 52, 22, 42, 75, 5, 17, 62, 24, 10, 17,
-		109, 24, 124, 5, 16, 26, 293, 69, 6, 20, 44, 47, 48, 16, 33, 119,
-		48, 117, 8, 7, 11, 56, 81, 39, 107, 116, 42, 75, 81, 75, 71, 25,
-		13, 27, 17, 14, 16, 6, 6, 47, 37, 66, 85, 66, 74, 73, 39, 90,
-		94, 69, 55, 27, 39, 40, 29, 87, 35, 48, 67, 86, 104, 84, 93, 48,
-		106, 88, 70, 38, 36, 32, 17, 22, 69, 27, 54, 54, 56, 53, 114, 90,
-		68, 71, 56, 51, 93, 55, 34, 69, 13, 10, 10, 25, 24, 8, 14, 18,
-		17, 10, 61, 7, 5, 6, 19, 22, 19, 23, 71, 80, 5, 47, 14, 10,
-		30, 15, 11,
-	})
-
-// textsRu are the messages without arguments in ru.
-var textsRu = i18n.NewTexts("Глобальное сочетание для показа и скрытия окнаЗаписать сочетаниеНажмите сочетание клавиш (Esc для отмены)Ожидание регистрации сочетания клавиш…Сочетание уже используетсяСочетание не поддерживаетсяОтменаСохранитьУдалитьУбратьИзменитьВосстановитьПодтвердитьКопироватьОтменитьНикогда—ЛогинЗащищённая заметкаКартаЛичные данныеКлюч SSHБанковский счётВодительское удостоверениеПаспортБанковские счетаВодительские удостоверенияПаспортаНазвание банкаВладелец счётаТип счётаНомер счётаМаршрутный номерНомер отделенияПИН-кодКод SWIFTIBANТелефон банкаИмяВторое имяФамилияДата рожденияСтрана выдачиРегион выдачиДата выдачиСрок действияКем выданКатегория правПолМесто рожденияГражданствоТип паспортаНациональный идентификационный номерТекущий счётСберегательный счётДепозитный сертификатКредитная линияИнвестиционный / брокерский счётСчёт денежного рынкаДругойЭлементЛогиныКартыЛичные данныеЗаметкиКлючи SSHВход в GoVaultПодключитесь к серверу Bitwarden или Vaultwarden.URL сервераЭл. почтаМастер-парольМастер-парольОбязательноname@example.comЭтот сервер не использует HTTPS. Мастер-пароль и данные хранилища передаются без шифрования; используйте его только в доверенной сети.ВойтиНазад к разблокировкеСквозное шифрование. Мастер-пароль никогда не покидает это устройство.Укажите URL сервера, эл. почту и мастер-пароль.Войти через SSOилиДля входа через SSO укажите URL сервера.Завершите вход в браузереПройдите единый вход в открывшемся окне браузера, затем вернитесь в GoVault.Не удалось открыть браузер. Назначьте браузер по умолчанию и попробуйте войти снова.Открыть браузер сноваПоказать или скрыть парольДвухэтапная проверкаВведите код, отправленный на вашу эл. почту.Введите 6-значный код из приложения-аутентификатора.Вставьте YubiKey и прикоснитесь к нему.Способ проверкиПриложение-аутентификаторЭл. почтаYubiKeyDuoDuo (организация)FIDO U2FPasskey / WebAuthnЗапомненное устройствоКод подтвержденияЗапомнить устройствоСнимите этот флажок на общедоступном устройстве.Назад ко входуОтправить кодОтправить повторноДвухэтапная аутентификация защитит хранилище, даже если пароль утечёт.Введите код подтверждения.Неверный код подтверждения. Проверьте код и повторите попытку.Прикоснитесь к YubiKey, чтобы ввести код.Это не код YubiKey. Прикоснитесь к YubiKey, чтобы ввести новый код.Сервер не принял этот код YubiKey. Прикоснитесь к YubiKey ещё раз, чтобы ввести новый код.Этот YubiKey не зарегистрирован в вашем аккаунте. Используйте YubiKey, добавленный в веб-настройках хранилища.Код подтверждения отправлен на вашу эл. почту.Подтвердите вашу личностьНеверный или просроченный код подтверждения. Проверьте код или нажмите «Отправить повторно».Bitwarden запрашивает этот код на каждом новом устройстве для аккаунтов без двухэтапной аутентификации.GoVault заблокированРазблокироватьили используйте мастер-парольПароль приложенияРазблокируйте GoVault на этом устройстве.Настроить…Изменить…ОтключитьДля настройки введите мастер-пароль.Для отключения введите мастер-пароль.От 6 до 128 символов, не менее 6 без учёта пробелов по краям. Можно использовать только цифры.Подтвердите пароль приложенияВведённые значения должны совпадать.Введите пароль приложения.Неверный пароль приложения.После пяти ошибок пароль приложения отключён. Введите мастер-пароль.Разблокировка недоступна. Повторите попытку или введите мастер-пароль.Требуется доступ к системному хранилищу учётных данных.или используйте пароль приложенияИспользовать пароль приложенияТолько до выхода из GoVault.Доступен и после перезапуска.Разблокировать паролем приложения после перезапуска. У короткого PIN-кода нет аппаратной защиты от подбора.Выйти или сменить аккаунт…Выйти или сменить аккаунтЗаблокированное хранилище остаётся зашифрованным на этом устройстве.Введите мастер-пароль.БиометрияРазблокировать GoVaultразблокировать GoVaultСохранённый биометрический ключ недоступен. Разблокируйте мастер-паролем.Биометрический ключ повреждён. Разблокируйте мастер-паролем.Неверный биометрический ключ. Разблокируйте мастер-паролем.Биометрическая проверка не удалась. Введите мастер-пароль.Связка ключей недоступнаНет доступа к системной связке ключей.Не удалось отключить биометрическую разблокировкуНе удалось включить биометрическую разблокировкуХранилище заблокированоАвтоматически заблокировано из-за бездействия.Выйти из GoVault?Локальный зашифрованный кэш хранилища и сохранённый биометрический ключ будут удалены с этого устройства.ВыйтиВыход выполненНазадВперёдПоиск в хранилищеОчистить поискОфлайнСинхронизироватьЗаблокировать хранилищеНовыйВсе элементыИзбранноеКатегорииПапкиНовая папкаКоллекцииНазначить коллекциюВладелецЛичноеПереместить в организациюУчастники коллекции могут получить доступ к паролям, истории паролей, пользовательским полям, ключам доступа и вложениям. Вернуть переданные элементы в личное хранилище нельзя.После переноса пароли и другие секретные данные в этой коллекции могут быть скрыты и от вас.Для передачи введите мастер-пароль.Элемент сохранён, но коллекции не обновленыВыберите хотя бы одну коллекцию с правом записи.Эта коллекция доступна только для чтения.Коллекция больше не доступна. Выполните синхронизацию и повторите попытку.Так изменить владельца нельзя.У элемента или вложения нет отдельного ключа шифрования. Передать элемент с вложениями нельзя.Элемент или его коллекции изменились. Выполните синхронизацию и повторите попытку.ИнструментыГенераторОтчётыАрхивКорзинаНастройкиИмпортБез папкиКоллекцияПапкаДействия с папкойПереименовать папку…Удалить папкуИзменить размер панелиСинхронизация…Ожидает синхр.Офлайн · локальный кэшСессия истеклаСинхронизированотолько чтоВойдите снова для синхронизации. Пока хранилище доступно офлайн.Сессия истекла — кэшированное хранилище доступно для чтения. Войдите снова для синхронизации.Не удалось сохранить вход. Войдите снова, чтобы GoVault мог синхронизироваться после блокировки.Войти сноваЭлементы из корзины можно восстановить.Очистить корзинуВо всех элементахИскать вездеНичего не найденоКорзина пустаНет элементовУдалённые элементы появляются здесь.Нажмите «Новый», чтобы добавить первую запись.Элемент не выбранВыберите элемент в списке, чтобы увидеть подробности.ПоискНовыйБлокировкаКопировать имя пользователяКопировать парольКопировать код подтвержденияКопировать публичный ключУдалить окончательно…В избранноеУбрать из избранногоКлонироватьАрхивироватьРазархивироватьВ корзинуИмя пользователяПарольСкрыто вашей организациейПоказать парольКопировать парольКопировать имя пользователяУчётные данныеВеб-сайтОткрыть сайтКопировать сайтВеб-сайтыСопоставление URIПо умолчаниюБазовый доменХостНачинается сТочное совпадениеРегулярное выражениеНикогдаНеизвестный режимВладелец картыКопировать владельцаНомер картыПоказать номер картыКопировать номер картыСрок действияКопировать срок действияКод безопасностиПлатёжная системаДанные картыПолное имяКомпанияТелефонЛичноеАдресКопировать адресНомер соц. страхованияНомер паспортаВодительское удостоверениеДокументыПользовательские поляЗаметкиОтпечатокКопировать отпечатокПубличный ключКопировать публичный ключПриватный ключстарый парольТолько чтениеЗапрос пароляВ корзинеВ архивеУдалить окончательноКлонировать элементОсталось времениПоказать код подтвержденияКопировать код подтвержденияКАРТАВЛАДЕЛЕЦСРОКПароль скопированИмя пользователя скопированоКод подтверждения скопированПубличный ключ скопированВеб-сайт скопированВладелец скопированНомер карты скопированСрок действия скопированКод безопасности скопированИмя скопированоКомпания скопированаЭл. почта скопированаТелефон скопированАдрес скопированНомер соц. страхования скопированНомер паспорта скопированНомер прав скопированОтпечаток скопированПриватный ключ скопированСтарый пароль скопированСгенерированный пароль скопированОшибка копированияСкрыто из истории буфера обменаПроверка мастер-пароляПроверка мастер-пароля недоступна.Неверный мастер-пароль.Отменить несохранённые изменения?Ваши правки этого элемента не сохранены.ПродолжитьОтброситьУкажите название.Нельзя сохранить в офлайн-режиме.Элемент сохранёнОшибка сохраненияЭлемент изменён на другом устройствеЭтот элемент был обновлён в другом месте после последней синхронизации. Загрузите последнюю версию, чтобы не перезаписать изменения.Загрузить новуюСохранено на сервере, но локальную копию обновить не удалось.СинхронизироватьОшибка обновленияИзбранное обновленоНе удалось переместить в корзинуПеремещено в корзинуОшибка архивированияОшибка разархивированияЭлемент архивированЭлемент разархивированОшибка восстановленияЭлемент восстановленУдалить окончательно?Ошибка удаленияУдалено окончательноОчистить корзину?Не удалось очистить корзинуКорзина очищенаPasskey не копируютсяКопия содержит данные входа без ключа Passkey.Переименовать папкуНазвание папкиУкажите название папки.Папка сохраненаУдалить папку?Не удалось удалить папкуПапка удаленаВойдите снова, чтобы возобновить синхронизацию.Показано кэшированное хранилище.Ошибка синхронизацииХранилище синхронизированоНесохранённые измененияБез измененийЭлементТипНазваниеИзбранноеПовторный запрос мастер-пароляДобавить заметкуСгенерировать парольАутентификаторURI otpauth:// или ключ настройкиУдалить сайтДобавить сайтВладелецИмя на картеVisa, Mastercard, Мир…НомерММГГГГCVVИмяФамилия+7 912 345-67-89Улицаул. Тверская, д. 12ГородРегион / ИндексРегионПочтовый индексСтранаСоздать ключ Ed25519ТекстСкрытоеИмя поляЗначениеУдалить полеДобавить полеPasskeyБудет удалён при сохраненииУдалить PasskeyУдалить Passkey?Вы больше не сможете входить с помощью этого Passkey.Хранится в этом элементеВложенияПрикрепить файлПрикрепитьОшибка скачиванияВложение сохраненоНе удалось открыть файлФайл слишком большойМаксимальный размер вложения — 100 MiB.Ошибка загрузкиФайл прикреплёнУдалить вложение?Вложение удаленоПарольПарольная фразаСлабыйСреднийНадёжныйОчень надёжныйОбновитьИспользовать парольДлинаСимволыЗаглавныеСтрочныеЦифрыСпецсимволыИсключить похожие символыИсключает l, 1, I, O и 0СловаПараметрыРазделитель словВставляется между словамиС заглавной буквыCorrect-Horse-BatteryДобавить цифруДобавляет цифру к одному словуСгенерировать имя пользователяСлучайное словоАдрес с плюсомАдрес catch-allС заглавной буквыДобавляет четыре цифрыПисьма на созданный адрес придут сюдаДоменПринимает почту на любой адресВведите адрес эл. почтыВведите домен catch-allИспользовать имяПовторыСлабыеИстекающие картыНебезопасный HTTPВ этой категории проблем нет.Всё в порядкеНет повторяющихся или слабых паролей, истекающих карт и небезопасных сайтов.Повторяющиеся паролиСлабые паролиНебезопасные сайтыПроверяется только на этом устройстве. Данные не отправляются на сервер.Распространённый парольВ основном последовательность или повторыТолько один тип символовЛегко угадатьПароль резервной копииЗащита резервной копииВведите пароль, с которым была экспортирована эта копия.Задайте пароль для зашифрованной копии. При утере его невозможно восстановить.Пароль копииПодтвердите парольЭкспортРасшифроватьПароли не совпадают.Ошибка экспортаЗашифрованная копия сохраненаХраните пароль от копии в надёжном месте — восстановить его нельзя.Импорт резервной копииИмпортОшибка импортаВведите пароль резервной копии.Неверный пароль резервной копии.Это не корректный файл экспорта Bitwarden в формате CSV.Это не файл экспорта JSON Bitwarden.Копия привязана к аккаунту. Экспортируйте её заново с защитой паролем.СоздатьСоздать копиюОбновитьПропуститьИмпорт не выполняетсяВыберите «Импорт резервной копии» в Настройках, чтобы просмотреть файл.Просмотр импортаВыбрать все новыеПропустить конфликтыКопировать конфликтыОбновить конфликтыПропустить вселичном хранилищеорганизациидля обновления существующих элементов используйте JSONнельзя обновить: элемент в копии неполныйнельзя обновить: поля или сайты не удаётся безопасно сопоставитьсуществующий элемент только для чтениязащищено: для обновления нужен мастер-парольGoVault пока не поддерживает сохранение таких элементов, поэтому он пропущен.Найдено несколько элементов с таким названием. Выберите «Создать», чтобы добавить как новый.В копии архивирован; будет создан в хранилище, так как для архива нужен Premium.ПапкаИзбранноеЗапрос пароляИмя пользователяОсновныеЯзыкЯзык интерфейса GoVault. «Системный» следует языку системы.СистемныйАккаунтДобавить аккаунт…Несколько аккаунтовВойдите в другой аккаунт и переключайтесь между ними, нажимая на имя аккаунта на боковой панели.Сменить аккаунтНе удалось сменить аккаунтСинхронизироватьФормирование ключаПоследняя синхронизацияЕщё не синхронизированоВыход удаляет локальный кэш хранилища.БезопасностьАвтоблокировкаБлокировать хранилище после периода бездействия.Блокировать при сне или блокировке экранаБлокировать хранилище, когда Mac засыпает или экран блокируется.Резервное копированиеЭкспорт зашифрованной копииJSON-файл в формате Bitwarden, защищённый вашим паролем.Экспорт…Импорт резервной копииЭкспорты Bitwarden в JSON или CSV. Просмотр всех элементов перед изменениями.Импорт…КонфиденциальностьПоказывать значки сайтовЗагружать значки сайтов с вашего сервера Vaultwarden.Кэш значковУдалить загруженные значки сайтов с этого устройства.Очистить кэшКэш значков очищенНе удалось очистить кэш значковБуфер обменаОчищать скопированные секретыОчищает буфер обмена, если в нём всё ещё хранится скопированное значение.Приватный буфер обменаПомечает секреты, чтобы менеджеры буфера обмена пропускали их.АктивноСтрока менюТрейЗначок в строке менюЗначок в трееОткрывать, синхронизировать и блокировать GoVault из строки меню.Открывать, синхронизировать и блокировать GoVault из трея.Запускать при входеАвтоматически запускать GoVault при входе в систему.Скрыть значок в DockПоказывать GoVault только в строке меню.Сначала включите значок в строке меню, чтобы сохранить доступ к GoVault.О приложении(разработка)Обновления подписаны и устанавливаются автоматически.Проверить обновленияSSH-агентВключить SSH-агентПредоставлять ключи SSH из разблокированного хранилища. Ключи с запросом мастер-пароля не предоставляются.Разрешить подпись SSH?Клиент агента SSH запрашивает подпись этим ключом из хранилища. Разрешайте подпись только в том случае, если ожидали этот запрос.ОтклонитьРазрешить один разУчитывать блокировку хранилищаЕсли параметр отключён, каждая подпись требует подтверждения. Если включён, агент подписывает без запроса при разблокированном хранилище, а после блокировки просит разблокировать его для запроса с подходящим ключом. Открытые ключи доступны локальным клиентам агента даже при заблокированном хранилище.Разблокируйте хранилище, чтобы подтвердить этот запрос подписи SSHСокетКопировать SSH_AUTH_SOCKЭтот сокет уже используется другим процессом.Путь существует и не является сокетом.Unix-сокеты не поддерживаются в этой системе.Командная строкаУтилита командной строки gvРаботайте с хранилищем из Терминала и скриптов командами Bitwarden CLI. Установка создаст ссылку /usr/local/bin/gv.Эта копия GoVault не включает команду gv.Чтобы установить команду gv для всех пользователей этого Mac, используйте подписанный релиз GoVault в папке «Программы».УстановитьИсправитьУдалитьGoVault хочет изменить команду gv в /usr/local/bin.Команда gv тем временем изменилась. Проверьте её состояние и повторите попытку.Не удалось изменить команду gvTouch ID недоступен на этом Mac — подключите клавиатуру с Touch ID или настройте его в Системных настройках.После первой разблокировки GoVault при каждом запуске можно использовать ПИН-код Windows, лицо или отпечаток пальца.Работает после перезапуска GoVault.Разблокируйте хранилище мастер-паролем, чтобы снова настроить Windows Hello.Windows Hello недоступен. Проверьте параметры входа в Windows.Хранит защищённый ключ в системной связке ключей для быстрой разблокировки.Аппаратная защита: macOS выдаёт ключ только после проверки Touch ID.Запрашивать автоматическиОткрыть GoVaultПроверить обновления…СинхронизироватьЗаблокироватьЗавершить GoVaultПравкаОкноДля этого аккаунта требуется двухэтапная аутентификация.Неверная эл. почта или мастер-пароль.Сервер недоступен. Проверьте подключение и URL сервера.Сервер перенаправил на другой адрес; GoVault не переходит по перенаправлениям.Сервер не нашёл этот элемент. Синхронизируйте и повторите попытку.Этот элемент был изменён на другом устройстве. Синхронизируйте и повторите попытку.Этот сервер не поддерживает архив. Требуется Vaultwarden 1.36 или новее.Для архива требуется подписка Premium.Не удалось подтвердить ID аккаунта на сервере. Синхронизируйте и повторите попытку.Сервер не подтвердил изменение. GoVault выполнил синхронизацию для обновления состояния.Элементы в корзине нельзя архивировать. Сначала восстановите элемент.Хранилище заблокировано. Разблокируйте его и повторите попытку.Вы не вошли в аккаунт.Этого элемента больше нет в вашем хранилище.Этой папки больше нет в вашем хранилище.Этот элемент доступен только для чтения.GoVault не может прочитать элементы этой организации. Синхронизируйте и повторите попытку.Этого вложения больше нет в элементе.Ваша организация скрывает секреты этого элемента.Сервер запросил неподдерживаемый способ загрузки вложения.Сохранённый вход относится к другому серверу. Войдите снова.Этот вход относится к другому аккаунту. Чтобы сменить аккаунт, сначала выйдите.Для этого аккаунта SSO ещё не задан мастер-пароль. Сначала задайте его в веб-хранилище.Ваша организация требует сбросить мастер-пароль. Сначала сбросьте его в веб-хранилище.Вход через SSO с Key Connector пока не поддерживается.Этот вход требует одобрения администратора организации, которое GoVault пока не поддерживает.Не удалось запустить локальный обработчик SSO (порты 8065–8070 заняты).Не удалось проверить ответ SSO. Попробуйте войти снова.Требуется одобрение устройстваВыберите, как разблокировать этот вход.Одобрить на другом устройствеИспользовать мастер-парольОжидание одобренияОдобрите этот вход на другом устройстве, где вы вошли в аккаунт.Фраза отпечаткаУбедитесь, что на другом устройстве показана та же фраза.Другое устройство отклонило этот вход. Попробуйте снова.Срок запроса на одобрение истёк. Попробуйте снова.Аккаунт изменился после подтверждения. Повторите попытку.Сервер сохранил изменение, но локальную копию обновить не удалось. Синхронизируйте для обновления.Этот элемент содержит зашифрованные данные, которые GoVault не может перенести под новый ключ.Этот элемент имеет формат, который GoVault пока не поддерживает.Элемент изменился после просмотра импорта. Просмотрите снова.Для обновления этого защищённого элемента требуется мастер-пароль.GoVault пока не может сохранять элементы этого типа.GoVault не может определить, каким существующим элементам соответствуют элементы копии.Не удалось расшифровать Passkey.Неверный пароль резервной копии.Зашифрованная копия слишком велика для повторного импорта в GoVault.Сортировать элементыНазвание А–ЯНазвание Я–АИзменено, сначала новыеИзменено, сначала старыеСерверСвой серверbitwarden.com (US)bitwarden.eu (EU)ОформлениеСветлое или тёмное оформление GoVault, либо как в системе.СистемнаяСветлаяТёмнаяЕсть PasskeyДубликаты логиновВ папку…В корзину…Элементы можно восстановить из корзины, пока они не удалены окончательно.Это действие нельзя отменить. Элементы будут удалены со всех устройств.ПереместитьОфлайн. Подключитесь снова, чтобы изменить эти элементы.Элементы хранилищаДубликатыПеремещение не завершеноСрок действия карты истёкСлабый пароль",
-	[]uint16{
-		86, 35, 72, 74, 50, 52, 12, 18, 14, 12, 16, 24, 22, 20, 16, 14,
-		3, 10, 35, 10, 25, 12, 29, 51, 14, 31, 51, 16, 27, 27, 17, 21,
-		31, 29, 13, 12, 4, 25, 6, 19, 14, 25, 25, 25, 21, 25, 17, 27,
-		6, 27, 22, 23, 70, 23, 37, 41, 29, 60, 38, 12, 14, 12, 10, 25,
-		14, 14, 19, 72, 18, 16, 25, 25, 22, 16, 242, 10, 40, 130, 81, 25,
-		6, 67, 47, 133, 155, 40, 49, 39, 79, 96, 65, 29, 49, 16, 7, 3,
-		28, 8, 18, 43, 33, 39, 90, 26, 25, 35, 131, 49, 115, 68, 107, 149,
-		190, 84, 48, 172, 184, 32, 28, 55, 33, 70, 21, 19, 18, 67, 69, 164,
-		56, 68, 49, 51, 126, 131, 103, 63, 58, 44, 54, 196, 50, 47, 129, 41,
-		18, 36, 36, 138, 113, 111, 108, 46, 70, 94, 92, 45, 87, 24, 197, 10,
-		27, 10, 12, 32, 27, 12, 32, 45, 10, 23, 18, 18, 10, 21, 18, 37,
-		16, 12, 48, 326, 168, 65, 80, 88, 76, 138, 56, 174, 153, 22, 18, 12,
-		10, 14, 18, 12, 17, 18, 10, 32, 40, 25, 42, 29, 26, 41, 27, 32,
-		19, 119, 174, 171, 21, 73, 31, 32, 23, 32, 25, 25, 68, 85, 32, 98,
-		10, 10, 20, 52, 33, 54, 48, 42, 21, 38, 22, 24, 30, 17, 31, 12,
-		48, 29, 33, 52, 27, 15, 23, 29, 17, 30, 23, 25, 8, 23, 33, 39,
-		14, 33, 27, 39, 21, 38, 42, 25, 46, 31, 33, 23, 19, 16, 14, 12,
-		10, 31, 41, 27, 51, 18, 41, 14, 18, 39, 27, 48, 27, 25, 25, 25,
-		17, 15, 39, 37, 31, 50, 54, 10, 16, 8, 33, 54, 54, 48, 36, 37,
-		42, 46, 52, 29, 39, 39, 35, 31, 62, 48, 40, 39, 48, 46, 64, 35,
-		58, 42, 64, 43, 63, 74, 20, 18, 32, 61, 31, 33, 68, 245, 29, 112,
-		32, 33, 37, 60, 38, 39, 45, 37, 43, 41, 39, 40, 29, 39, 32, 51,
-		29, 33, 78, 37, 27, 43, 29, 26, 45, 25, 88, 61, 39, 51, 45, 25,
-		14, 6, 16, 18, 57, 31, 39, 28, 49, 23, 25, 16, 22, 27, 10, 4,
-		8, 3, 6, 14, 16, 10, 30, 10, 27, 12, 29, 12, 31, 10, 14, 15,
-		16, 23, 25, 7, 51, 22, 23, 90, 45, 16, 29, 20, 33, 35, 43, 38,
-		67, 29, 29, 32, 31, 12, 29, 12, 14, 16, 27, 16, 37, 10, 14, 18,
-		16, 10, 22, 48, 34, 10, 18, 31, 48, 32, 21, 27, 56, 58, 29, 26,
-		20, 32, 42, 69, 10, 56, 42, 35, 31, 14, 12, 31, 29, 53, 24, 141,
-		39, 25, 35, 133, 45, 78, 45, 25, 42, 42, 103, 145, 23, 35, 14, 24,
-		37, 29, 56, 124, 42, 12, 27, 58, 60, 91, 53, 129, 14, 25, 16, 20,
-		40, 132, 31, 32, 39, 39, 35, 27, 31, 22, 99, 76, 119, 72, 82, 136,
-		170, 138, 10, 18, 25, 31, 16, 8, 103, 18, 14, 34, 37, 176, 29, 49,
-		32, 35, 45, 44, 71, 24, 28, 91, 77, 116, 41, 52, 90, 17, 42, 126,
-		15, 36, 46, 88, 21, 99, 23, 34, 58, 23, 56, 134, 42, 115, 14, 21,
-		8, 37, 24, 114, 101, 36, 90, 33, 67, 125, 23, 22, 101, 39, 14, 31,
-		195, 38, 234, 18, 34, 58, 560, 121, 10, 34, 84, 70, 79, 31, 49, 186,
-		66, 211, 20, 18, 14, 72, 144, 54, 182, 201, 59, 130, 96, 140, 113, 49,
-		22, 42, 32, 26, 26, 12, 8, 106, 67, 99, 138, 122, 154, 118, 64, 152,
-		158, 129, 118, 39, 81, 73, 74, 161, 68, 92, 110, 111, 145, 155, 159, 84,
-		167, 121, 98, 58, 72, 55, 50, 35, 116, 29, 104, 104, 92, 107, 182, 167,
-		111, 114, 124, 89, 156, 53, 60, 120, 39, 24, 24, 43, 45, 12, 21, 18,
-		17, 20, 99, 18, 14, 12, 16, 33, 16, 20, 135, 131, 22, 103, 35, 18,
-		46, 47, 25,
-	})
-
 // textsZhHans are the messages without arguments in zh-Hans.
 var textsZhHans = i18n.NewTexts("显示或隐藏窗口的全局快捷键录制快捷键按下组合键（Esc 取消）正在等待注册快捷键…快捷键已被占用不支持此快捷键取消保存删除移除编辑恢复验证复制撤销从不—登录安全笔记支付卡身份SSH 密钥银行账户驾驶证护照银行账户驾驶证护照银行名称账户持有人账户类型账号银行路由号码分行号码PIN 码SWIFT 代码国际银行账号 (IBAN)银行电话名中间名姓出生日期签发国家签发州或省签发日期到期日期签发机关准驾车型性别出生地国籍护照类型身份证号码支票账户储蓄账户定期存单信用额度投资／经纪账户货币市场账户其他项目登录支付卡身份安全笔记SSH 密钥登录 GoVault连接到你的 Bitwarden 或 Vaultwarden 服务器。服务器 URL电子邮箱主密码主密码必填name@example.com此服务器未使用 HTTPS。你的主密码和密码库数据将以明文发送，请仅在受信任的网络中使用。登录返回解锁端到端加密。你的主密码绝不会离开此设备。请填写服务器 URL、电子邮箱和主密码。使用 SSO 登录或使用 SSO 登录需要填写服务器 URL。请在浏览器中完成登录在已打开的浏览器窗口中完成单点登录，然后返回 GoVault。无法打开浏览器。请设置默认浏览器，然后重新登录。重新打开浏览器切换密码显示两步验证请输入发送至你电子邮箱的验证码。请输入验证器应用中的 6 位验证码。插入你的 YubiKey 并轻触。验证方式验证器应用电子邮箱YubiKeyDuoDuo（组织）FIDO U2F通行密钥 / WebAuthn已记住的设备验证码记住此设备在公共设备上请取消勾选。返回登录发送验证码重新发送验证码即使密码泄露，两步登录也能保护你的密码库安全。请输入验证码。验证码无效，请检查后重试。请轻触你的 YubiKey 以输入验证码。这不是来自 YubiKey 的验证码。请轻触你的 YubiKey 以输入新的验证码。服务器未接受此 YubiKey 验证码。请再次轻触你的 YubiKey 以输入新的验证码。此 YubiKey 未注册到你的账户。请使用你在网页端密码库设置中添加的 YubiKey。验证码已发送至你的电子邮箱。验证你的身份验证码无效或已过期。请检查验证码，或选择“重新发送验证码”获取新的验证码。对于未开启两步登录的账户，Bitwarden 会在每次使用新设备时要求输入此验证码。GoVault 已锁定解锁或使用主密码应用专属密码在此设备上解锁 GoVault。设置…更改…关闭输入主密码以确认在此设备上设置应用专属密码。输入主密码以确认关闭此设备上的应用专属密码解锁。使用 6 至 128 个字符，去除首尾空白后至少 6 个字符。可以只用数字。确认应用专属密码两次输入必须一致。请输入应用专属密码。应用专属密码错误。已连续失败五次，应用专属密码已停用。请使用主密码。应用专属密码解锁暂时不可用。请重试，或使用主密码。本地解锁需要访问系统凭据库。或使用应用专属密码使用应用专属密码仅在退出 GoVault 前有效。重启 GoVault 后仍有效。重启 GoVault 后仍可用应用专属密码解锁。短 PIN 没有硬件防猜测保护。退出登录或切换账户…退出登录或切换账户锁定的密码库在此设备上保持静态加密。请输入主密码。生物识别解锁 GoVault解锁 GoVault已保存的生物识别密钥不可用，请使用主密码解锁。生物识别密钥已损坏，请使用主密码解锁。生物识别密钥无效，请使用主密码解锁。生物识别验证失败，请输入主密码。钥匙串不可用无法访问系统钥匙串。无法关闭生物识别解锁无法开启生物识别解锁密码库已锁定因长时间无操作已自动锁定。要退出登录 GoVault 吗？此设备上缓存的加密密码库和已保存的生物识别密钥将被移除。退出登录已退出登录返回前进搜索密码库清除搜索离线立即同步锁定密码库新建项目所有项目收藏夹类别文件夹新建文件夹集合分配到集合所有者个人移至组织集合成员可能会获得访问密码、密码历史记录、自定义字段、通行密钥和附件的权限。转移后，项目将无法移回你的个人密码库。移动后，此集合中的密码和其他机密信息可能对你隐藏。请输入主密码以转移项目。项目已保存，但集合未更新请至少选择一个可写集合。此集合为只读。此集合已不可用。请同步后重试。无法通过此方式更改所有者。此项目或某个附件缺少独立的加密密钥，无法连同附件一起转移。项目或其所属集合已更改。请同步后重试。工具生成器密码库健康归档回收站设置导入无文件夹集合文件夹文件夹操作重命名文件夹…删除文件夹调整面板大小正在同步…等待同步离线 · 缓存的密码库会话已过期已同步刚刚请重新登录以进行同步。在此之前，你的密码库可离线使用。会话已过期——你仍可查看缓存的密码库。请重新登录以恢复同步。无法保存登录凭据。请重新登录，以便 GoVault 在锁定后仍能同步。重新登录回收站中的项目可以恢复。清空回收站在所有项目中搜索所有项目无结果回收站为空没有项目你删除的项目会显示在这里。选择“新建项目”以添加你的第一个项目。未选择项目从列表中选择一个项目以查看详情。搜索新建项目锁定复制用户名复制密码复制验证码复制公钥永久删除…添加到收藏夹从收藏夹移除克隆归档取消归档移到回收站用户名密码已由你的组织隐藏显示密码复制密码复制用户名凭据网站打开网站复制网站网站URI 匹配方式默认基础域名主机开头匹配完全匹配正则表达式从不匹配未知模式持卡人姓名复制持卡人姓名卡号显示卡号复制卡号有效期复制有效期安全码品牌支付卡详情姓名公司电话个人信息地址复制地址社会保障号码护照号码驾驶证号码证件自定义字段备注指纹复制指纹公钥复制公钥私钥旧密码仅限查看主密码二次验证在回收站中已归档永久删除克隆项目剩余时间显示验证码复制验证码支付卡持卡人有效期已复制密码已复制用户名已复制验证码已复制公钥已复制网站已复制持卡人姓名已复制卡号已复制有效期已复制安全码已复制姓名已复制公司已复制电子邮箱已复制电话已复制地址已复制社会保障号码已复制护照号码已复制驾驶证号码已复制指纹已复制私钥已复制旧密码已复制生成的密码复制失败已从剪贴板历史中隐藏主密码验证主密码验证不可用。主密码不正确。要放弃未保存的更改吗？你对此项目的编辑尚未保存。继续编辑放弃名称不能为空。离线时无法保存。项目已保存保存失败项目已在其他设备上更改自上次同步以来，此项目已在其他位置更新。请重新加载最新版本以避免覆盖更改。重新加载最新已保存到服务器，但无法更新此设备上的副本。立即同步更新失败收藏已更新移到回收站失败已移到回收站归档失败取消归档失败项目已归档项目已取消归档恢复失败项目已恢复要永久删除吗？删除失败已永久删除要清空回收站吗？清空回收站失败回收站已清空通行密钥不会被复制副本仅包含登录信息，不包含通行密钥。重命名文件夹文件夹名称文件夹名称不能为空。文件夹已保存要删除文件夹吗？删除文件夹失败文件夹已删除请重新登录以恢复同步。正在显示缓存的密码库。同步失败密码库已同步有未保存的更改无更改项目类型名称收藏主密码二次验证添加备注生成密码验证器otpauth:// URI 或设置密钥移除网站添加网站持卡人卡面姓名Visa、Mastercard、Amex…卡号MMYYYYCVV名字姓氏+86 138 0013 8000街道地址长安街 1 号城市省/州 / 邮编省/州邮政编码国家/地区生成 Ed25519 密钥文本隐藏字段名称值移除字段添加字段通行密钥保存时移除移除通行密钥要移除通行密钥吗？移除后，你将无法再使用此通行密钥登录。存储在此项目中附件添加附件添加下载失败附件已保存无法打开文件文件过大附件大小上限为 100 MiB。上传失败已添加附件要删除附件吗？附件已删除密码密码短语弱一般强极强重新生成使用此密码长度字符大写字母小写字母数字符号避免易混淆字符排除 l、1、I、O 和 0单词数选项单词分隔符放在每个单词之间单词首字母大写Correct-Horse-Battery包含数字在其中一个单词后附加数字生成用户名随机单词加号别名邮箱全收邮箱首字母大写末尾附加四位数字发往生成地址的邮件会送达此邮箱域名已设置为接收任意地址的邮件请输入电子邮箱地址请输入全收邮箱的域名使用此用户名重复使用弱密码即将过期的支付卡不安全的 HTTP此类别中没有问题。一切正常没有重复使用或较弱的密码、即将过期的支付卡或不安全的网站。重复使用的密码弱密码不安全的网站仅在此设备上检查，不会向服务器发送任何数据。常见密码主要为连续或重复字符仅使用一种字符类型容易被猜到备份密码保护你的备份请输入导出此备份时设置的密码。请为加密备份设置密码。如果忘记，将无法恢复。备份密码确认密码导出解密两次输入的密码不一致。导出失败加密备份已保存请妥善保管备份密码，忘记后无法恢复。导入备份导入导入失败请输入备份密码。备份密码不正确。这不是有效的 Bitwarden CSV 导出文件。这不是 Bitwarden JSON 导出文件。此备份已绑定到原账户。请将其重新导出为受密码保护的文件。新建创建副本更新现有项目跳过当前没有正在进行的导入在“设置”中选择“导入备份”以预览备份内容。预览导入全选新增跳过全部冲突全部创建副本更新全部冲突全部跳过你的个人密码库某个组织请使用 JSON 更新现有项目无法更新：备份项目不完整无法更新：其字段或网站无法安全匹配现有项目为只读受保护：更新需要输入主密码GoVault 暂无法保存此类型的项目，因此已跳过。密码库中有多个同名项目，无法自动匹配。请选择“新建”以作为新项目添加。备份中为已归档项目；由于归档需要高级会员，将直接创建到你的密码库中。文件夹收藏二次验证用户名通用语言GoVault 显示的语言。“跟随系统”将使用系统的语言设置。跟随系统账户添加账户…多个账户登录另一个账户，然后点击侧边栏中的账户名称进行切换。切换账户无法切换账户立即同步密钥派生上次同步尚未同步退出登录会移除本地密码库缓存。安全性自动锁定一段时间无操作后自动锁定密码库。睡眠或锁屏时锁定当 Mac 进入睡眠或锁定屏幕时锁定密码库。备份导出加密备份由你设置密码保护的 Bitwarden 兼容 JSON 文件。导出…导入备份支持 Bitwarden JSON 或 CSV 格式。在应用更改前可逐项预览。导入…隐私显示网站图标从你的 Vaultwarden 服务器获取网站图标。图标缓存移除此设备上已下载的网站图标。清除图标缓存图标缓存已清除无法清除图标缓存剪贴板清除已复制的机密信息如果剪贴板中仍保留已复制的内容，则在超时后清除。私密剪贴板标记机密信息，使剪贴板管理器跳过记录。已启用菜单栏系统托盘显示菜单栏图标显示托盘图标从菜单栏打开、同步或锁定 GoVault。从系统托盘打开、同步或锁定 GoVault。登录时启动登录系统时自动启动 GoVault。隐藏 Dock 图标仅在菜单栏中保留 GoVault。请先开启菜单栏图标，以确保可以访问 GoVault。关于(开发版)更新经过签名并会自动安装。检查更新SSH 代理启用 SSH 代理从已解锁的密码库提供 SSH 密钥。启用了主密码二次验证的密钥不会被提供。允许 SSH 签名？有客户端通过 SSH 代理请求使用此密码库密钥签名。请仅在预期有此请求时允许。拒绝仅允许一次跟随密码库锁定关闭时每次签名都需要审批。开启后，密码库未锁定时直接签名，锁定后只有匹配到密钥的请求才会要求解锁。锁定期间本地代理客户端仍可读取公钥。解锁以批准本次 SSH 签名请求套接字复制 SSH_AUTH_SOCK另一个进程已占用此套接字。该路径已存在，且不是套接字文件。此系统不支持 Unix 套接字。命令行gv 命令行工具在“终端”和脚本中使用 Bitwarden CLI 命令访问密码库。安装后会在 /usr/local/bin/gv 创建链接。此 GoVault 副本不包含 gv 命令。要为此 Mac 的所有用户安装 gv 命令，请使用“应用程序”文件夹中经过签名的 GoVault 正式版。安装修复卸载GoVault 想要更改 /usr/local/bin 中的 gv 命令。gv 命令在此期间已更改。请检查其状态后重试。无法更改 gv 命令此 Mac 上 Touch ID 不可用——请配对带有 Touch ID 的键盘或在“系统设置”中注册指纹。每次启动 GoVault 并解锁一次后，即可使用 Windows PIN、人脸或指纹解锁。退出并重新打开 GoVault 后仍可使用。使用主密码解锁以重新设置 Windows Hello。Windows Hello 不可用。请检查 Windows 登录选项。在系统钥匙串中保存封装密钥以实现快速解锁。硬件级保护：macOS 仅在通过 Touch ID 验证后释放密钥。自动提示打开 GoVault检查更新…立即同步立即锁定退出 GoVault编辑窗口此账户需要两步登录。电子邮箱或主密码无效。无法连接服务器，请检查网络连接和服务器 URL。服务器重定向到了其他地址，GoVault 不会跟随重定向。服务器找不到此项目。请同步后重试。此项目已在其他设备上更改。请同步后重试。此服务器不支持归档功能，需要 Vaultwarden 1.36 或更高版本。归档功能需要高级会员。无法向服务器确认你的账户 ID。请同步后重试。服务器未确认此更改。GoVault 已重新同步以显示项目的当前位置。回收站中的项目无法归档，请先恢复该项目。密码库已锁定，请解锁后重试。你尚未登录。此项目已不在你的密码库中。此文件夹已不在你的密码库中。此项目为只读。GoVault 无法读取此组织的项目。请同步后重试。此附件已不在该项目中。你的组织隐藏了此项目的机密信息。服务器要求使用 GoVault 不支持的附件上传方式。已保存的登录凭据属于与当前密码库副本不同的服务器，请重新登录。当前登录的账户与此设备上的密码库不匹配。如需切换账户，请先退出登录。此 SSO 账户尚未设置主密码。请先在网页端密码库中设置主密码。您的组织要求重置主密码。请先在网页端密码库中重置主密码。暂不支持搭配 Key Connector 使用 SSO。本次登录需要组织管理员批准，GoVault 暂不支持。无法启动本地 SSO 回调监听（端口 8065–8070 均被占用）。无法验证 SSO 回调状态，请重新尝试登录。需要设备批准选择解锁本次登录的方式。从其他设备批准使用主密码等待其他设备批准请在其他已登录 GoVault 的设备上批准这次登录。指纹短语请确认另一台设备上显示的是同一短语。另一台设备拒绝了这次登录。请重试。批准请求已过期。请重试。自确认以来账户已更改，请重试。服务器已保存更改，但无法更新此设备上的副本。请同步以刷新。此项目包含加密数据，GoVault 无法将其复制到新密钥下。此项目使用了 GoVault 暂无法读取的格式。此项目在你预览导入后发生了更改，请重新预览。更新此受保护的项目需要输入主密码。GoVault 暂无法保存此类型的项目。GoVault 无法确定备份项目对应哪些现有项目。无法解密通行密钥。备份密码不正确。加密备份体积过大，GoVault 将无法重新导入。排序项目名称 A–Z名称 Z–A修改时间，最新优先修改时间，最早优先服务器自托管bitwarden.com (US)bitwarden.eu (EU)外观以浅色或深色显示 GoVault，或跟随系统。跟随系统浅色深色包含通行密钥重复登录移到文件夹…移到回收站…在永久删除前，你可以随时从回收站恢复项目。此操作无法撤销，这些项目将从所有设备上移除。移动离线。请重新连接以更改这些项目。密码库项目重复项移动未完成卡片已过期弱密码",
 	[]uint16{
@@ -4371,20 +2058,6 @@ func texts(lang string) *i18n.Texts {
 	switch lang {
 	case "en":
 		return textsEn
-	case "de":
-		return textsDe
-	case "es":
-		return textsEs
-	case "fr":
-		return textsFr
-	case "ja":
-		return textsJa
-	case "ko":
-		return textsKo
-	case "pt-BR":
-		return textsPtBR
-	case "ru":
-		return textsRu
 	case "zh-Hans":
 		return textsZhHans
 	case "zh-Hant":
@@ -5697,20 +3370,6 @@ func (msgs Messages) TwoFactorEnterEmailCodeTo(email string) string {
 		switch lang {
 		case "", "en":
 			return "Enter the code sent to " + msgs.arg(email) + "."
-		case "de":
-			return "Gib den Code ein, der an " + email + " gesendet wurde."
-		case "es":
-			return "Introduce el código enviado a " + email + "."
-		case "fr":
-			return "Saisissez le code envoyé à " + email + "."
-		case "ja":
-			return email + " に送信された認証コードを入力してください。"
-		case "ko":
-			return email + "(으)로 전송된 인증 코드를 입력하세요."
-		case "pt-BR":
-			return "Digite o código enviado para " + email + "."
-		case "ru":
-			return "Введите код, отправленный на " + email + "."
 		case "zh-Hans":
 			return "请输入发送至 " + email + " 的验证码。"
 		case "zh-Hant":
@@ -5876,20 +3535,6 @@ func (msgs Messages) TwoFactorOtherProvider(number int) string {
 		switch lang {
 		case "", "en":
 			return "Method " + msgs.arg(i18n.FormatInteger("en", float64(number)))
-		case "de":
-			return "Methode " + i18n.FormatInteger("de", float64(number))
-		case "es":
-			return "Método " + i18n.FormatInteger("es", float64(number))
-		case "fr":
-			return "Méthode " + i18n.FormatInteger("fr", float64(number))
-		case "ja":
-			return "方法 " + i18n.FormatInteger("ja", float64(number))
-		case "ko":
-			return "방법 " + i18n.FormatInteger("ko", float64(number))
-		case "pt-BR":
-			return "Método " + i18n.FormatInteger("pt-BR", float64(number))
-		case "ru":
-			return "Способ " + i18n.FormatInteger("ru", float64(number))
 		case "zh-Hans":
 			return "方式 " + i18n.FormatInteger("zh-Hans", float64(number))
 		case "zh-Hant":
@@ -6050,20 +3695,6 @@ func (msgs Messages) TwoFactorUnsupported(methods string) string {
 		switch lang {
 		case "", "en":
 			return "This account requires two-step login with " + msgs.arg(methods) + ", which GoVault does not support yet. Enable Authenticator App, Email or YubiKey two-step login in your vault web settings to sign in here."
-		case "de":
-			return "Dieses Konto erfordert Zwei-Faktor-Authentifizierung über " + methods + ", was GoVault noch nicht unterstützt. Aktiviere Authenticator-App, E-Mail oder YubiKey in den Web-Tresor-Einstellungen, um dich hier anzumelden."
-		case "es":
-			return "Esta cuenta requiere autenticación en dos pasos con " + methods + ", que GoVault aún no admite. Activa App de autenticación, Correo electrónico o YubiKey en los ajustes web de tu caja fuerte para iniciar sesión aquí."
-		case "fr":
-			return "Ce compte nécessite une connexion en deux étapes via " + methods + ", que GoVault ne prend pas encore en charge. Activez l’application d’authentification, l’e-mail ou YubiKey dans les paramètres web de votre coffre pour vous connecter ici."
-		case "ja":
-			return "このアカウントは " + methods + " による2段階認証が必要ですが、GoVault はまだ対応していません。ここでログインするには、ウェブ保管庫の設定で認証アプリ、メール、または YubiKey による2段階認証を有効にしてください。"
-		case "ko":
-			return "이 계정은 " + methods + " 2단계 인증이 필요하지만 GoVault에서 아직 지원하지 않습니다. 여기서 로그인하려면 웹 보관함 설정에서 인증 앱, 이메일 또는 YubiKey 2단계 인증을 활성화하세요."
-		case "pt-BR":
-			return "Esta conta exige autenticação em duas etapas com " + methods + ", ainda não suportada pelo GoVault. Ative Aplicativo autenticador, E-mail ou YubiKey nas configurações web do seu cofre para entrar aqui."
-		case "ru":
-			return "Для этого аккаунта требуется двухэтапная аутентификация (" + methods + "), которую GoVault пока не поддерживает. Включите приложение-аутентификатор, эл. почту или YubiKey в веб-настройках хранилища, чтобы войти здесь."
 		case "zh-Hans":
 			return "此账户要求使用 " + methods + " 进行两步登录，GoVault 暂不支持。请在网页端密码库设置中启用验证器应用、电子邮箱或 YubiKey 两步登录，然后再在此处登录。"
 		case "zh-Hant":
@@ -6113,20 +3744,6 @@ func (msgs Messages) TwoFactorEmailFailed(reason string) string {
 		switch lang {
 		case "", "en":
 			return "Could not send the verification email. " + msgs.arg(reason)
-		case "de":
-			return "Verifizierungs-E-Mail konnte nicht gesendet werden. " + reason
-		case "es":
-			return "No se pudo enviar el correo de verificación. " + reason
-		case "fr":
-			return "Impossible d’envoyer l’e-mail de vérification. " + reason
-		case "ja":
-			return "認証メールを送信できませんでした。" + reason
-		case "ko":
-			return "인증 이메일을 보낼 수 없습니다. " + reason
-		case "pt-BR":
-			return "Não foi possível enviar o e-mail de verificação. " + reason
-		case "ru":
-			return "Не удалось отправить письмо с кодом. " + reason
 		case "zh-Hans":
 			return "无法发送验证邮件。" + reason
 		case "zh-Hant":
@@ -6174,20 +3791,6 @@ func (msgs Messages) TwoFactorEmailSentTo(email string) string {
 		switch lang {
 		case "", "en":
 			return "A verification code was sent to " + msgs.arg(email) + "."
-		case "de":
-			return "Ein Verifizierungscode wurde an " + email + " gesendet."
-		case "es":
-			return "Se envió un código de verificación a " + email + "."
-		case "fr":
-			return "Un code de vérification a été envoyé à " + email + "."
-		case "ja":
-			return "認証コードを " + email + " に送信しました。"
-		case "ko":
-			return email + "(으)로 인증 코드를 보냈습니다."
-		case "pt-BR":
-			return "Um código de verificação foi enviado para " + email + "."
-		case "ru":
-			return "Код подтверждения отправлен на " + email + "."
 		case "zh-Hans":
 			return "验证码已发送至 " + email + "。"
 		case "zh-Hant":
@@ -6253,20 +3856,6 @@ func (msgs Messages) NewDeviceEnterCodeTo(email string) string {
 		switch lang {
 		case "", "en":
 			return "Your server doesn’t recognize this device. Enter the code sent to " + msgs.arg(email) + "."
-		case "de":
-			return "Dein Server erkennt dieses Gerät nicht. Gib den an " + email + " gesendeten Code ein."
-		case "es":
-			return "Tu servidor no reconoce este dispositivo. Introduce el código enviado a " + email + "."
-		case "fr":
-			return "Votre serveur ne reconnaît pas cet appareil. Saisissez le code envoyé à " + email + "."
-		case "ja":
-			return "このデバイスはサーバーに認識されていません。" + email + " に送信されたコードを入力してください。"
-		case "ko":
-			return "서버가 이 기기를 인식할 수 없습니다. " + email + "(으)로 전송된 코드를 입력하세요."
-		case "pt-BR":
-			return "Seu servidor não reconhece este dispositivo. Digite o código enviado para " + email + "."
-		case "ru":
-			return "Сервер не узнаёт это устройство. Введите код, отправленный на " + email + "."
 		case "zh-Hans":
 			return "服务器无法识别此设备。请输入发送至 " + email + " 的验证码。"
 		case "zh-Hant":
@@ -6348,20 +3937,6 @@ func (msgs Messages) UnlockWith(method string) string {
 		switch lang {
 		case "", "en":
 			return "Unlock with " + msgs.arg(method)
-		case "de":
-			return "Mit " + method + " entsperren"
-		case "es":
-			return "Desbloquear con " + method
-		case "fr":
-			return "Déverrouiller avec " + method
-		case "ja":
-			return method + " でロック解除"
-		case "ko":
-			return method + "(으)로 잠금 해제"
-		case "pt-BR":
-			return "Desbloquear com " + method
-		case "ru":
-			return "Разблокировать с " + method
 		case "zh-Hans":
 			return "使用 " + method + " 解锁"
 		case "zh-Hant":
@@ -6626,20 +4201,6 @@ func (msgs Messages) BiometricEnableReason(method string) string {
 		switch lang {
 		case "", "en":
 			return "Enable " + msgs.arg(method) + " for GoVault"
-		case "de":
-			return method + " für GoVault aktivieren"
-		case "es":
-			return "Activar " + method + " para GoVault"
-		case "fr":
-			return "Activer " + method + " pour GoVault"
-		case "ja":
-			return "GoVault で " + method + " を有効化"
-		case "ko":
-			return "GoVault에서 " + method + " 활성화"
-		case "pt-BR":
-			return "Ativar " + method + " para o GoVault"
-		case "ru":
-			return "Включить " + method + " для GoVault"
 		case "zh-Hans":
 			return "为 GoVault 启用 " + method
 		case "zh-Hant":
@@ -6758,20 +4319,6 @@ func (msgs Messages) BiometricDisabled(method string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(method) + " turned off"
-		case "de":
-			return method + " deaktiviert"
-		case "es":
-			return method + " desactivado"
-		case "fr":
-			return method + " désactivé"
-		case "ja":
-			return method + " をオフにしました"
-		case "ko":
-			return method + " 꺼짐"
-		case "pt-BR":
-			return method + " desativado"
-		case "ru":
-			return method + " отключён"
 		case "zh-Hans":
 			return "已关闭 " + method
 		case "zh-Hant":
@@ -6819,20 +4366,6 @@ func (msgs Messages) BiometricEnabled(method string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(method) + " turned on"
-		case "de":
-			return method + " aktiviert"
-		case "es":
-			return method + " activado"
-		case "fr":
-			return method + " activé"
-		case "ja":
-			return method + " をオンにしました"
-		case "ko":
-			return method + " 켜짐"
-		case "pt-BR":
-			return method + " ativado"
-		case "ru":
-			return method + " включён"
 		case "zh-Hans":
 			return "已开启 " + method
 		case "zh-Hant":
@@ -6880,20 +4413,6 @@ func (msgs Messages) BiometricEnabledDetail(method string) string {
 		switch lang {
 		case "", "en":
 			return "You can now unlock GoVault with " + msgs.arg(method) + "."
-		case "de":
-			return "Du kannst GoVault jetzt mit " + method + " entsperren."
-		case "es":
-			return "Ahora puedes desbloquear GoVault con " + method + "."
-		case "fr":
-			return "Vous pouvez désormais déverrouiller GoVault avec " + method + "."
-		case "ja":
-			return method + " で GoVault のロックを解除できるようになりました。"
-		case "ko":
-			return "이제 " + method + "(으)로 GoVault 잠금을 해제할 수 있습니다."
-		case "pt-BR":
-			return "Agora você pode desbloquear o GoVault com " + method + "."
-		case "ru":
-			return "Теперь вы можете разблокировать GoVault с помощью " + method + "."
 		case "zh-Hans":
 			return "你现在可以使用 " + method + " 解锁 GoVault。"
 		case "zh-Hant":
@@ -6987,20 +4506,6 @@ func (msgs Messages) LogOutSecretsLeft(reason string) string {
 		switch lang {
 		case "", "en":
 			return "Some saved secrets could not be removed: " + msgs.arg(reason)
-		case "de":
-			return "Einige gespeicherte Geheimnisse konnten nicht entfernt werden: " + reason
-		case "es":
-			return "No se pudieron eliminar algunos secretos guardados: " + reason
-		case "fr":
-			return "Certains secrets enregistrés n’ont pas pu être supprimés : " + reason
-		case "ja":
-			return "一部の保存済みシークレットを削除できませんでした：" + reason
-		case "ko":
-			return "일부 저장된 비밀 정보를 제거할 수 없습니다: " + reason
-		case "pt-BR":
-			return "Alguns segredos salvos não puderam ser removidos: " + reason
-		case "ru":
-			return "Не удалось удалить часть сохранённых секретов: " + reason
 		case "zh-Hans":
 			return "部分已保存的密钥无法移除：" + reason
 		case "zh-Hant":
@@ -7186,20 +4691,6 @@ func (msgs Messages) TransferItem(name string, organization string, collection s
 		switch lang {
 		case "", "en":
 			return "Move “" + msgs.arg(name) + "” permanently to " + msgs.arg(organization) + " → " + msgs.arg(collection) + "?"
-		case "de":
-			return "„" + name + "“ dauerhaft nach " + organization + " → " + collection + " verschieben?"
-		case "es":
-			return "¿Mover «" + name + "» de forma permanente a " + organization + " → " + collection + "?"
-		case "fr":
-			return "Déplacer définitivement «\u202f" + name + "\u202f» vers " + organization + " → " + collection + "\u202f?"
-		case "ja":
-			return "「" + name + "」を " + organization + " → " + collection + " に完全に移管しますか？"
-		case "ko":
-			return "“" + name + "” 항목을 " + organization + " → " + collection + "(으)로 영구 이전할까요?"
-		case "pt-BR":
-			return "Mover “" + name + "” permanentemente para " + organization + " → " + collection + "?"
-		case "ru":
-			return "Навсегда переместить «" + name + "» в " + organization + " → " + collection + "?"
 		case "zh-Hans":
 			return "将“" + name + "”永久移至 " + organization + " → " + collection + "？"
 		case "zh-Hant":
@@ -7247,20 +4738,6 @@ func (msgs Messages) TransferCounts(organization string, collection string, pers
 		switch lang {
 		case "", "en":
 			return msgs.arg(organization) + " → " + msgs.arg(collection) + "\nPersonal items to transfer permanently: " + msgs.arg(i18n.FormatInteger("en", float64(personal))) + "\nOrganization items to add: " + msgs.arg(i18n.FormatInteger("en", float64(existing))) + "\nItems to skip: " + msgs.arg(i18n.FormatInteger("en", float64(skipped)))
-		case "de":
-			return organization + " → " + collection + "\nDauerhaft zu übertragende persönliche Einträge: " + i18n.FormatInteger("de", float64(personal)) + "\nHinzuzufügende Organisationseinträge: " + i18n.FormatInteger("de", float64(existing)) + "\nÜbersprungene Einträge: " + i18n.FormatInteger("de", float64(skipped))
-		case "es":
-			return organization + " → " + collection + "\nElementos personales que se transferirán permanentemente: " + i18n.FormatInteger("es", float64(personal)) + "\nElementos de la organización que se añadirán: " + i18n.FormatInteger("es", float64(existing)) + "\nElementos que se omitirán: " + i18n.FormatInteger("es", float64(skipped))
-		case "fr":
-			return organization + " → " + collection + "\nÉléments personnels à transférer définitivement : " + i18n.FormatInteger("fr", float64(personal)) + "\nÉléments de l’organisation à ajouter : " + i18n.FormatInteger("fr", float64(existing)) + "\nÉléments à ignorer : " + i18n.FormatInteger("fr", float64(skipped))
-		case "ja":
-			return organization + " → " + collection + "\n完全に移管する個人アイテム：" + i18n.FormatInteger("ja", float64(personal)) + " 件\n追加する組織アイテム：" + i18n.FormatInteger("ja", float64(existing)) + " 件\nスキップ：" + i18n.FormatInteger("ja", float64(skipped)) + " 件"
-		case "ko":
-			return organization + " → " + collection + "\n영구 이전할 개인 항목: " + i18n.FormatInteger("ko", float64(personal)) + "개\n추가할 조직 항목: " + i18n.FormatInteger("ko", float64(existing)) + "개\n건너뛸 항목: " + i18n.FormatInteger("ko", float64(skipped)) + "개"
-		case "pt-BR":
-			return organization + " → " + collection + "\nItens pessoais a transferir permanentemente: " + i18n.FormatInteger("pt-BR", float64(personal)) + "\nItens da organização a adicionar: " + i18n.FormatInteger("pt-BR", float64(existing)) + "\nItens a ignorar: " + i18n.FormatInteger("pt-BR", float64(skipped))
-		case "ru":
-			return organization + " → " + collection + "\nЛичных элементов для безвозвратной передачи: " + i18n.FormatInteger("ru", float64(personal)) + "\nЭлементов организации для добавления: " + i18n.FormatInteger("ru", float64(existing)) + "\nБудет пропущено: " + i18n.FormatInteger("ru", float64(skipped))
 		case "zh-Hans":
 			return organization + " → " + collection + "\n永久转移的个人项目：" + i18n.FormatInteger("zh-Hans", float64(personal)) + "\n添加到集合的组织项目：" + i18n.FormatInteger("zh-Hans", float64(existing)) + "\n跳过的项目：" + i18n.FormatInteger("zh-Hans", float64(skipped))
 		case "zh-Hant":
@@ -7327,20 +4804,6 @@ func (msgs Messages) CollectionsUpdated(count int) string {
 		switch lang {
 		case "", "en":
 			return "Items updated: " + msgs.arg(i18n.FormatInteger("en", float64(count)))
-		case "de":
-			return "Aktualisierte Einträge: " + i18n.FormatInteger("de", float64(count))
-		case "es":
-			return "Elementos actualizados: " + i18n.FormatInteger("es", float64(count))
-		case "fr":
-			return "Éléments mis à jour : " + i18n.FormatInteger("fr", float64(count))
-		case "ja":
-			return "更新したアイテム：" + i18n.FormatInteger("ja", float64(count)) + " 件"
-		case "ko":
-			return "업데이트한 항목: " + i18n.FormatInteger("ko", float64(count)) + "개"
-		case "pt-BR":
-			return "Itens atualizados: " + i18n.FormatInteger("pt-BR", float64(count))
-		case "ru":
-			return "Обновлено элементов: " + i18n.FormatInteger("ru", float64(count))
 		case "zh-Hans":
 			return "已更新的项目：" + i18n.FormatInteger("zh-Hans", float64(count))
 		case "zh-Hant":
@@ -7586,20 +5049,6 @@ func (msgs Messages) SyncedWhen(when string) string {
 		switch lang {
 		case "", "en":
 			return "Synced " + msgs.arg(when)
-		case "de":
-			return "Synchronisiert " + when
-		case "es":
-			return "Sincronizado " + when
-		case "fr":
-			return "Synchronisé " + when
-		case "ja":
-			return when + "に同期"
-		case "ko":
-			return when + " 동기화됨"
-		case "pt-BR":
-			return "Sincronizado " + when
-		case "ru":
-			return "Синхр.: " + when
 		case "zh-Hans":
 			return "同步于 " + when
 		case "zh-Hant":
@@ -7661,91 +5110,6 @@ func (msgs Messages) MinutesAgo(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" minutes ago")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Minute")
-			default:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Minuten")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" minuto")
-			default:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" minutos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" minute")
-			default:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" minutes")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 分前")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("분 전")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" minuto")
-			default:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" minutos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуту назад")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуты назад")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минут назад")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуты назад")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -7814,91 +5178,6 @@ func (msgs Messages) HoursAgo(count int) string {
 				b.WriteString(" hours ago")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Stunde")
-			default:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Stunden")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" hora")
-			default:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" horas")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" heure")
-			default:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" heures")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 時間前")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("시간 전")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" hora")
-			default:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" horas")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" час назад")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часа назад")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часов назад")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часа назад")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -7965,91 +5244,6 @@ func (msgs Messages) DaysAgo(count int) string {
 				b.WriteString(" days ago")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Tag")
-			default:
-				b.WriteString("vor ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Tagen")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" día")
-			default:
-				b.WriteString("hace ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" días")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" jour")
-			default:
-				b.WriteString("il y a ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" jours")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 日前")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("일 전")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" dia")
-			default:
-				b.WriteString("há ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" dias")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" день назад")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" дня назад")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" дней назад")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" дня назад")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -8109,20 +5303,6 @@ func (msgs Messages) ShortDate(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Skeleton: "MMMd"}))
-		case "de":
-			return i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "es":
-			return i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "fr":
-			return i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "ja":
-			return i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "ko":
-			return i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "pt-BR":
-			return i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Skeleton: "MMMd"})
-		case "ru":
-			return i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Skeleton: "MMMd"})
 		case "zh-Hans":
 			return i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Skeleton: "MMMd"})
 		case "zh-Hant":
@@ -8205,83 +5385,6 @@ func (msgs Messages) ItemCount(count int) string {
 				b.WriteString(" items")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -8362,20 +5465,6 @@ func (msgs Messages) SearchIn(section string) string {
 		switch lang {
 		case "", "en":
 			return "In " + msgs.arg(section)
-		case "de":
-			return "In „" + section + "“"
-		case "es":
-			return "En “" + section + "”"
-		case "fr":
-			return "Dans « " + section + " »"
-		case "ja":
-			return "「" + section + "」内"
-		case "ko":
-			return "“" + section + "”에서"
-		case "pt-BR":
-			return "Em “" + section + "”"
-		case "ru":
-			return "В «" + section + "»"
 		case "zh-Hans":
 			return "在“" + section + "”中"
 		case "zh-Hant":
@@ -8423,20 +5512,6 @@ func (msgs Messages) SearchOnlyIn(section string) string {
 		switch lang {
 		case "", "en":
 			return "Only " + msgs.arg(section)
-		case "de":
-			return "Nur „" + section + "“"
-		case "es":
-			return "Solo “" + section + "”"
-		case "fr":
-			return "Uniquement « " + section + " »"
-		case "ja":
-			return "「" + section + "」のみ"
-		case "ko":
-			return "“" + section + "”만"
-		case "pt-BR":
-			return "Apenas “" + section + "”"
-		case "ru":
-			return "Только «" + section + "»"
 		case "zh-Hans":
 			return "仅限“" + section + "”"
 		case "zh-Hant":
@@ -8514,20 +5589,6 @@ func (msgs Messages) NothingInSectionMatches(section string, query string) strin
 		switch lang {
 		case "", "en":
 			return "Nothing in " + msgs.arg(section) + " matches “" + msgs.arg(query) + "”."
-		case "de":
-			return "Keine Treffer für „" + query + "“ in „" + section + "“."
-		case "es":
-			return "Nada en “" + section + "” coincide con “" + query + "”."
-		case "fr":
-			return "Aucun résultat pour « " + query + " » dans « " + section + " »."
-		case "ja":
-			return "「" + section + "」に「" + query + "」と一致するアイテムはありません。"
-		case "ko":
-			return "“" + section + "”에서 “" + query + "”와(과) 일치하는 항목이 없습니다."
-		case "pt-BR":
-			return "Nada em “" + section + "” corresponde a “" + query + "”."
-		case "ru":
-			return "В «" + section + "» нет совпадений для «" + query + "»."
 		case "zh-Hans":
 			return "“" + section + "”中没有与“" + query + "”匹配的项目。"
 		case "zh-Hant":
@@ -8573,20 +5634,6 @@ func (msgs Messages) NothingMatches(query string) string {
 		switch lang {
 		case "", "en":
 			return "Nothing matches “" + msgs.arg(query) + "”."
-		case "de":
-			return "Keine Treffer für „" + query + "“."
-		case "es":
-			return "Nada coincide con “" + query + "”."
-		case "fr":
-			return "Aucun résultat pour « " + query + " »."
-		case "ja":
-			return "「" + query + "」と一致するアイテムはありません。"
-		case "ko":
-			return "“" + query + "”와(과) 일치하는 항목이 없습니다."
-		case "pt-BR":
-			return "Nada corresponde a “" + query + "”."
-		case "ru":
-			return "Нет совпадений для «" + query + "»."
 		case "zh-Hans":
 			return "没有与“" + query + "”匹配的项目。"
 		case "zh-Hant":
@@ -8836,20 +5883,6 @@ func (msgs Messages) WebsiteNumbered(number int) string {
 		switch lang {
 		case "", "en":
 			return "Website " + msgs.arg(i18n.FormatInteger("en", float64(number)))
-		case "de":
-			return "Website " + i18n.FormatInteger("de", float64(number))
-		case "es":
-			return "Sitio web " + i18n.FormatInteger("es", float64(number))
-		case "fr":
-			return "Site web " + i18n.FormatInteger("fr", float64(number))
-		case "ja":
-			return "ウェブサイト " + i18n.FormatInteger("ja", float64(number))
-		case "ko":
-			return "웹사이트 " + i18n.FormatInteger("ko", float64(number))
-		case "pt-BR":
-			return "Site " + i18n.FormatInteger("pt-BR", float64(number))
-		case "ru":
-			return "Веб-сайт " + i18n.FormatInteger("ru", float64(number))
 		case "zh-Hans":
 			return "网站 " + i18n.FormatInteger("zh-Hans", float64(number))
 		case "zh-Hant":
@@ -9182,20 +6215,6 @@ func (msgs Messages) RevealField(field string) string {
 		switch lang {
 		case "", "en":
 			return "Reveal " + msgs.arg(field)
-		case "de":
-			return field + " anzeigen"
-		case "es":
-			return "Mostrar " + field
-		case "fr":
-			return "Afficher " + field
-		case "ja":
-			return field + " を表示"
-		case "ko":
-			return field + " 표시"
-		case "pt-BR":
-			return "Mostrar " + field
-		case "ru":
-			return "Показать " + field
 		case "zh-Hans":
 			return "显示 " + field
 		case "zh-Hant":
@@ -9243,20 +6262,6 @@ func (msgs Messages) CopyField(field string) string {
 		switch lang {
 		case "", "en":
 			return "Copy " + msgs.arg(field)
-		case "de":
-			return field + " kopieren"
-		case "es":
-			return "Copiar " + field
-		case "fr":
-			return "Copier " + field
-		case "ja":
-			return field + " をコピー"
-		case "ko":
-			return field + " 복사"
-		case "pt-BR":
-			return "Copiar " + field
-		case "ru":
-			return "Копировать " + field
 		case "zh-Hans":
 			return "复制 " + field
 		case "zh-Hant":
@@ -9302,20 +6307,6 @@ func (msgs Messages) PasswordHistory(count int) string {
 		switch lang {
 		case "", "en":
 			return "Password History (" + msgs.arg(i18n.FormatInteger("en", float64(count))) + ")"
-		case "de":
-			return "Passwortverlauf (" + i18n.FormatInteger("de", float64(count)) + ")"
-		case "es":
-			return "Historial de contraseñas (" + i18n.FormatInteger("es", float64(count)) + ")"
-		case "fr":
-			return "Historique des mots de passe (" + i18n.FormatInteger("fr", float64(count)) + ")"
-		case "ja":
-			return "パスワード履歴（" + i18n.FormatInteger("ja", float64(count)) + "）"
-		case "ko":
-			return "비밀번호 기록 (" + i18n.FormatInteger("ko", float64(count)) + ")"
-		case "pt-BR":
-			return "Histórico de senhas (" + i18n.FormatInteger("pt-BR", float64(count)) + ")"
-		case "ru":
-			return "История паролей (" + i18n.FormatInteger("ru", float64(count)) + ")"
 		case "zh-Hans":
 			return "密码历史记录（" + i18n.FormatInteger("zh-Hans", float64(count)) + "）"
 		case "zh-Hant":
@@ -9363,20 +6354,6 @@ func (msgs Messages) UsedUntil(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return "Used until " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle})) + " at " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Time: i18n.ShortStyle}))
-		case "de":
-			return "Verwendet bis " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " um " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "es":
-			return "Usada hasta el " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " a las " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "fr":
-			return "Utilisé jusqu’au " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " à " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ja":
-			return i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Time: i18n.ShortStyle}) + " まで使用"
-		case "ko":
-			return i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Time: i18n.ShortStyle}) + "까지 사용됨"
-		case "pt-BR":
-			return "Usada até " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " às " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ru":
-			return "Использовался до " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + ", " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hans":
 			return "使用至 " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hant":
@@ -9497,83 +6474,6 @@ func (msgs Messages) SecondsLeft(seconds int) string {
 				b.WriteString("s")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" s")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" s")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" s")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" s")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" s")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" s")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(seconds)))
-				b.WriteString(" 秒")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(seconds)))
-				b.WriteString("초")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" s")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" s")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" с")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" с")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" с")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" с")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(seconds)) {
@@ -9672,20 +6572,6 @@ func (msgs Messages) UpdatedOn(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return "Updated " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle})) + " at " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Time: i18n.ShortStyle}))
-		case "de":
-			return "Aktualisiert am " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " um " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "es":
-			return "Actualizado el " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " a las " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "fr":
-			return "Modifié le " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " à " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ja":
-			return "更新：" + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ko":
-			return "수정: " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "pt-BR":
-			return "Atualizado em " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " às " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ru":
-			return "Изменено " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + ", " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hans":
 			return "更新于 " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hant":
@@ -9731,20 +6617,6 @@ func (msgs Messages) CreatedOn(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return "Created " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle}))
-		case "de":
-			return "Erstellt am " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "es":
-			return "Creado el " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "fr":
-			return "Créé le " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ja":
-			return "作成：" + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ko":
-			return "생성: " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "pt-BR":
-			return "Criado em " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ru":
-			return "Создано " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hans":
 			return "创建于 " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hant":
@@ -9792,20 +6664,6 @@ func (msgs Messages) DeletedWhen(when string) string {
 		switch lang {
 		case "", "en":
 			return "Deleted " + msgs.arg(when)
-		case "de":
-			return "Gelöscht " + when
-		case "es":
-			return "Eliminado " + when
-		case "fr":
-			return "Supprimé " + when
-		case "ja":
-			return "削除：" + when
-		case "ko":
-			return "삭제: " + when
-		case "pt-BR":
-			return "Excluído " + when
-		case "ru":
-			return "Удалено " + when
 		case "zh-Hans":
 			return "删除于 " + when
 		case "zh-Hant":
@@ -9853,20 +6711,6 @@ func (msgs Messages) Copied(field string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(field) + " copied"
-		case "de":
-			return field + " kopiert"
-		case "es":
-			return field + " copiado"
-		case "fr":
-			return field + " copié"
-		case "ja":
-			return field + " をコピーしました"
-		case "ko":
-			return field + " 복사됨"
-		case "pt-BR":
-			return field + " copiado"
-		case "ru":
-			return field + " скопировано"
 		case "zh-Hans":
 			return "已复制 " + field
 		case "zh-Hant":
@@ -10078,91 +6922,6 @@ func (msgs Messages) ClearsInConcealed(seconds int) string {
 				b.WriteString(" seconds")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString("Privat · wird in ")
-			switch i18n.Cardinal("de", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" Sekunde")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" Sekunden")
-			}
-			b.WriteString(" gelöscht")
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString("Privado · se borra en ")
-			switch i18n.Cardinal("es", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString("Privé · effacé dans ")
-			switch i18n.Cardinal("fr", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" seconde")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" secondes")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			b.WriteString("非表示 · ")
-			switch i18n.Cardinal("ja", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(seconds)))
-				b.WriteString(" 秒後に消去")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			b.WriteString("숨김 · ")
-			switch i18n.Cardinal("ko", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(seconds)))
-				b.WriteString("초 후 지워짐")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString("Privado · limpa em ")
-			switch i18n.Cardinal("pt-BR", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString("Приватно · очистка через ")
-			switch i18n.Cardinal("ru", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунду")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунды")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунд")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунды")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			b.WriteString("已隐藏 · ")
@@ -10230,89 +6989,6 @@ func (msgs Messages) ClearsIn(seconds int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(seconds))))
 				b.WriteString(" seconds")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString("Wird in ")
-			switch i18n.Cardinal("de", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" Sekunde")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(seconds)))
-				b.WriteString(" Sekunden")
-			}
-			b.WriteString(" gelöscht")
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString("Se borra en ")
-			switch i18n.Cardinal("es", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(seconds)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString("Effacé dans ")
-			switch i18n.Cardinal("fr", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" seconde")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(seconds)))
-				b.WriteString(" secondes")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(seconds)))
-				b.WriteString(" 秒後に消去")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(seconds)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(seconds)))
-				b.WriteString("초 후 지워짐")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString("Limpa em ")
-			switch i18n.Cardinal("pt-BR", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(seconds)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString("Очистка через ")
-			switch i18n.Cardinal("ru", float64(seconds)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунду")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунды")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунд")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(seconds)))
-				b.WriteString(" секунды")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -10437,377 +7113,6 @@ func (msgs Messages) RepromptPrompt(action string) string {
 				b.WriteString("Enter your master password to update a protected item.")
 			default:
 				b.WriteString("Enter your master password to continue.")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Gib dein Master-Passwort ein, um das Passwort zu kopieren.")
-			case "copyTOTP":
-				b.WriteString("Gib dein Master-Passwort ein, um den Verifizierungscode zu kopieren.")
-			case "revealTOTP":
-				b.WriteString("Gib dein Master-Passwort ein, um den Verifizierungscode anzuzeigen.")
-			case "revealPassword":
-				b.WriteString("Gib dein Master-Passwort ein, um das Passwort anzuzeigen.")
-			case "revealCardNumber":
-				b.WriteString("Gib dein Master-Passwort ein, um die Kartennummer anzuzeigen.")
-			case "copyCardNumber":
-				b.WriteString("Gib dein Master-Passwort ein, um die Kartennummer zu kopieren.")
-			case "revealSecurityCode":
-				b.WriteString("Gib dein Master-Passwort ein, um den Sicherheitscode anzuzeigen.")
-			case "copySecurityCode":
-				b.WriteString("Gib dein Master-Passwort ein, um den Sicherheitscode zu kopieren.")
-			case "revealSSN":
-				b.WriteString("Gib dein Master-Passwort ein, um die Sozialversicherungsnummer anzuzeigen.")
-			case "copySSN":
-				b.WriteString("Gib dein Master-Passwort ein, um die Sozialversicherungsnummer zu kopieren.")
-			case "revealField":
-				b.WriteString("Gib dein Master-Passwort ein, um das benutzerdefinierte Feld anzuzeigen.")
-			case "copyField":
-				b.WriteString("Gib dein Master-Passwort ein, um das benutzerdefinierte Feld zu kopieren.")
-			case "revealPrivateKey":
-				b.WriteString("Gib dein Master-Passwort ein, um den privaten Schlüssel anzuzeigen.")
-			case "copyPrivateKey":
-				b.WriteString("Gib dein Master-Passwort ein, um den privaten Schlüssel zu kopieren.")
-			case "revealOldPassword":
-				b.WriteString("Gib dein Master-Passwort ein, um das alte Passwort anzuzeigen.")
-			case "copyOldPassword":
-				b.WriteString("Gib dein Master-Passwort ein, um das alte Passwort zu kopieren.")
-			case "editItem":
-				b.WriteString("Gib dein Master-Passwort ein, um den Eintrag zu bearbeiten.")
-			case "cloneItem":
-				b.WriteString("Gib dein Master-Passwort ein, um den Eintrag zu duplizieren.")
-			case "archiveItem":
-				b.WriteString("Gib dein Master-Passwort ein, um den Eintrag zu archivieren.")
-			case "unarchiveItem":
-				b.WriteString("Gib dein Master-Passwort ein, um den Eintrag zu dearchivieren.")
-			case "downloadAttachment":
-				b.WriteString("Gib dein Master-Passwort ein, um den Anhang herunterzuladen.")
-			case "exportVault":
-				b.WriteString("Gib dein Master-Passwort ein, um deinen Tresor zu exportieren.")
-			case "updateProtectedItem":
-				b.WriteString("Gib dein Master-Passwort ein, um einen geschützten Eintrag zu aktualisieren.")
-			default:
-				b.WriteString("Gib dein Master-Passwort ein, um fortzufahren.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Introduce tu contraseña maestra para copiar la contraseña.")
-			case "copyTOTP":
-				b.WriteString("Introduce tu contraseña maestra para copiar el código de verificación.")
-			case "revealTOTP":
-				b.WriteString("Introduce tu contraseña maestra para mostrar el código de verificación.")
-			case "revealPassword":
-				b.WriteString("Introduce tu contraseña maestra para mostrar la contraseña.")
-			case "revealCardNumber":
-				b.WriteString("Introduce tu contraseña maestra para mostrar el número de tarjeta.")
-			case "copyCardNumber":
-				b.WriteString("Introduce tu contraseña maestra para copiar el número de tarjeta.")
-			case "revealSecurityCode":
-				b.WriteString("Introduce tu contraseña maestra para mostrar el código de seguridad.")
-			case "copySecurityCode":
-				b.WriteString("Introduce tu contraseña maestra para copiar el código de seguridad.")
-			case "revealSSN":
-				b.WriteString("Introduce tu contraseña maestra para mostrar el nº de seguridad social.")
-			case "copySSN":
-				b.WriteString("Introduce tu contraseña maestra para copiar el nº de seguridad social.")
-			case "revealField":
-				b.WriteString("Introduce tu contraseña maestra para mostrar el campo personalizado.")
-			case "copyField":
-				b.WriteString("Introduce tu contraseña maestra para copiar el campo personalizado.")
-			case "revealPrivateKey":
-				b.WriteString("Introduce tu contraseña maestra para mostrar la clave privada.")
-			case "copyPrivateKey":
-				b.WriteString("Introduce tu contraseña maestra para copiar la clave privada.")
-			case "revealOldPassword":
-				b.WriteString("Introduce tu contraseña maestra para mostrar la contraseña anterior.")
-			case "copyOldPassword":
-				b.WriteString("Introduce tu contraseña maestra para copiar la contraseña anterior.")
-			case "editItem":
-				b.WriteString("Introduce tu contraseña maestra para editar el elemento.")
-			case "cloneItem":
-				b.WriteString("Introduce tu contraseña maestra para clonar el elemento.")
-			case "archiveItem":
-				b.WriteString("Introduce tu contraseña maestra para archivar el elemento.")
-			case "unarchiveItem":
-				b.WriteString("Introduce tu contraseña maestra para desarchivar el elemento.")
-			case "downloadAttachment":
-				b.WriteString("Introduce tu contraseña maestra para descargar el adjunto.")
-			case "exportVault":
-				b.WriteString("Introduce tu contraseña maestra para exportar tu caja fuerte.")
-			case "updateProtectedItem":
-				b.WriteString("Introduce tu contraseña maestra para actualizar un elemento protegido.")
-			default:
-				b.WriteString("Introduce tu contraseña maestra para continuar.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le mot de passe.")
-			case "copyTOTP":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le code de vérification.")
-			case "revealTOTP":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le code de vérification.")
-			case "revealPassword":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le mot de passe.")
-			case "revealCardNumber":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le numéro de carte.")
-			case "copyCardNumber":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le numéro de carte.")
-			case "revealSecurityCode":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le code de sécurité.")
-			case "copySecurityCode":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le code de sécurité.")
-			case "revealSSN":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le numéro de sécurité sociale.")
-			case "copySSN":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le numéro de sécurité sociale.")
-			case "revealField":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher le champ personnalisé.")
-			case "copyField":
-				b.WriteString("Saisissez votre mot de passe principal pour copier le champ personnalisé.")
-			case "revealPrivateKey":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher la clé privée.")
-			case "copyPrivateKey":
-				b.WriteString("Saisissez votre mot de passe principal pour copier la clé privée.")
-			case "revealOldPassword":
-				b.WriteString("Saisissez votre mot de passe principal pour afficher l’ancien mot de passe.")
-			case "copyOldPassword":
-				b.WriteString("Saisissez votre mot de passe principal pour copier l’ancien mot de passe.")
-			case "editItem":
-				b.WriteString("Saisissez votre mot de passe principal pour modifier l’élément.")
-			case "cloneItem":
-				b.WriteString("Saisissez votre mot de passe principal pour cloner l’élément.")
-			case "archiveItem":
-				b.WriteString("Saisissez votre mot de passe principal pour archiver l’élément.")
-			case "unarchiveItem":
-				b.WriteString("Saisissez votre mot de passe principal pour désarchiver l’élément.")
-			case "downloadAttachment":
-				b.WriteString("Saisissez votre mot de passe principal pour télécharger la pièce jointe.")
-			case "exportVault":
-				b.WriteString("Saisissez votre mot de passe principal pour exporter votre coffre.")
-			case "updateProtectedItem":
-				b.WriteString("Saisissez votre mot de passe principal pour mettre à jour un élément protégé.")
-			default:
-				b.WriteString("Saisissez votre mot de passe principal pour continuer.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("パスワードをコピーするにはマスターパスワードを入力してください。")
-			case "copyTOTP":
-				b.WriteString("認証コードをコピーするにはマスターパスワードを入力してください。")
-			case "revealTOTP":
-				b.WriteString("認証コードを表示するにはマスターパスワードを入力してください。")
-			case "revealPassword":
-				b.WriteString("パスワードを表示するにはマスターパスワードを入力してください。")
-			case "revealCardNumber":
-				b.WriteString("カード番号を表示するにはマスターパスワードを入力してください。")
-			case "copyCardNumber":
-				b.WriteString("カード番号をコピーするにはマスターパスワードを入力してください。")
-			case "revealSecurityCode":
-				b.WriteString("セキュリティコードを表示するにはマスターパスワードを入力してください。")
-			case "copySecurityCode":
-				b.WriteString("セキュリティコードをコピーするにはマスターパスワードを入力してください。")
-			case "revealSSN":
-				b.WriteString("社会保障番号を表示するにはマスターパスワードを入力してください。")
-			case "copySSN":
-				b.WriteString("社会保障番号をコピーするにはマスターパスワードを入力してください。")
-			case "revealField":
-				b.WriteString("カスタムフィールドを表示するにはマスターパスワードを入力してください。")
-			case "copyField":
-				b.WriteString("カスタムフィールドをコピーするにはマスターパスワードを入力してください。")
-			case "revealPrivateKey":
-				b.WriteString("秘密鍵を表示するにはマスターパスワードを入力してください。")
-			case "copyPrivateKey":
-				b.WriteString("秘密鍵をコピーするにはマスターパスワードを入力してください。")
-			case "revealOldPassword":
-				b.WriteString("旧パスワードを表示するにはマスターパスワードを入力してください。")
-			case "copyOldPassword":
-				b.WriteString("旧パスワードをコピーするにはマスターパスワードを入力してください。")
-			case "editItem":
-				b.WriteString("アイテムを編集するにはマスターパスワードを入力してください。")
-			case "cloneItem":
-				b.WriteString("アイテムを複製するにはマスターパスワードを入力してください。")
-			case "archiveItem":
-				b.WriteString("アイテムをアーカイブするにはマスターパスワードを入力してください。")
-			case "unarchiveItem":
-				b.WriteString("アイテムのアーカイブを解除するにはマスターパスワードを入力してください。")
-			case "downloadAttachment":
-				b.WriteString("添付ファイルをダウンロードするにはマスターパスワードを入力してください。")
-			case "exportVault":
-				b.WriteString("保管庫をエクスポートするにはマスターパスワードを入力してください。")
-			case "updateProtectedItem":
-				b.WriteString("保護されたアイテムを更新するにはマスターパスワードを入力してください。")
-			default:
-				b.WriteString("続行するにはマスターパスワードを入力してください。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("비밀번호를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "copyTOTP":
-				b.WriteString("인증 코드를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealTOTP":
-				b.WriteString("인증 코드를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "revealPassword":
-				b.WriteString("비밀번호를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "revealCardNumber":
-				b.WriteString("카드 번호를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copyCardNumber":
-				b.WriteString("카드 번호를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealSecurityCode":
-				b.WriteString("보안 코드를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copySecurityCode":
-				b.WriteString("보안 코드를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealSSN":
-				b.WriteString("주민등록번호를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copySSN":
-				b.WriteString("주민등록번호를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealField":
-				b.WriteString("사용자 지정 필드를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copyField":
-				b.WriteString("사용자 지정 필드를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealPrivateKey":
-				b.WriteString("비공개 키를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copyPrivateKey":
-				b.WriteString("비공개 키를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "revealOldPassword":
-				b.WriteString("이전 비밀번호를 표시하려면 마스터 비밀번호를 입력하세요.")
-			case "copyOldPassword":
-				b.WriteString("이전 비밀번호를 복사하려면 마스터 비밀번호를 입력하세요.")
-			case "editItem":
-				b.WriteString("항목을 편집하려면 마스터 비밀번호를 입력하세요.")
-			case "cloneItem":
-				b.WriteString("항목을 복제하려면 마스터 비밀번호를 입력하세요.")
-			case "archiveItem":
-				b.WriteString("항목을 아카이브에 보관하려면 마스터 비밀번호를 입력하세요.")
-			case "unarchiveItem":
-				b.WriteString("항목 보관을 해제하려면 마스터 비밀번호를 입력하세요.")
-			case "downloadAttachment":
-				b.WriteString("첨부 파일을 다운로드하려면 마스터 비밀번호를 입력하세요.")
-			case "exportVault":
-				b.WriteString("보관함을 내보내려면 마스터 비밀번호를 입력하세요.")
-			case "updateProtectedItem":
-				b.WriteString("보호된 항목을 업데이트하려면 마스터 비밀번호를 입력하세요.")
-			default:
-				b.WriteString("계속하려면 마스터 비밀번호를 입력하세요.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Digite sua senha principal para copiar a senha.")
-			case "copyTOTP":
-				b.WriteString("Digite sua senha principal para copiar o código de verificação.")
-			case "revealTOTP":
-				b.WriteString("Digite sua senha principal para mostrar o código de verificação.")
-			case "revealPassword":
-				b.WriteString("Digite sua senha principal para mostrar a senha.")
-			case "revealCardNumber":
-				b.WriteString("Digite sua senha principal para mostrar o número do cartão.")
-			case "copyCardNumber":
-				b.WriteString("Digite sua senha principal para copiar o número do cartão.")
-			case "revealSecurityCode":
-				b.WriteString("Digite sua senha principal para mostrar o código de segurança.")
-			case "copySecurityCode":
-				b.WriteString("Digite sua senha principal para copiar o código de segurança.")
-			case "revealSSN":
-				b.WriteString("Digite sua senha principal para mostrar o número de CPF.")
-			case "copySSN":
-				b.WriteString("Digite sua senha principal para copiar o número de CPF.")
-			case "revealField":
-				b.WriteString("Digite sua senha principal para mostrar o campo personalizado.")
-			case "copyField":
-				b.WriteString("Digite sua senha principal para copiar o campo personalizado.")
-			case "revealPrivateKey":
-				b.WriteString("Digite sua senha principal para mostrar a chave privada.")
-			case "copyPrivateKey":
-				b.WriteString("Digite sua senha principal para copiar a chave privada.")
-			case "revealOldPassword":
-				b.WriteString("Digite sua senha principal para mostrar a senha antiga.")
-			case "copyOldPassword":
-				b.WriteString("Digite sua senha principal para copiar a senha antiga.")
-			case "editItem":
-				b.WriteString("Digite sua senha principal para editar o item.")
-			case "cloneItem":
-				b.WriteString("Digite sua senha principal para clonar o item.")
-			case "archiveItem":
-				b.WriteString("Digite sua senha principal para arquivar o item.")
-			case "unarchiveItem":
-				b.WriteString("Digite sua senha principal para desarquivar o item.")
-			case "downloadAttachment":
-				b.WriteString("Digite sua senha principal para baixar o anexo.")
-			case "exportVault":
-				b.WriteString("Digite sua senha principal para exportar seu cofre.")
-			case "updateProtectedItem":
-				b.WriteString("Digite sua senha principal para atualizar um item protegido.")
-			default:
-				b.WriteString("Digite sua senha principal para continuar.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать пароль.")
-			case "copyTOTP":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать код подтверждения.")
-			case "revealTOTP":
-				b.WriteString("Введите мастер-пароль, чтобы показать код подтверждения.")
-			case "revealPassword":
-				b.WriteString("Введите мастер-пароль, чтобы показать пароль.")
-			case "revealCardNumber":
-				b.WriteString("Введите мастер-пароль, чтобы показать номер карты.")
-			case "copyCardNumber":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать номер карты.")
-			case "revealSecurityCode":
-				b.WriteString("Введите мастер-пароль, чтобы показать код безопасности.")
-			case "copySecurityCode":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать код безопасности.")
-			case "revealSSN":
-				b.WriteString("Введите мастер-пароль, чтобы показать номер соц. страхования.")
-			case "copySSN":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать номер соц. страхования.")
-			case "revealField":
-				b.WriteString("Введите мастер-пароль, чтобы показать пользовательское поле.")
-			case "copyField":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать пользовательское поле.")
-			case "revealPrivateKey":
-				b.WriteString("Введите мастер-пароль, чтобы показать приватный ключ.")
-			case "copyPrivateKey":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать приватный ключ.")
-			case "revealOldPassword":
-				b.WriteString("Введите мастер-пароль, чтобы показать старый пароль.")
-			case "copyOldPassword":
-				b.WriteString("Введите мастер-пароль, чтобы скопировать старый пароль.")
-			case "editItem":
-				b.WriteString("Введите мастер-пароль, чтобы изменить элемент.")
-			case "cloneItem":
-				b.WriteString("Введите мастер-пароль, чтобы клонировать элемент.")
-			case "archiveItem":
-				b.WriteString("Введите мастер-пароль, чтобы архивировать элемент.")
-			case "unarchiveItem":
-				b.WriteString("Введите мастер-пароль, чтобы разархивировать элемент.")
-			case "downloadAttachment":
-				b.WriteString("Введите мастер-пароль, чтобы скачать вложение.")
-			case "exportVault":
-				b.WriteString("Введите мастер-пароль, чтобы экспортировать хранилище.")
-			case "updateProtectedItem":
-				b.WriteString("Введите мастер-пароль, чтобы обновить защищённый элемент.")
-			default:
-				b.WriteString("Введите мастер-пароль, чтобы продолжить.")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -11010,377 +7315,6 @@ func (msgs Messages) RepromptBiometricReason(action string) string {
 				b.WriteString("Verify to update a protected item")
 			default:
 				b.WriteString("Verify to continue")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Zum Kopieren des Passworts bestätigen")
-			case "copyTOTP":
-				b.WriteString("Zum Kopieren des Verifizierungscodes bestätigen")
-			case "revealTOTP":
-				b.WriteString("Zum Anzeigen des Verifizierungscodes bestätigen")
-			case "revealPassword":
-				b.WriteString("Zum Anzeigen des Passworts bestätigen")
-			case "revealCardNumber":
-				b.WriteString("Zum Anzeigen der Kartennummer bestätigen")
-			case "copyCardNumber":
-				b.WriteString("Zum Kopieren der Kartennummer bestätigen")
-			case "revealSecurityCode":
-				b.WriteString("Zum Anzeigen des Sicherheitscodes bestätigen")
-			case "copySecurityCode":
-				b.WriteString("Zum Kopieren des Sicherheitscodes bestätigen")
-			case "revealSSN":
-				b.WriteString("Zum Anzeigen der Sozialversicherungsnummer bestätigen")
-			case "copySSN":
-				b.WriteString("Zum Kopieren der Sozialversicherungsnummer bestätigen")
-			case "revealField":
-				b.WriteString("Zum Anzeigen des benutzerdefinierten Felds bestätigen")
-			case "copyField":
-				b.WriteString("Zum Kopieren des benutzerdefinierten Felds bestätigen")
-			case "revealPrivateKey":
-				b.WriteString("Zum Anzeigen des privaten Schlüssels bestätigen")
-			case "copyPrivateKey":
-				b.WriteString("Zum Kopieren des privaten Schlüssels bestätigen")
-			case "revealOldPassword":
-				b.WriteString("Zum Anzeigen des alten Passworts bestätigen")
-			case "copyOldPassword":
-				b.WriteString("Zum Kopieren des alten Passworts bestätigen")
-			case "editItem":
-				b.WriteString("Zum Bearbeiten des Eintrags bestätigen")
-			case "cloneItem":
-				b.WriteString("Zum Duplizieren des Eintrags bestätigen")
-			case "archiveItem":
-				b.WriteString("Zum Archivieren des Eintrags bestätigen")
-			case "unarchiveItem":
-				b.WriteString("Zum Dearchivieren des Eintrags bestätigen")
-			case "downloadAttachment":
-				b.WriteString("Zum Herunterladen des Anhangs bestätigen")
-			case "exportVault":
-				b.WriteString("Zum Exportieren des Tresors bestätigen")
-			case "updateProtectedItem":
-				b.WriteString("Zum Aktualisieren eines geschützten Eintrags bestätigen")
-			default:
-				b.WriteString("Zum Fortfahren bestätigen")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Verificar para copiar la contraseña")
-			case "copyTOTP":
-				b.WriteString("Verificar para copiar el código de verificación")
-			case "revealTOTP":
-				b.WriteString("Verificar para mostrar el código de verificación")
-			case "revealPassword":
-				b.WriteString("Verificar para mostrar la contraseña")
-			case "revealCardNumber":
-				b.WriteString("Verificar para mostrar el número de tarjeta")
-			case "copyCardNumber":
-				b.WriteString("Verificar para copiar el número de tarjeta")
-			case "revealSecurityCode":
-				b.WriteString("Verificar para mostrar el código de seguridad")
-			case "copySecurityCode":
-				b.WriteString("Verificar para copiar el código de seguridad")
-			case "revealSSN":
-				b.WriteString("Verificar para mostrar el nº de seguridad social")
-			case "copySSN":
-				b.WriteString("Verificar para copiar el nº de seguridad social")
-			case "revealField":
-				b.WriteString("Verificar para mostrar el campo personalizado")
-			case "copyField":
-				b.WriteString("Verificar para copiar el campo personalizado")
-			case "revealPrivateKey":
-				b.WriteString("Verificar para mostrar la clave privada")
-			case "copyPrivateKey":
-				b.WriteString("Verificar para copiar la clave privada")
-			case "revealOldPassword":
-				b.WriteString("Verificar para mostrar la contraseña anterior")
-			case "copyOldPassword":
-				b.WriteString("Verificar para copiar la contraseña anterior")
-			case "editItem":
-				b.WriteString("Verificar para editar el elemento")
-			case "cloneItem":
-				b.WriteString("Verificar para clonar el elemento")
-			case "archiveItem":
-				b.WriteString("Verificar para archivar el elemento")
-			case "unarchiveItem":
-				b.WriteString("Verificar para desarchivar el elemento")
-			case "downloadAttachment":
-				b.WriteString("Verificar para descargar el adjunto")
-			case "exportVault":
-				b.WriteString("Verificar para exportar tu caja fuerte")
-			case "updateProtectedItem":
-				b.WriteString("Verificar para actualizar un elemento protegido")
-			default:
-				b.WriteString("Verificar para continuar")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Vérifier pour copier le mot de passe")
-			case "copyTOTP":
-				b.WriteString("Vérifier pour copier le code de vérification")
-			case "revealTOTP":
-				b.WriteString("Vérifier pour afficher le code de vérification")
-			case "revealPassword":
-				b.WriteString("Vérifier pour afficher le mot de passe")
-			case "revealCardNumber":
-				b.WriteString("Vérifier pour afficher le numéro de carte")
-			case "copyCardNumber":
-				b.WriteString("Vérifier pour copier le numéro de carte")
-			case "revealSecurityCode":
-				b.WriteString("Vérifier pour afficher le code de sécurité")
-			case "copySecurityCode":
-				b.WriteString("Vérifier pour copier le code de sécurité")
-			case "revealSSN":
-				b.WriteString("Vérifier pour afficher le numéro de sécurité sociale")
-			case "copySSN":
-				b.WriteString("Vérifier pour copier le numéro de sécurité sociale")
-			case "revealField":
-				b.WriteString("Vérifier pour afficher le champ personnalisé")
-			case "copyField":
-				b.WriteString("Vérifier pour copier le champ personnalisé")
-			case "revealPrivateKey":
-				b.WriteString("Vérifier pour afficher la clé privée")
-			case "copyPrivateKey":
-				b.WriteString("Vérifier pour copier la clé privée")
-			case "revealOldPassword":
-				b.WriteString("Vérifier pour afficher l’ancien mot de passe")
-			case "copyOldPassword":
-				b.WriteString("Vérifier pour copier l’ancien mot de passe")
-			case "editItem":
-				b.WriteString("Vérifier pour modifier l’élément")
-			case "cloneItem":
-				b.WriteString("Vérifier pour cloner l’élément")
-			case "archiveItem":
-				b.WriteString("Vérifier pour archiver l’élément")
-			case "unarchiveItem":
-				b.WriteString("Vérifier pour désarchiver l’élément")
-			case "downloadAttachment":
-				b.WriteString("Vérifier pour télécharger la pièce jointe")
-			case "exportVault":
-				b.WriteString("Vérifier pour exporter votre coffre")
-			case "updateProtectedItem":
-				b.WriteString("Vérifier pour mettre à jour un élément protégé")
-			default:
-				b.WriteString("Vérifier pour continuer")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("パスワードをコピーするために認証")
-			case "copyTOTP":
-				b.WriteString("認証コードをコピーするために認証")
-			case "revealTOTP":
-				b.WriteString("認証コードを表示するために認証")
-			case "revealPassword":
-				b.WriteString("パスワードを表示するために認証")
-			case "revealCardNumber":
-				b.WriteString("カード番号を表示するために認証")
-			case "copyCardNumber":
-				b.WriteString("カード番号をコピーするために認証")
-			case "revealSecurityCode":
-				b.WriteString("セキュリティコードを表示するために認証")
-			case "copySecurityCode":
-				b.WriteString("セキュリティコードをコピーするために認証")
-			case "revealSSN":
-				b.WriteString("社会保障番号を表示するために認証")
-			case "copySSN":
-				b.WriteString("社会保障番号をコピーするために認証")
-			case "revealField":
-				b.WriteString("カスタムフィールドを表示するために認証")
-			case "copyField":
-				b.WriteString("カスタムフィールドをコピーするために認証")
-			case "revealPrivateKey":
-				b.WriteString("秘密鍵を表示するために認証")
-			case "copyPrivateKey":
-				b.WriteString("秘密鍵をコピーするために認証")
-			case "revealOldPassword":
-				b.WriteString("旧パスワードを表示するために認証")
-			case "copyOldPassword":
-				b.WriteString("旧パスワードをコピーするために認証")
-			case "editItem":
-				b.WriteString("アイテムを編集するために認証")
-			case "cloneItem":
-				b.WriteString("アイテムを複製するために認証")
-			case "archiveItem":
-				b.WriteString("アイテムをアーカイブするために認証")
-			case "unarchiveItem":
-				b.WriteString("アーカイブを解除するために認証")
-			case "downloadAttachment":
-				b.WriteString("添付ファイルをダウンロードするために認証")
-			case "exportVault":
-				b.WriteString("保管庫をエクスポートするために認証")
-			case "updateProtectedItem":
-				b.WriteString("保護されたアイテムを更新するために認証")
-			default:
-				b.WriteString("続行するために認証")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("비밀번호 복사를 위해 인증")
-			case "copyTOTP":
-				b.WriteString("인증 코드 복사를 위해 인증")
-			case "revealTOTP":
-				b.WriteString("인증 코드 표시를 위해 인증")
-			case "revealPassword":
-				b.WriteString("비밀번호 표시를 위해 인증")
-			case "revealCardNumber":
-				b.WriteString("카드 번호 표시를 위해 인증")
-			case "copyCardNumber":
-				b.WriteString("카드 번호 복사를 위해 인증")
-			case "revealSecurityCode":
-				b.WriteString("보안 코드 표시를 위해 인증")
-			case "copySecurityCode":
-				b.WriteString("보안 코드 복사를 위해 인증")
-			case "revealSSN":
-				b.WriteString("주민등록번호 표시를 위해 인증")
-			case "copySSN":
-				b.WriteString("주민등록번호 복사를 위해 인증")
-			case "revealField":
-				b.WriteString("사용자 지정 필드 표시를 위해 인증")
-			case "copyField":
-				b.WriteString("사용자 지정 필드 복사를 위해 인증")
-			case "revealPrivateKey":
-				b.WriteString("비공개 키 표시를 위해 인증")
-			case "copyPrivateKey":
-				b.WriteString("비공개 키 복사를 위해 인증")
-			case "revealOldPassword":
-				b.WriteString("이전 비밀번호 표시를 위해 인증")
-			case "copyOldPassword":
-				b.WriteString("이전 비밀번호 복사를 위해 인증")
-			case "editItem":
-				b.WriteString("항목 편집을 위해 인증")
-			case "cloneItem":
-				b.WriteString("항목 복제를 위해 인증")
-			case "archiveItem":
-				b.WriteString("항목 보관을 위해 인증")
-			case "unarchiveItem":
-				b.WriteString("항목 보관 해제를 위해 인증")
-			case "downloadAttachment":
-				b.WriteString("첨부 파일 다운로드를 위해 인증")
-			case "exportVault":
-				b.WriteString("보관함 내보내기를 위해 인증")
-			case "updateProtectedItem":
-				b.WriteString("보호된 항목 업데이트를 위해 인증")
-			default:
-				b.WriteString("계속하려면 인증")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Verificar para copiar a senha")
-			case "copyTOTP":
-				b.WriteString("Verificar para copiar o código de verificação")
-			case "revealTOTP":
-				b.WriteString("Verificar para mostrar o código de verificação")
-			case "revealPassword":
-				b.WriteString("Verificar para mostrar a senha")
-			case "revealCardNumber":
-				b.WriteString("Verificar para mostrar o número do cartão")
-			case "copyCardNumber":
-				b.WriteString("Verificar para copiar o número do cartão")
-			case "revealSecurityCode":
-				b.WriteString("Verificar para mostrar o código de segurança")
-			case "copySecurityCode":
-				b.WriteString("Verificar para copiar o código de segurança")
-			case "revealSSN":
-				b.WriteString("Verificar para mostrar o número de CPF")
-			case "copySSN":
-				b.WriteString("Verificar para copiar o número de CPF")
-			case "revealField":
-				b.WriteString("Verificar para mostrar o campo personalizado")
-			case "copyField":
-				b.WriteString("Verificar para copiar o campo personalizado")
-			case "revealPrivateKey":
-				b.WriteString("Verificar para mostrar a chave privada")
-			case "copyPrivateKey":
-				b.WriteString("Verificar para copiar a chave privada")
-			case "revealOldPassword":
-				b.WriteString("Verificar para mostrar a senha antiga")
-			case "copyOldPassword":
-				b.WriteString("Verificar para copiar a senha antiga")
-			case "editItem":
-				b.WriteString("Verificar para editar o item")
-			case "cloneItem":
-				b.WriteString("Verificar para clonar o item")
-			case "archiveItem":
-				b.WriteString("Verificar para arquivar o item")
-			case "unarchiveItem":
-				b.WriteString("Verificar para desarquivar o item")
-			case "downloadAttachment":
-				b.WriteString("Verificar para baixar o anexo")
-			case "exportVault":
-				b.WriteString("Verificar para exportar seu cofre")
-			case "updateProtectedItem":
-				b.WriteString("Verificar para atualizar um item protegido")
-			default:
-				b.WriteString("Verificar para continuar")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch action {
-			case "copyPassword":
-				b.WriteString("Подтвердите для копирования пароля")
-			case "copyTOTP":
-				b.WriteString("Подтвердите для копирования кода")
-			case "revealTOTP":
-				b.WriteString("Подтвердите для показа кода")
-			case "revealPassword":
-				b.WriteString("Подтвердите для показа пароля")
-			case "revealCardNumber":
-				b.WriteString("Подтвердите для показа номера карты")
-			case "copyCardNumber":
-				b.WriteString("Подтвердите для копирования номера карты")
-			case "revealSecurityCode":
-				b.WriteString("Подтвердите для показа кода безопасности")
-			case "copySecurityCode":
-				b.WriteString("Подтвердите для копирования кода безопасности")
-			case "revealSSN":
-				b.WriteString("Подтвердите для показа номера соц. страхования")
-			case "copySSN":
-				b.WriteString("Подтвердите для копирования номера соц. страхования")
-			case "revealField":
-				b.WriteString("Подтвердите для показа поля")
-			case "copyField":
-				b.WriteString("Подтвердите для копирования поля")
-			case "revealPrivateKey":
-				b.WriteString("Подтвердите для показа приватного ключа")
-			case "copyPrivateKey":
-				b.WriteString("Подтвердите для копирования приватного ключа")
-			case "revealOldPassword":
-				b.WriteString("Подтвердите для показа старого пароля")
-			case "copyOldPassword":
-				b.WriteString("Подтвердите для копирования старого пароля")
-			case "editItem":
-				b.WriteString("Подтвердите для изменения элемента")
-			case "cloneItem":
-				b.WriteString("Подтвердите для клонирования элемента")
-			case "archiveItem":
-				b.WriteString("Подтвердите для архивирования элемента")
-			case "unarchiveItem":
-				b.WriteString("Подтвердите для разархивирования элемента")
-			case "downloadAttachment":
-				b.WriteString("Подтвердите для скачивания вложения")
-			case "exportVault":
-				b.WriteString("Подтвердите для экспорта хранилища")
-			case "updateProtectedItem":
-				b.WriteString("Подтвердите для обновления защищённого элемента")
-			default:
-				b.WriteString("Подтвердите, чтобы продолжить")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -11718,20 +7652,6 @@ func (msgs Messages) DeletePermanentlyMessage(name string) string {
 		switch lang {
 		case "", "en":
 			return "“" + msgs.arg(name) + "” will be permanently deleted and cannot be recovered."
-		case "de":
-			return "„" + name + "“ wird dauerhaft gelöscht und kann nicht wiederhergestellt werden."
-		case "es":
-			return "“" + name + "” se eliminará permanentemente y no podrá recuperarse."
-		case "fr":
-			return "« " + name + " » sera supprimé définitivement et ne pourra pas être récupéré."
-		case "ja":
-			return "「" + name + "」は完全に削除され、元に戻せません。"
-		case "ko":
-			return "“" + name + "” 항목이 영구 삭제되며 복구할 수 없습니다."
-		case "pt-BR":
-			return "“" + name + "” será excluído permanentemente e não poderá ser recuperado."
-		case "ru":
-			return "«" + name + "» будет удалён окончательно без возможности восстановления."
 		case "zh-Hans":
 			return "“" + name + "”将被永久删除，且无法恢复。"
 		case "zh-Hant":
@@ -11805,83 +7725,6 @@ func (msgs Messages) EmptyTrashMessage(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items will be permanently deleted and cannot be recovered.")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag wird dauerhaft gelöscht und kann nicht wiederhergestellt werden.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge werden dauerhaft gelöscht und können nicht wiederhergestellt werden.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento se eliminará permanentemente y no podrá recuperarse.")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos se eliminarán permanentemente y no podrán recuperarse.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément sera supprimé définitivement et ne pourra pas être récupéré.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments seront supprimés définitivement et ne pourront pas être récupérés.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムが完全に削除され、元に戻せません。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목이 영구 삭제되며 복구할 수 없습니다.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item será excluído permanentemente e não poderá ser recuperado.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens serão excluídos permanentemente e não poderão ser recuperados.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент будет удалён окончательно без возможности восстановления.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента будут удалены окончательно без возможности восстановления.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов будут удалены окончательно без возможности восстановления.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента будут удалены окончательно без возможности восстановления.")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -11964,85 +7807,6 @@ func (msgs Messages) TrashReadOnlyKept(count int) string {
 				b.WriteString(" read-only items stayed in Trash.")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" schreibgeschützter Eintrag blieb im Papierkorb.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" schreibgeschützte Einträge blieben im Papierkorb.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento de solo lectura permaneció en la papelera.")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos de solo lectura permanecieron en la papelera.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément en lecture seule est resté dans la corbeille.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments en lecture seule sont restés dans la corbeille.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("読み取り専用のアイテム ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件がごみ箱に残りました。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("읽기 전용 항목 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개가 휴지통에 남아 있습니다.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item somente leitura permaneceu na lixeira.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens somente leitura permaneceram na lixeira.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент только для чтения остался в корзине.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента только для чтения остались в корзине.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов только для чтения остались в корзине.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента только для чтения остались в корзине.")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -12107,85 +7871,6 @@ func (msgs Messages) TrashChangedKept(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items changed on another device and were kept.")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag wurde auf einem anderen Gerät geändert und behalten.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge wurden auf einem anderen Gerät geändert und behalten.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento cambió en otro dispositivo y se conservó.")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos cambiaron en otro dispositivo y se conservaron.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément modifié sur un autre appareil a été conservé.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments modifiés sur un autre appareil ont été conservés.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("別のデバイスで変更されたアイテム ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を保持しました。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("다른 기기에서 변경된 항목 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개가 유지되었습니다.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item foi alterado em outro dispositivo e mantido.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens foram alterados em outro dispositivo e mantidos.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент был изменён на другом устройстве и сохранён.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента были изменены на другом устройстве и сохранены.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов были изменены на другом устройстве и сохранены.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента были изменены на другом устройстве и сохранены.")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -12256,87 +7941,6 @@ func (msgs Messages) TrashPartlyDeleted(count int) string {
 				b.WriteString(" items")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag gelöscht")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge gelöscht")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento eliminado")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos eliminados")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément supprimé")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments supprimés")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムを削除しました")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목 삭제됨")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item excluído")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens excluídos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Удалён ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент")
-			case i18n.Few:
-				b.WriteString("Удалено ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			case i18n.Many:
-				b.WriteString("Удалено ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов")
-			default:
-				b.WriteString("Удалено ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -12400,20 +8004,6 @@ func (msgs Messages) TrashSomeNotDeleted(reason string) string {
 		switch lang {
 		case "", "en":
 			return "Some items could not be deleted: " + msgs.arg(reason)
-		case "de":
-			return "Einige Einträge konnten nicht gelöscht werden: " + reason
-		case "es":
-			return "No se pudieron eliminar algunos elementos: " + reason
-		case "fr":
-			return "Certains éléments n’ont pas pu être supprimés : " + reason
-		case "ja":
-			return "一部のアイテムを削除できませんでした：" + reason
-		case "ko":
-			return "일부 항목을 삭제할 수 없습니다: " + reason
-		case "pt-BR":
-			return "Alguns itens não puderam ser excluídos: " + reason
-		case "ru":
-			return "Часть элементов не удалось удалить: " + reason
 		case "zh-Hans":
 			return "部分项目无法删除：" + reason
 		case "zh-Hant":
@@ -12475,20 +8065,6 @@ func (msgs Messages) CloneName(name string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(name) + " (Copy)"
-		case "de":
-			return name + " (Kopie)"
-		case "es":
-			return name + " (Copia)"
-		case "fr":
-			return name + " (Copie)"
-		case "ja":
-			return name + "（コピー）"
-		case "ko":
-			return name + " (복사본)"
-		case "pt-BR":
-			return name + " (Cópia)"
-		case "ru":
-			return name + " (копия)"
 		case "zh-Hans":
 			return name + "（副本）"
 		case "zh-Hant":
@@ -12571,20 +8147,6 @@ func (msgs Messages) DeleteFolderMessage(name string) string {
 		switch lang {
 		case "", "en":
 			return "Items inside “" + msgs.arg(name) + "” will be moved to No Folder."
-		case "de":
-			return "Einträge in „" + name + "“ werden nach „Kein Ordner“ verschoben."
-		case "es":
-			return "Los elementos dentro de “" + name + "” se moverán a “Sin carpeta”."
-		case "fr":
-			return "Les éléments de « " + name + " » seront déplacés dans « Aucun dossier »."
-		case "ja":
-			return "「" + name + "」内のアイテムは「フォルダーなし」に移動されます。"
-		case "ko":
-			return "“" + name + "” 안의 항목은 “폴더 없음”으로 이동됩니다."
-		case "pt-BR":
-			return "Os itens dentro de “" + name + "” serão movidos para “Sem pasta”."
-		case "ru":
-			return "Элементы из «" + name + "» будут перемещены в «Без папки»."
 		case "zh-Hans":
 			return "“" + name + "”中的项目将被移至“无文件夹”。"
 		case "zh-Hant":
@@ -12699,167 +8261,6 @@ func (msgs Messages) NewItemOfType(kind string) string {
 				b.WriteString("New Item")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Neue Zugangsdaten")
-			case "secureNote":
-				b.WriteString("Neue sichere Notiz")
-			case "card":
-				b.WriteString("Neue Karte")
-			case "identity":
-				b.WriteString("Neue Identität")
-			case "sshKey":
-				b.WriteString("Neuer SSH-Schlüssel")
-			case "bankAccount":
-				b.WriteString("Neues Bankkonto")
-			case "driversLicense":
-				b.WriteString("Neuer Führerschein")
-			case "passport":
-				b.WriteString("Neuer Reisepass")
-			default:
-				b.WriteString("Neuer Eintrag")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Nueva entrada")
-			case "secureNote":
-				b.WriteString("Nueva nota segura")
-			case "card":
-				b.WriteString("Nueva tarjeta")
-			case "identity":
-				b.WriteString("Nueva identidad")
-			case "sshKey":
-				b.WriteString("Nueva clave SSH")
-			case "bankAccount":
-				b.WriteString("Nueva cuenta bancaria")
-			case "driversLicense":
-				b.WriteString("Nueva licencia de conducir")
-			case "passport":
-				b.WriteString("Nuevo pasaporte")
-			default:
-				b.WriteString("Nuevo elemento")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Nouvel identifiant")
-			case "secureNote":
-				b.WriteString("Nouvelle note sécurisée")
-			case "card":
-				b.WriteString("Nouvelle carte")
-			case "identity":
-				b.WriteString("Nouvelle identité")
-			case "sshKey":
-				b.WriteString("Nouvelle clé SSH")
-			case "bankAccount":
-				b.WriteString("Nouveau compte bancaire")
-			case "driversLicense":
-				b.WriteString("Nouveau permis de conduire")
-			case "passport":
-				b.WriteString("Nouveau passeport")
-			default:
-				b.WriteString("Nouvel élément")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("新規ログイン")
-			case "secureNote":
-				b.WriteString("新規セキュアメモ")
-			case "card":
-				b.WriteString("新規カード")
-			case "identity":
-				b.WriteString("新規 ID")
-			case "sshKey":
-				b.WriteString("新規 SSH キー")
-			case "bankAccount":
-				b.WriteString("新規銀行口座")
-			case "driversLicense":
-				b.WriteString("新規運転免許証")
-			case "passport":
-				b.WriteString("新規パスポート")
-			default:
-				b.WriteString("新規アイテム")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("새 로그인")
-			case "secureNote":
-				b.WriteString("새 보안 메모")
-			case "card":
-				b.WriteString("새 카드")
-			case "identity":
-				b.WriteString("새 신원")
-			case "sshKey":
-				b.WriteString("새 SSH 키")
-			case "bankAccount":
-				b.WriteString("새 은행 계좌")
-			case "driversLicense":
-				b.WriteString("새 운전면허증")
-			case "passport":
-				b.WriteString("새 여권")
-			default:
-				b.WriteString("새 항목")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Nova credencial")
-			case "secureNote":
-				b.WriteString("Nova anotação segura")
-			case "card":
-				b.WriteString("Novo cartão")
-			case "identity":
-				b.WriteString("Nova identidade")
-			case "sshKey":
-				b.WriteString("Nova chave SSH")
-			case "bankAccount":
-				b.WriteString("Nova conta bancária")
-			case "driversLicense":
-				b.WriteString("Nova carteira de motorista")
-			case "passport":
-				b.WriteString("Novo passaporte")
-			default:
-				b.WriteString("Novo item")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Новый логин")
-			case "secureNote":
-				b.WriteString("Новая заметка")
-			case "card":
-				b.WriteString("Новая карта")
-			case "identity":
-				b.WriteString("Новые личные данные")
-			case "sshKey":
-				b.WriteString("Новый ключ SSH")
-			case "bankAccount":
-				b.WriteString("Новый банковский счёт")
-			case "driversLicense":
-				b.WriteString("Новое водительское удостоверение")
-			case "passport":
-				b.WriteString("Новый паспорт")
-			default:
-				b.WriteString("Новый элемент")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch kind {
@@ -12968,167 +8369,6 @@ func (msgs Messages) EditItemOfType(kind string) string {
 				b.WriteString("Edit Passport")
 			default:
 				b.WriteString("Edit Item")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Zugangsdaten bearbeiten")
-			case "secureNote":
-				b.WriteString("Sichere Notiz bearbeiten")
-			case "card":
-				b.WriteString("Karte bearbeiten")
-			case "identity":
-				b.WriteString("Identität bearbeiten")
-			case "sshKey":
-				b.WriteString("SSH-Schlüssel bearbeiten")
-			case "bankAccount":
-				b.WriteString("Bankkonto bearbeiten")
-			case "driversLicense":
-				b.WriteString("Führerschein bearbeiten")
-			case "passport":
-				b.WriteString("Reisepass bearbeiten")
-			default:
-				b.WriteString("Eintrag bearbeiten")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Editar entrada")
-			case "secureNote":
-				b.WriteString("Editar nota segura")
-			case "card":
-				b.WriteString("Editar tarjeta")
-			case "identity":
-				b.WriteString("Editar identidad")
-			case "sshKey":
-				b.WriteString("Editar clave SSH")
-			case "bankAccount":
-				b.WriteString("Editar cuenta bancaria")
-			case "driversLicense":
-				b.WriteString("Editar licencia de conducir")
-			case "passport":
-				b.WriteString("Editar pasaporte")
-			default:
-				b.WriteString("Editar elemento")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Modifier l’identifiant")
-			case "secureNote":
-				b.WriteString("Modifier la note sécurisée")
-			case "card":
-				b.WriteString("Modifier la carte")
-			case "identity":
-				b.WriteString("Modifier l’identité")
-			case "sshKey":
-				b.WriteString("Modifier la clé SSH")
-			case "bankAccount":
-				b.WriteString("Modifier le compte bancaire")
-			case "driversLicense":
-				b.WriteString("Modifier le permis de conduire")
-			case "passport":
-				b.WriteString("Modifier le passeport")
-			default:
-				b.WriteString("Modifier l’élément")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("ログインを編集")
-			case "secureNote":
-				b.WriteString("セキュアメモを編集")
-			case "card":
-				b.WriteString("カードを編集")
-			case "identity":
-				b.WriteString("ID を編集")
-			case "sshKey":
-				b.WriteString("SSH キーを編集")
-			case "bankAccount":
-				b.WriteString("銀行口座を編集")
-			case "driversLicense":
-				b.WriteString("運転免許証を編集")
-			case "passport":
-				b.WriteString("パスポートを編集")
-			default:
-				b.WriteString("アイテムを編集")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("로그인 편집")
-			case "secureNote":
-				b.WriteString("보안 메모 편집")
-			case "card":
-				b.WriteString("카드 편집")
-			case "identity":
-				b.WriteString("신원 편집")
-			case "sshKey":
-				b.WriteString("SSH 키 편집")
-			case "bankAccount":
-				b.WriteString("은행 계좌 편집")
-			case "driversLicense":
-				b.WriteString("운전면허증 편집")
-			case "passport":
-				b.WriteString("여권 편집")
-			default:
-				b.WriteString("항목 편집")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Editar credencial")
-			case "secureNote":
-				b.WriteString("Editar anotação segura")
-			case "card":
-				b.WriteString("Editar cartão")
-			case "identity":
-				b.WriteString("Editar identidade")
-			case "sshKey":
-				b.WriteString("Editar chave SSH")
-			case "bankAccount":
-				b.WriteString("Editar conta bancária")
-			case "driversLicense":
-				b.WriteString("Editar carteira de motorista")
-			case "passport":
-				b.WriteString("Editar passaporte")
-			default:
-				b.WriteString("Editar item")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch kind {
-			case "login":
-				b.WriteString("Изменить логин")
-			case "secureNote":
-				b.WriteString("Изменить заметку")
-			case "card":
-				b.WriteString("Изменить карту")
-			case "identity":
-				b.WriteString("Изменить личные данные")
-			case "sshKey":
-				b.WriteString("Изменить ключ SSH")
-			case "bankAccount":
-				b.WriteString("Изменить банковский счёт")
-			case "driversLicense":
-				b.WriteString("Изменить водительское удостоверение")
-			case "passport":
-				b.WriteString("Изменить паспорт")
-			default:
-				b.WriteString("Изменить элемент")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -13467,20 +8707,6 @@ func (msgs Messages) SshKeyGenerateFailed(reason string) string {
 		switch lang {
 		case "", "en":
 			return "Could not generate SSH key: " + msgs.arg(reason)
-		case "de":
-			return "SSH-Schlüssel konnte nicht erzeugt werden: " + reason
-		case "es":
-			return "No se pudo generar la clave SSH: " + reason
-		case "fr":
-			return "Impossible de générer la clé SSH : " + reason
-		case "ja":
-			return "SSH キーを生成できませんでした：" + reason
-		case "ko":
-			return "SSH 키를 생성할 수 없습니다: " + reason
-		case "pt-BR":
-			return "Não foi possível gerar a chave SSH: " + reason
-		case "ru":
-			return "Не удалось создать ключ SSH: " + reason
 		case "zh-Hans":
 			return "无法生成 SSH 密钥：" + reason
 		case "zh-Hant":
@@ -13611,20 +8837,6 @@ func (msgs Messages) PasskeySiteCreated(site string, date time.Time) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(site) + " · Created " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle}))
-		case "de":
-			return site + " · Erstellt am " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "es":
-			return site + " · Creada el " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "fr":
-			return site + " · Créée le " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ja":
-			return site + " · " + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " に作成"
-		case "ko":
-			return site + " · " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " 생성"
-		case "pt-BR":
-			return site + " · Criada em " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ru":
-			return site + " · Создан " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hans":
 			return site + " · 创建于 " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hant":
@@ -13670,20 +8882,6 @@ func (msgs Messages) PasskeyCreated(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return "Created " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle}))
-		case "de":
-			return "Erstellt am " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "es":
-			return "Creada el " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "fr":
-			return "Créée le " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ja":
-			return i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " に作成"
-		case "ko":
-			return i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " 생성"
-		case "pt-BR":
-			return "Criada em " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle})
-		case "ru":
-			return "Создан " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hans":
 			return "创建于 " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle})
 		case "zh-Hant":
@@ -13761,20 +8959,6 @@ func (msgs Messages) DownloadFile(file string) string {
 		switch lang {
 		case "", "en":
 			return "Download " + msgs.arg(file)
-		case "de":
-			return file + " herunterladen"
-		case "es":
-			return "Descargar " + file
-		case "fr":
-			return "Télécharger " + file
-		case "ja":
-			return file + " をダウンロード"
-		case "ko":
-			return file + " 다운로드"
-		case "pt-BR":
-			return "Baixar " + file
-		case "ru":
-			return "Скачать " + file
 		case "zh-Hans":
 			return "下载 " + file
 		case "zh-Hant":
@@ -13822,20 +9006,6 @@ func (msgs Messages) DeleteFile(file string) string {
 		switch lang {
 		case "", "en":
 			return "Delete " + msgs.arg(file)
-		case "de":
-			return file + " löschen"
-		case "es":
-			return "Eliminar " + file
-		case "fr":
-			return "Supprimer " + file
-		case "ja":
-			return file + " を削除"
-		case "ko":
-			return file + " 삭제"
-		case "pt-BR":
-			return "Excluir " + file
-		case "ru":
-			return "Удалить " + file
 		case "zh-Hans":
 			return "删除 " + file
 		case "zh-Hant":
@@ -13939,20 +9109,6 @@ func (msgs Messages) DeleteAttachmentMessage(file string) string {
 		switch lang {
 		case "", "en":
 			return "“" + msgs.arg(file) + "” will be permanently deleted."
-		case "de":
-			return "„" + file + "“ wird dauerhaft gelöscht."
-		case "es":
-			return "“" + file + "” se eliminará permanentemente."
-		case "fr":
-			return "« " + file + " » sera supprimé définitivement."
-		case "ja":
-			return "「" + file + "」は完全に削除されます。"
-		case "ko":
-			return "“" + file + "” 파일이 영구 삭제됩니다."
-		case "pt-BR":
-			return "“" + file + "” será excluído permanentemente."
-		case "ru":
-			return "«" + file + "» будет удалён окончательно."
 		case "zh-Hans":
 			return "“" + file + "”将被永久删除。"
 		case "zh-Hant":
@@ -14007,20 +9163,6 @@ func (msgs Messages) Bytes(count int) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatInteger("en", float64(count))) + " B"
-		case "de":
-			return i18n.FormatInteger("de", float64(count)) + " B"
-		case "es":
-			return i18n.FormatInteger("es", float64(count)) + " B"
-		case "fr":
-			return i18n.FormatInteger("fr", float64(count)) + " B"
-		case "ja":
-			return i18n.FormatInteger("ja", float64(count)) + " B"
-		case "ko":
-			return i18n.FormatInteger("ko", float64(count)) + " B"
-		case "pt-BR":
-			return i18n.FormatInteger("pt-BR", float64(count)) + " B"
-		case "ru":
-			return i18n.FormatInteger("ru", float64(count)) + " B"
 		case "zh-Hans":
 			return i18n.FormatInteger("zh-Hans", float64(count)) + " B"
 		case "zh-Hant":
@@ -14068,20 +9210,6 @@ func (msgs Messages) Kilobytes(size float64) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatNumberSkeleton("en", size, ".0")) + " KB"
-		case "de":
-			return i18n.FormatNumberSkeleton("de", size, ".0") + " KB"
-		case "es":
-			return i18n.FormatNumberSkeleton("es", size, ".0") + " KB"
-		case "fr":
-			return i18n.FormatNumberSkeleton("fr", size, ".0") + " KB"
-		case "ja":
-			return i18n.FormatNumberSkeleton("ja", size, ".0") + " KB"
-		case "ko":
-			return i18n.FormatNumberSkeleton("ko", size, ".0") + " KB"
-		case "pt-BR":
-			return i18n.FormatNumberSkeleton("pt-BR", size, ".0") + " KB"
-		case "ru":
-			return i18n.FormatNumberSkeleton("ru", size, ".0") + " KB"
 		case "zh-Hans":
 			return i18n.FormatNumberSkeleton("zh-Hans", size, ".0") + " KB"
 		case "zh-Hant":
@@ -14129,20 +9257,6 @@ func (msgs Messages) Megabytes(size float64) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatNumberSkeleton("en", size, ".0")) + " MB"
-		case "de":
-			return i18n.FormatNumberSkeleton("de", size, ".0") + " MB"
-		case "es":
-			return i18n.FormatNumberSkeleton("es", size, ".0") + " MB"
-		case "fr":
-			return i18n.FormatNumberSkeleton("fr", size, ".0") + " MB"
-		case "ja":
-			return i18n.FormatNumberSkeleton("ja", size, ".0") + " MB"
-		case "ko":
-			return i18n.FormatNumberSkeleton("ko", size, ".0") + " MB"
-		case "pt-BR":
-			return i18n.FormatNumberSkeleton("pt-BR", size, ".0") + " MB"
-		case "ru":
-			return i18n.FormatNumberSkeleton("ru", size, ".0") + " MB"
 		case "zh-Hans":
 			return i18n.FormatNumberSkeleton("zh-Hans", size, ".0") + " MB"
 		case "zh-Hant":
@@ -14190,20 +9304,6 @@ func (msgs Messages) Gigabytes(size float64) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatNumberSkeleton("en", size, ".0")) + " GB"
-		case "de":
-			return i18n.FormatNumberSkeleton("de", size, ".0") + " GB"
-		case "es":
-			return i18n.FormatNumberSkeleton("es", size, ".0") + " GB"
-		case "fr":
-			return i18n.FormatNumberSkeleton("fr", size, ".0") + " GB"
-		case "ja":
-			return i18n.FormatNumberSkeleton("ja", size, ".0") + " GB"
-		case "ko":
-			return i18n.FormatNumberSkeleton("ko", size, ".0") + " GB"
-		case "pt-BR":
-			return i18n.FormatNumberSkeleton("pt-BR", size, ".0") + " GB"
-		case "ru":
-			return i18n.FormatNumberSkeleton("ru", size, ".0") + " GB"
 		case "zh-Hans":
 			return i18n.FormatNumberSkeleton("zh-Hans", size, ".0") + " GB"
 		case "zh-Hant":
@@ -14251,20 +9351,6 @@ func (msgs Messages) Terabytes(size float64) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatNumberSkeleton("en", size, ".0")) + " TB"
-		case "de":
-			return i18n.FormatNumberSkeleton("de", size, ".0") + " TB"
-		case "es":
-			return i18n.FormatNumberSkeleton("es", size, ".0") + " TB"
-		case "fr":
-			return i18n.FormatNumberSkeleton("fr", size, ".0") + " TB"
-		case "ja":
-			return i18n.FormatNumberSkeleton("ja", size, ".0") + " TB"
-		case "ko":
-			return i18n.FormatNumberSkeleton("ko", size, ".0") + " TB"
-		case "pt-BR":
-			return i18n.FormatNumberSkeleton("pt-BR", size, ".0") + " TB"
-		case "ru":
-			return i18n.FormatNumberSkeleton("ru", size, ".0") + " TB"
 		case "zh-Hans":
 			return i18n.FormatNumberSkeleton("zh-Hans", size, ".0") + " TB"
 		case "zh-Hant":
@@ -14373,97 +9459,6 @@ func (msgs Messages) EntropyBits(bits int) string {
 				b.WriteString("≈ ")
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(bits))))
 				b.WriteString(" bits of entropy")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(bits)) {
-			case i18n.One:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("de", float64(bits)))
-				b.WriteString(" Bit Entropie")
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("de", float64(bits)))
-				b.WriteString(" Bit Entropie")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(bits)) {
-			case i18n.One:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("es", float64(bits)))
-				b.WriteString(" bit de entropía")
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("es", float64(bits)))
-				b.WriteString(" bits de entropía")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(bits)) {
-			case i18n.One:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("fr", float64(bits)))
-				b.WriteString(" bit d’entropie")
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("fr", float64(bits)))
-				b.WriteString(" bits d’entropie")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(bits)) {
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ja", float64(bits)))
-				b.WriteString(" ビットのエントロピー")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(bits)) {
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ko", float64(bits)))
-				b.WriteString("비트 엔트로피")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(bits)) {
-			case i18n.One:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(bits)))
-				b.WriteString(" bit de entropia")
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(bits)))
-				b.WriteString(" bits de entropia")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(bits)) {
-			case i18n.One:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ru", float64(bits)))
-				b.WriteString(" бит энтропии")
-			case i18n.Few:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ru", float64(bits)))
-				b.WriteString(" бита энтропии")
-			case i18n.Many:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ru", float64(bits)))
-				b.WriteString(" бит энтропии")
-			default:
-				b.WriteString("≈ ")
-				b.WriteString(i18n.FormatNumber("ru", float64(bits)))
-				b.WriteString(" бита энтропии")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -14842,20 +9837,6 @@ func (msgs Messages) OpenItem(name string) string {
 		switch lang {
 		case "", "en":
 			return "Open " + msgs.arg(name)
-		case "de":
-			return name + " öffnen"
-		case "es":
-			return "Abrir " + name
-		case "fr":
-			return "Ouvrir " + name
-		case "ja":
-			return name + " を開く"
-		case "ko":
-			return name + " 열기"
-		case "pt-BR":
-			return "Abrir " + name
-		case "ru":
-			return "Открыть " + name
 		case "zh-Hans":
 			return "打开 " + name
 		case "zh-Hant":
@@ -14910,95 +9891,6 @@ func (msgs Messages) UsedInItems(count int) string {
 				b.WriteString("Used in ")
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("In ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag verwendet")
-			default:
-				b.WriteString("In ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträgen verwendet")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Usada en ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento")
-			default:
-				b.WriteString("Usada en ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Utilisé dans ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément")
-			default:
-				b.WriteString("Utilisé dans ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムで使用")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목에서 사용")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Usada em ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item")
-			default:
-				b.WriteString("Usada em ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Используется в ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементе")
-			case i18n.Few:
-				b.WriteString("Используется в ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементах")
-			case i18n.Many:
-				b.WriteString("Используется в ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементах")
-			default:
-				b.WriteString("Используется в ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементах")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -15076,95 +9968,6 @@ func (msgs Messages) WeakShort(count int) string {
 				b.WriteString("Shorter than ")
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" characters")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("Kürzer als ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Zeichen")
-			default:
-				b.WriteString("Kürzer als ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Zeichen")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Menos de ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" carácter")
-			default:
-				b.WriteString("Menos de ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" caracteres")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Moins de ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" caractère")
-			default:
-				b.WriteString("Moins de ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" caractères")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 文字未満")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("자 미만")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Menos de ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" caractere")
-			default:
-				b.WriteString("Menos de ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" caracteres")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Короче ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символа")
-			case i18n.Few:
-				b.WriteString("Короче ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символов")
-			case i18n.Many:
-				b.WriteString("Короче ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символов")
-			default:
-				b.WriteString("Короче ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символов")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -15249,20 +10052,6 @@ func (msgs Messages) CardExpired(expiry string) string {
 		switch lang {
 		case "", "en":
 			return "Expired " + msgs.arg(expiry)
-		case "de":
-			return "Abgelaufen " + expiry
-		case "es":
-			return "Caducada " + expiry
-		case "fr":
-			return "Expirée " + expiry
-		case "ja":
-			return expiry + " に期限切れ"
-		case "ko":
-			return expiry + " 만료됨"
-		case "pt-BR":
-			return "Vencido " + expiry
-		case "ru":
-			return "Истекла " + expiry
 		case "zh-Hans":
 			return "已于 " + expiry + " 过期"
 		case "zh-Hant":
@@ -15310,20 +10099,6 @@ func (msgs Messages) CardExpires(expiry string) string {
 		switch lang {
 		case "", "en":
 			return "Expires " + msgs.arg(expiry)
-		case "de":
-			return "Läuft ab " + expiry
-		case "es":
-			return "Caduca " + expiry
-		case "fr":
-			return "Expire " + expiry
-		case "ja":
-			return expiry + " に期限切れ予定"
-		case "ko":
-			return expiry + " 만료 예정"
-		case "pt-BR":
-			return "Vence " + expiry
-		case "ru":
-			return "Истекает " + expiry
 		case "zh-Hans":
 			return "将于 " + expiry + " 过期"
 		case "zh-Hant":
@@ -15442,95 +10217,6 @@ func (msgs Messages) BackupPasswordTooShort(count int) string {
 				b.WriteString(" characters.")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mindestens ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Zeichen verwenden.")
-			default:
-				b.WriteString("Mindestens ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Zeichen verwenden.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Usa al menos ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" carácter.")
-			default:
-				b.WriteString("Usa al menos ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" caracteres.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Utilisez au moins ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" caractère.")
-			default:
-				b.WriteString("Utilisez au moins ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" caractères.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 文字以上で入力してください。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("자 이상 입력하세요.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Use pelo menos ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" caractere.")
-			default:
-				b.WriteString("Use pelo menos ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" caracteres.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Минимум ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символ.")
-			case i18n.Few:
-				b.WriteString("Минимум ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символа.")
-			case i18n.Many:
-				b.WriteString("Минимум ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символов.")
-			default:
-				b.WriteString("Минимум ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" символа.")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -15604,85 +10290,6 @@ func (msgs Messages) BackupIncomplete(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" personal items are in a format GoVault cannot read, so the backup would be incomplete. Export from the Bitwarden web vault instead.")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" persönlicher Eintrag hat ein Format, das GoVault nicht lesen kann, sodass das Backup unvollständig wäre. Exportiere stattdessen aus dem Bitwarden-Web-Tresor.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" persönliche Einträge haben ein Format, das GoVault nicht lesen kann, sodass das Backup unvollständig wäre. Exportiere stattdessen aus dem Bitwarden-Web-Tresor.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento personal tiene un formato que GoVault no puede leer, por lo que la copia estaría incompleta. Exporta desde la caja fuerte web de Bitwarden.")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos personales tienen un formato que GoVault no puede leer, por lo que la copia estaría incompleta. Exporta desde la caja fuerte web de Bitwarden.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément personnel utilise un format que GoVault ne peut pas lire ; la sauvegarde serait incomplète. Exportez plutôt depuis le coffre web Bitwarden.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments personnels utilisent un format que GoVault ne peut pas lire ; la sauvegarde serait incomplète. Exportez plutôt depuis le coffre web Bitwarden.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("GoVault で読み取れない形式の個人アイテムが ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件あるため、バックアップが不完全になります。代わりに Bitwarden のウェブ保管庫からエクスポートしてください。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("GoVault가 읽을 수 없는 형식의 개인 항목이 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 있어 백업이 불완전합니다. 대신 Bitwarden 웹 보관함에서 내보내세요.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item pessoal está em um formato que o GoVault não consegue ler, então o backup ficaria incompleto. Exporte pelo cofre web do Bitwarden.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens pessoais estão em um formato que o GoVault não consegue ler, então o backup ficaria incompleto. Exporte pelo cofre web do Bitwarden.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" личный элемент имеет формат, который GoVault не может прочитать, поэтому копия будет неполной. Экспортируйте через веб-хранилище Bitwarden.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" личных элемента имеют формат, который GoVault не может прочитать, поэтому копия будет неполной. Экспортируйте через веб-хранилище Bitwarden.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" личных элементов имеют формат, который GoVault не может прочитать, поэтому копия будет неполной. Экспортируйте через веб-хранилище Bitwarden.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" личного элемента имеют формат, который GoVault не может прочитать, поэтому копия будет неполной. Экспортируйте через веб-хранилище Bitwarden.")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -15790,20 +10397,6 @@ func (msgs Messages) BackupFileTooLarge(size int) string {
 		switch lang {
 		case "", "en":
 			return "The file is larger than " + msgs.arg(i18n.FormatInteger("en", float64(size))) + " MiB."
-		case "de":
-			return "Die Datei ist größer als " + i18n.FormatInteger("de", float64(size)) + " MiB."
-		case "es":
-			return "El archivo supera los " + i18n.FormatInteger("es", float64(size)) + " MiB."
-		case "fr":
-			return "Le fichier dépasse " + i18n.FormatInteger("fr", float64(size)) + " MiB."
-		case "ja":
-			return "ファイルサイズが " + i18n.FormatInteger("ja", float64(size)) + " MiB を超えています。"
-		case "ko":
-			return "파일 크기가 " + i18n.FormatInteger("ko", float64(size)) + " MiB를 초과합니다."
-		case "pt-BR":
-			return "O arquivo é maior que " + i18n.FormatInteger("pt-BR", float64(size)) + " MiB."
-		case "ru":
-			return "Размер файла превышает " + i18n.FormatInteger("ru", float64(size)) + " MiB."
 		case "zh-Hans":
 			return "文件大小超过 " + i18n.FormatInteger("zh-Hans", float64(size)) + " MiB。"
 		case "zh-Hant":
@@ -15886,20 +10479,6 @@ func (msgs Messages) ImportResult(created int, updated int) string {
 		switch lang {
 		case "", "en":
 			return "Imported: " + msgs.arg(i18n.FormatInteger("en", float64(created))) + " created, " + msgs.arg(i18n.FormatInteger("en", float64(updated))) + " updated"
-		case "de":
-			return "Importiert: " + i18n.FormatInteger("de", float64(created)) + " erstellt, " + i18n.FormatInteger("de", float64(updated)) + " aktualisiert"
-		case "es":
-			return "Importado: " + i18n.FormatInteger("es", float64(created)) + " creados, " + i18n.FormatInteger("es", float64(updated)) + " actualizados"
-		case "fr":
-			return "Importé : " + i18n.FormatInteger("fr", float64(created)) + " créés, " + i18n.FormatInteger("fr", float64(updated)) + " mis à jour"
-		case "ja":
-			return "インポート完了：新規 " + i18n.FormatInteger("ja", float64(created)) + " 件、更新 " + i18n.FormatInteger("ja", float64(updated)) + " 件"
-		case "ko":
-			return "가져오기 완료: " + i18n.FormatInteger("ko", float64(created)) + "개 생성, " + i18n.FormatInteger("ko", float64(updated)) + "개 업데이트"
-		case "pt-BR":
-			return "Importado: " + i18n.FormatInteger("pt-BR", float64(created)) + " criados, " + i18n.FormatInteger("pt-BR", float64(updated)) + " atualizados"
-		case "ru":
-			return "Импортировано: создано " + i18n.FormatInteger("ru", float64(created)) + ", обновлено " + i18n.FormatInteger("ru", float64(updated))
 		case "zh-Hans":
 			return "导入完成：新建 " + i18n.FormatInteger("zh-Hans", float64(created)) + " 个，更新 " + i18n.FormatInteger("zh-Hans", float64(updated)) + " 个"
 		case "zh-Hant":
@@ -15958,101 +10537,6 @@ func (msgs Messages) ImportSomeFailed(count int, reason string) string {
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items failed: ")
 				b.WriteString(msgs.arg(reason))
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag fehlgeschlagen: ")
-				b.WriteString(reason)
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge fehlgeschlagen: ")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento falló: ")
-				b.WriteString(reason)
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos fallaron: ")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément en échec : ")
-				b.WriteString(reason)
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments en échec : ")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件失敗：")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목 실패: ")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item falhou: ")
-				b.WriteString(reason)
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens falharam: ")
-				b.WriteString(reason)
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Ошибка у ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента: ")
-				b.WriteString(reason)
-			case i18n.Few:
-				b.WriteString("Ошибка у ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов: ")
-				b.WriteString(reason)
-			case i18n.Many:
-				b.WriteString("Ошибка у ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов: ")
-				b.WriteString(reason)
-			default:
-				b.WriteString("Ошибка у ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента: ")
-				b.WriteString(reason)
 			}
 			return b.String()
 		case "zh-Hans":
@@ -16114,20 +10598,6 @@ func (msgs Messages) ImportSkipped(count int) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatInteger("en", float64(count))) + " skipped"
-		case "de":
-			return i18n.FormatInteger("de", float64(count)) + " übersprungen"
-		case "es":
-			return i18n.FormatInteger("es", float64(count)) + " omitidos"
-		case "fr":
-			return i18n.FormatInteger("fr", float64(count)) + " ignorés"
-		case "ja":
-			return i18n.FormatInteger("ja", float64(count)) + " 件スキップ"
-		case "ko":
-			return i18n.FormatInteger("ko", float64(count)) + "개 건너뜀"
-		case "pt-BR":
-			return i18n.FormatInteger("pt-BR", float64(count)) + " ignorados"
-		case "ru":
-			return "пропущено: " + i18n.FormatInteger("ru", float64(count))
 		case "zh-Hans":
 			return "已跳过 " + i18n.FormatInteger("zh-Hans", float64(count)) + " 个"
 		case "zh-Hant":
@@ -16234,20 +10704,6 @@ func (msgs Messages) ImportSummary(file string, added int, changed int, identica
 		switch lang {
 		case "", "en":
 			return msgs.arg(file) + " · " + msgs.arg(i18n.FormatInteger("en", float64(added))) + " new, " + msgs.arg(i18n.FormatInteger("en", float64(changed))) + " changed, " + msgs.arg(i18n.FormatInteger("en", float64(identical))) + " identical. Nothing changes until you apply."
-		case "de":
-			return file + " · " + i18n.FormatInteger("de", float64(added)) + " neu, " + i18n.FormatInteger("de", float64(changed)) + " geändert, " + i18n.FormatInteger("de", float64(identical)) + " identisch. Nichts wird geändert, bis du anwendest."
-		case "es":
-			return file + " · " + i18n.FormatInteger("es", float64(added)) + " nuevos, " + i18n.FormatInteger("es", float64(changed)) + " cambiados, " + i18n.FormatInteger("es", float64(identical)) + " idénticos. Nada cambia hasta que apliques."
-		case "fr":
-			return file + " · " + i18n.FormatInteger("fr", float64(added)) + " nouveaux, " + i18n.FormatInteger("fr", float64(changed)) + " modifiés, " + i18n.FormatInteger("fr", float64(identical)) + " identiques. Rien ne change tant que vous n’appliquez pas."
-		case "ja":
-			return file + " · 新規 " + i18n.FormatInteger("ja", float64(added)) + " 件、変更 " + i18n.FormatInteger("ja", float64(changed)) + " 件、同一 " + i18n.FormatInteger("ja", float64(identical)) + " 件。適用するまで何も変更されません。"
-		case "ko":
-			return file + " · 새로 추가 " + i18n.FormatInteger("ko", float64(added)) + "개, 변경 " + i18n.FormatInteger("ko", float64(changed)) + "개, 동일 " + i18n.FormatInteger("ko", float64(identical)) + "개. 적용하기 전까지는 아무것도 변경되지 않습니다."
-		case "pt-BR":
-			return file + " · " + i18n.FormatInteger("pt-BR", float64(added)) + " novos, " + i18n.FormatInteger("pt-BR", float64(changed)) + " alterados, " + i18n.FormatInteger("pt-BR", float64(identical)) + " idênticos. Nada muda até você aplicar."
-		case "ru":
-			return file + " · новых: " + i18n.FormatInteger("ru", float64(added)) + ", изменено: " + i18n.FormatInteger("ru", float64(changed)) + ", совпадает: " + i18n.FormatInteger("ru", float64(identical)) + ". Изменения применятся только после подтверждения."
 		case "zh-Hans":
 			return file + " · " + i18n.FormatInteger("zh-Hans", float64(added)) + " 个新增，" + i18n.FormatInteger("zh-Hans", float64(changed)) + " 个有变更，" + i18n.FormatInteger("zh-Hans", float64(identical)) + " 个相同。在你应用之前不会更改任何内容。"
 		case "zh-Hant":
@@ -16330,20 +10786,6 @@ func (msgs Messages) ImportGroupChanged(count int) string {
 		switch lang {
 		case "", "en":
 			return "Changed (" + msgs.arg(i18n.FormatInteger("en", float64(count))) + ")"
-		case "de":
-			return "Geändert (" + i18n.FormatInteger("de", float64(count)) + ")"
-		case "es":
-			return "Cambiados (" + i18n.FormatInteger("es", float64(count)) + ")"
-		case "fr":
-			return "Modifiés (" + i18n.FormatInteger("fr", float64(count)) + ")"
-		case "ja":
-			return "変更あり（" + i18n.FormatInteger("ja", float64(count)) + "）"
-		case "ko":
-			return "변경됨 (" + i18n.FormatInteger("ko", float64(count)) + ")"
-		case "pt-BR":
-			return "Alterados (" + i18n.FormatInteger("pt-BR", float64(count)) + ")"
-		case "ru":
-			return "Изменённые (" + i18n.FormatInteger("ru", float64(count)) + ")"
 		case "zh-Hans":
 			return "有变更（" + i18n.FormatInteger("zh-Hans", float64(count)) + "）"
 		case "zh-Hant":
@@ -16391,20 +10833,6 @@ func (msgs Messages) ImportGroupNew(count int) string {
 		switch lang {
 		case "", "en":
 			return "New (" + msgs.arg(i18n.FormatInteger("en", float64(count))) + ")"
-		case "de":
-			return "Neu (" + i18n.FormatInteger("de", float64(count)) + ")"
-		case "es":
-			return "Nuevos (" + i18n.FormatInteger("es", float64(count)) + ")"
-		case "fr":
-			return "Nouveaux (" + i18n.FormatInteger("fr", float64(count)) + ")"
-		case "ja":
-			return "新規（" + i18n.FormatInteger("ja", float64(count)) + "）"
-		case "ko":
-			return "새 항목 (" + i18n.FormatInteger("ko", float64(count)) + ")"
-		case "pt-BR":
-			return "Novos (" + i18n.FormatInteger("pt-BR", float64(count)) + ")"
-		case "ru":
-			return "Новые (" + i18n.FormatInteger("ru", float64(count)) + ")"
 		case "zh-Hans":
 			return "新增（" + i18n.FormatInteger("zh-Hans", float64(count)) + "）"
 		case "zh-Hant":
@@ -16454,20 +10882,6 @@ func (msgs Messages) ImportGroupIdentical(count int) string {
 		switch lang {
 		case "", "en":
 			return "Identical (" + msgs.arg(i18n.FormatInteger("en", float64(count))) + ")"
-		case "de":
-			return "Identisch (" + i18n.FormatInteger("de", float64(count)) + ")"
-		case "es":
-			return "Idénticos (" + i18n.FormatInteger("es", float64(count)) + ")"
-		case "fr":
-			return "Identiques (" + i18n.FormatInteger("fr", float64(count)) + ")"
-		case "ja":
-			return "同一（" + i18n.FormatInteger("ja", float64(count)) + "）"
-		case "ko":
-			return "동일함 (" + i18n.FormatInteger("ko", float64(count)) + ")"
-		case "pt-BR":
-			return "Idênticos (" + i18n.FormatInteger("pt-BR", float64(count)) + ")"
-		case "ru":
-			return "Совпадающие (" + i18n.FormatInteger("ru", float64(count)) + ")"
 		case "zh-Hans":
 			return "相同（" + i18n.FormatInteger("zh-Hans", float64(count)) + "）"
 		case "zh-Hant":
@@ -16515,20 +10929,6 @@ func (msgs Messages) ImportApply(create int, update int, skip int) string {
 		switch lang {
 		case "", "en":
 			return "Apply: " + msgs.arg(i18n.FormatInteger("en", float64(create))) + " create, " + msgs.arg(i18n.FormatInteger("en", float64(update))) + " update, " + msgs.arg(i18n.FormatInteger("en", float64(skip))) + " skipped"
-		case "de":
-			return "Anwenden: " + i18n.FormatInteger("de", float64(create)) + " erstellen, " + i18n.FormatInteger("de", float64(update)) + " aktualisieren, " + i18n.FormatInteger("de", float64(skip)) + " überspringen"
-		case "es":
-			return "Aplicar: " + i18n.FormatInteger("es", float64(create)) + " crear, " + i18n.FormatInteger("es", float64(update)) + " actualizar, " + i18n.FormatInteger("es", float64(skip)) + " omitir"
-		case "fr":
-			return "Appliquer : " + i18n.FormatInteger("fr", float64(create)) + " créer, " + i18n.FormatInteger("fr", float64(update)) + " maj, " + i18n.FormatInteger("fr", float64(skip)) + " ignorer"
-		case "ja":
-			return "適用：新規 " + i18n.FormatInteger("ja", float64(create)) + " 件、更新 " + i18n.FormatInteger("ja", float64(update)) + " 件、スキップ " + i18n.FormatInteger("ja", float64(skip)) + " 件"
-		case "ko":
-			return "적용: 생성 " + i18n.FormatInteger("ko", float64(create)) + "개, 업데이트 " + i18n.FormatInteger("ko", float64(update)) + "개, 건너뜀 " + i18n.FormatInteger("ko", float64(skip)) + "개"
-		case "pt-BR":
-			return "Aplicar: " + i18n.FormatInteger("pt-BR", float64(create)) + " criar, " + i18n.FormatInteger("pt-BR", float64(update)) + " atualizar, " + i18n.FormatInteger("pt-BR", float64(skip)) + " ignorar"
-		case "ru":
-			return "Применить: создать " + i18n.FormatInteger("ru", float64(create)) + ", обновить " + i18n.FormatInteger("ru", float64(update)) + ", пропустить " + i18n.FormatInteger("ru", float64(skip))
 		case "zh-Hans":
 			return "应用：新建 " + i18n.FormatInteger("zh-Hans", float64(create)) + " 个，更新 " + i18n.FormatInteger("zh-Hans", float64(update)) + " 个，跳过 " + i18n.FormatInteger("zh-Hans", float64(skip)) + " 个"
 		case "zh-Hant":
@@ -16592,20 +10992,6 @@ func (msgs Messages) SharedVaultOf(organization string) string {
 		switch lang {
 		case "", "en":
 			return "the shared vault of " + msgs.arg(organization)
-		case "de":
-			return "dem gemeinsamen Tresor von " + organization
-		case "es":
-			return "la caja fuerte compartida de " + organization
-		case "fr":
-			return "le coffre partagé de " + organization
-		case "ja":
-			return organization + " の共有保管庫"
-		case "ko":
-			return organization + "의 공유 보관함"
-		case "pt-BR":
-			return "o cofre compartilhado de " + organization
-		case "ru":
-			return "общем хранилище " + organization
 		case "zh-Hans":
 			return organization + " 的共享密码库"
 		case "zh-Hant":
@@ -16655,20 +11041,6 @@ func (msgs Messages) OrganizationCollections(organization string, collections st
 		switch lang {
 		case "", "en":
 			return msgs.arg(organization) + " · " + msgs.arg(collections)
-		case "de":
-			return organization + " · " + collections
-		case "es":
-			return organization + " · " + collections
-		case "fr":
-			return organization + " · " + collections
-		case "ja":
-			return organization + " · " + collections
-		case "ko":
-			return organization + " · " + collections
-		case "pt-BR":
-			return organization + " · " + collections
-		case "ru":
-			return organization + " · " + collections
 		case "zh-Hans":
 			return organization + " · " + collections
 		case "zh-Hant":
@@ -16723,95 +11095,6 @@ func (msgs Messages) ShowIdentical(count int) string {
 				b.WriteString("Show ")
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" identical items")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" identischen Eintrag anzeigen")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" identische Einträge anzeigen")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mostrar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento idéntico")
-			default:
-				b.WriteString("Mostrar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos idénticos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Afficher ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément identique")
-			default:
-				b.WriteString("Afficher ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments identiques")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("同一のアイテム ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を表示")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("동일한 항목 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 표시")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mostrar ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item idêntico")
-			default:
-				b.WriteString("Mostrar ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens idênticos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Показать ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающий элемент")
-			case i18n.Few:
-				b.WriteString("Показать ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающих элемента")
-			case i18n.Many:
-				b.WriteString("Показать ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающих элементов")
-			default:
-				b.WriteString("Показать ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающего элемента")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -16884,95 +11167,6 @@ func (msgs Messages) HideIdentical(count int) string {
 				b.WriteString(" identical items")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" identischen Eintrag ausblenden")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" identische Einträge ausblenden")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Ocultar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento idéntico")
-			default:
-				b.WriteString("Ocultar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos idénticos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Masquer ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément identique")
-			default:
-				b.WriteString("Masquer ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments identiques")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("同一のアイテム ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を非表示")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("동일한 항목 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 숨기기")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Ocultar ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item idêntico")
-			default:
-				b.WriteString("Ocultar ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens idênticos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Скрыть ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающий элемент")
-			case i18n.Few:
-				b.WriteString("Скрыть ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающих элемента")
-			case i18n.Many:
-				b.WriteString("Скрыть ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающих элементов")
-			default:
-				b.WriteString("Скрыть ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" совпадающего элемента")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -17036,20 +11230,6 @@ func (msgs Messages) ImportDiffers(fields string, destination string) string {
 		switch lang {
 		case "", "en":
 			return "Differs: " + msgs.arg(fields) + " · in " + msgs.arg(destination)
-		case "de":
-			return "Abweichend: " + fields + " · in " + destination
-		case "es":
-			return "Difiere: " + fields + " · en " + destination
-		case "fr":
-			return "Différences : " + fields + " · dans " + destination
-		case "ja":
-			return "相違：" + fields + " · " + destination + "内"
-		case "ko":
-			return "차이점: " + fields + " · 위치: " + destination
-		case "pt-BR":
-			return "Diferenças: " + fields + " · em " + destination
-		case "ru":
-			return "Отличия: " + fields + " · в " + destination
 		case "zh-Hans":
 			return "差异：" + fields + " · 位于" + destination
 		case "zh-Hant":
@@ -17142,20 +11322,6 @@ func (msgs Messages) ImportAlreadyIn(destination string) string {
 		switch lang {
 		case "", "en":
 			return "Already in " + msgs.arg(destination)
-		case "de":
-			return "Bereits in " + destination
-		case "es":
-			return "Ya está en " + destination
-		case "fr":
-			return "Déjà dans " + destination
-		case "ja":
-			return destination + "に既存"
-		case "ko":
-			return destination + "에 이미 있음"
-		case "pt-BR":
-			return "Já está em " + destination
-		case "ru":
-			return "Уже есть в " + destination
 		case "zh-Hans":
 			return "已存在于" + destination
 		case "zh-Hant":
@@ -17371,167 +11537,6 @@ func (msgs Messages) KdfArgon2id(memory int, iterations int, threads int) string
 				b.WriteString(" threads")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("de", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("de", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(iterations)))
-				b.WriteString(" Iteration")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(iterations)))
-				b.WriteString(" Iterationen")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("de", float64(threads)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(threads)))
-				b.WriteString(" Thread")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(threads)))
-				b.WriteString(" Threads")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("es", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("es", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(iterations)))
-				b.WriteString(" iteración")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(iterations)))
-				b.WriteString(" iteraciones")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("es", float64(threads)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(threads)))
-				b.WriteString(" hilo")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(threads)))
-				b.WriteString(" hilos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("fr", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("fr", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(iterations)))
-				b.WriteString(" itération")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(iterations)))
-				b.WriteString(" itérations")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("fr", float64(threads)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(threads)))
-				b.WriteString(" thread")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(threads)))
-				b.WriteString(" threads")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("ja", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("ja", float64(iterations)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(iterations)))
-				b.WriteString(" 回反復")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ja", float64(threads)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(threads)))
-				b.WriteString(" スレッド")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("ko", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("ko", float64(iterations)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(iterations)))
-				b.WriteString("회 반복")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ko", float64(threads)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(threads)))
-				b.WriteString("스레드")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("pt-BR", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("pt-BR", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(iterations)))
-				b.WriteString(" iteração")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(iterations)))
-				b.WriteString(" iterações")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("pt-BR", float64(threads)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(threads)))
-				b.WriteString(" thread")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(threads)))
-				b.WriteString(" threads")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString("Argon2id · ")
-			b.WriteString(i18n.FormatInteger("ru", float64(memory)))
-			b.WriteString(" MiB · ")
-			switch i18n.Cardinal("ru", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерация")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерации")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итераций")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерации")
-			}
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ru", float64(threads)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(threads)))
-				b.WriteString(" поток")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(threads)))
-				b.WriteString(" потока")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(threads)))
-				b.WriteString(" потоков")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(threads)))
-				b.WriteString(" потока")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			b.WriteString("Argon2id · ")
@@ -17619,90 +11624,6 @@ func (msgs Messages) KdfPBKDF2(iterations int) string {
 				b.WriteString(" iterations")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("de", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(iterations)))
-				b.WriteString(" Iteration")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(iterations)))
-				b.WriteString(" Iterationen")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("es", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(iterations)))
-				b.WriteString(" iteración")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(iterations)))
-				b.WriteString(" iteraciones")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("fr", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(iterations)))
-				b.WriteString(" itération")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(iterations)))
-				b.WriteString(" itérations")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("ja", float64(iterations)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(iterations)))
-				b.WriteString(" 回反復")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("ko", float64(iterations)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(iterations)))
-				b.WriteString("회 반복")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("pt-BR", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(iterations)))
-				b.WriteString(" iteração")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(iterations)))
-				b.WriteString(" iterações")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString("PBKDF2-SHA256 · ")
-			switch i18n.Cardinal("ru", float64(iterations)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерация")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерации")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итераций")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(iterations)))
-				b.WriteString(" итерации")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			b.WriteString("PBKDF2-SHA256 · ")
@@ -17776,20 +11697,6 @@ func (msgs Messages) LastSyncAt(date time.Time) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Date: i18n.MediumStyle})) + " at " + msgs.arg(i18n.FormatDate(msgs.dated("en"), date, i18n.DateOptions{Time: i18n.ShortStyle}))
-		case "de":
-			return i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " um " + i18n.FormatDate(msgs.dated("de"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "es":
-			return i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " a las " + i18n.FormatDate(msgs.dated("es"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "fr":
-			return i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " à " + i18n.FormatDate(msgs.dated("fr"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ja":
-			return i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ja"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ko":
-			return i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("ko"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "pt-BR":
-			return i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " às " + i18n.FormatDate(msgs.dated("pt-BR"), date, i18n.DateOptions{Time: i18n.ShortStyle})
-		case "ru":
-			return i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + ", " + i18n.FormatDate(msgs.dated("ru"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hans":
 			return i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Date: i18n.MediumStyle}) + " " + i18n.FormatDate(msgs.dated("zh-Hans"), date, i18n.DateOptions{Time: i18n.ShortStyle})
 		case "zh-Hant":
@@ -17874,95 +11781,6 @@ func (msgs Messages) AfterMinutes(count int) string {
 				b.WriteString(" minutes")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Minute")
-			default:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Minuten")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" minuto")
-			default:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" minutos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" minute")
-			default:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" minutes")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 分後")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("분 후")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" minuto")
-			default:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" minutos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуту")
-			case i18n.Few:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуты")
-			case i18n.Many:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минут")
-			default:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" минуты")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -18031,95 +11849,6 @@ func (msgs Messages) AfterHours(count int) string {
 				b.WriteString(" hours")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Stunde")
-			default:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Stunden")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" hora")
-			default:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" horas")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" heure")
-			default:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" heures")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 時間後")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("시간 후")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" hora")
-			default:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" horas")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" час")
-			case i18n.Few:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часа")
-			case i18n.Many:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часов")
-			default:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" часа")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -18186,95 +11915,6 @@ func (msgs Messages) AfterSeconds(count int) string {
 				b.WriteString("After ")
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" seconds")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Sekunde")
-			default:
-				b.WriteString("Nach ")
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Sekunden")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString("Tras ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" seconde")
-			default:
-				b.WriteString("Après ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" secondes")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 秒後")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("초 후")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" segundo")
-			default:
-				b.WriteString("Após ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" segundos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" секунду")
-			case i18n.Few:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" секунды")
-			case i18n.Many:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" секунд")
-			default:
-				b.WriteString("Через ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" секунды")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -18482,7 +12122,7 @@ func (msgs Messages) MenuBar() string { return msgs.text(textMenuBar) }
 // Tray says "Tray"
 // in the language the app shows under cx.
 //
-// The settings section for the Windows and Linux tray icon and starting at login.
+// The settings section for the Windows tray icon and starting at login.
 func Tray(cx *core.Scope) string { return textFor(cx, textTray) }
 
 // Tray is the package's Tray in the language of msgs.
@@ -18601,20 +12241,6 @@ func (msgs Messages) AppVersion(version string) string {
 		switch lang {
 		case "", "en":
 			return "GoVault " + msgs.arg(version)
-		case "de":
-			return "GoVault " + version
-		case "es":
-			return "GoVault " + version
-		case "fr":
-			return "GoVault " + version
-		case "ja":
-			return "GoVault " + version
-		case "ko":
-			return "GoVault " + version
-		case "pt-BR":
-			return "GoVault " + version
-		case "ru":
-			return "GoVault " + version
 		case "zh-Hans":
 			return "GoVault " + version
 		case "zh-Hant":
@@ -18664,20 +12290,6 @@ func (msgs Messages) DevelopmentVersion(version string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(version) + " (development)"
-		case "de":
-			return version + " (Entwicklung)"
-		case "es":
-			return version + " (desarrollo)"
-		case "fr":
-			return version + " (développement)"
-		case "ja":
-			return version + " (開発版)"
-		case "ko":
-			return version + " (개발 버전)"
-		case "pt-BR":
-			return version + " (desenvolvimento)"
-		case "ru":
-			return version + " (разработка)"
 		case "zh-Hans":
 			return version + " (开发版)"
 		case "zh-Hant":
@@ -18836,20 +12448,6 @@ func (msgs Messages) SshAgentUnavailable(reason string) string {
 		switch lang {
 		case "", "en":
 			return "Agent unavailable: " + msgs.arg(reason)
-		case "de":
-			return "Agent nicht verfügbar: " + reason
-		case "es":
-			return "Agente no disponible: " + reason
-		case "fr":
-			return "Agent indisponible : " + reason
-		case "ja":
-			return "エージェントを利用できません：" + reason
-		case "ko":
-			return "에이전트를 사용할 수 없음: " + reason
-		case "pt-BR":
-			return "Agente indisponível: " + reason
-		case "ru":
-			return "Агент недоступен: " + reason
 		case "zh-Hans":
 			return "代理不可用：" + reason
 		case "zh-Hant":
@@ -18949,20 +12547,6 @@ func (msgs Messages) CommandLineToolInstalled(path string) string {
 		switch lang {
 		case "", "en":
 			return "Installed at " + msgs.arg(path) + ". It updates with GoVault."
-		case "de":
-			return "Installiert unter " + path + ". Wird mit GoVault aktualisiert."
-		case "es":
-			return "Instalada en " + path + ". Se actualiza junto con GoVault."
-		case "fr":
-			return "Installé dans " + path + ". Mis à jour avec GoVault."
-		case "ja":
-			return path + " にインストール済みです。GoVault と一緒にアップデートされます。"
-		case "ko":
-			return path + "에 설치되었습니다. GoVault와 함께 업데이트됩니다."
-		case "pt-BR":
-			return "Instalada em " + path + ". Atualiza junto com o GoVault."
-		case "ru":
-			return "Установлена в " + path + ". Обновляется вместе с GoVault."
 		case "zh-Hans":
 			return "已安装于 " + path + "，随 GoVault 一同更新。"
 		case "zh-Hant":
@@ -19012,20 +12596,6 @@ func (msgs Messages) CommandLineToolHomebrew(path string) string {
 		switch lang {
 		case "", "en":
 			return "Installed by Homebrew at " + msgs.arg(path) + ". Homebrew updates and removes it with GoVault."
-		case "de":
-			return "Von Homebrew unter " + path + " installiert. Homebrew aktualisiert und entfernt es mit GoVault."
-		case "es":
-			return "Instalada por Homebrew en " + path + ". Homebrew la actualiza y elimina junto con GoVault."
-		case "fr":
-			return "Installé par Homebrew dans " + path + ". Homebrew le met à jour et le supprime avec GoVault."
-		case "ja":
-			return "Homebrew により " + path + " にインストール済みです。GoVault と一緒に Homebrew が更新・削除します。"
-		case "ko":
-			return "Homebrew를 통해 " + path + "에 설치되었습니다. Homebrew가 GoVault와 함께 업데이트 및 제거합니다."
-		case "pt-BR":
-			return "Instalada pelo Homebrew em " + path + ". O Homebrew atualiza e remove junto com o GoVault."
-		case "ru":
-			return "Установлена через Homebrew в " + path + ". Homebrew обновляет и удаляет её вместе с GoVault."
 		case "zh-Hans":
 			return "由 Homebrew 安装于 " + path + "，由 Homebrew 随 GoVault 一同更新和移除。"
 		case "zh-Hant":
@@ -19075,20 +12645,6 @@ func (msgs Messages) CommandLineToolBroken(path string) string {
 		switch lang {
 		case "", "en":
 			return "The link at " + msgs.arg(path) + " points to a copy of GoVault that is no longer there."
-		case "de":
-			return "Der Link unter " + path + " verweist auf eine nicht mehr vorhandene Kopie von GoVault."
-		case "es":
-			return "El enlace en " + path + " apunta a una copia de GoVault que ya no existe."
-		case "fr":
-			return "Le lien dans " + path + " pointe vers une copie de GoVault qui n’existe plus."
-		case "ja":
-			return path + " のリンク先にある GoVault が見つかりません。"
-		case "ko":
-			return path + "의 링크가 더 이상 존재하지 않는 GoVault 사본을 가리킵니다."
-		case "pt-BR":
-			return "O link em " + path + " aponta para uma cópia do GoVault que não existe mais."
-		case "ru":
-			return "Ссылка в " + path + " указывает на копию GoVault, которой больше нет."
 		case "zh-Hans":
 			return path + " 处的链接指向已不存在的 GoVault 副本。"
 		case "zh-Hant":
@@ -19138,20 +12694,6 @@ func (msgs Messages) CommandLineToolOtherCopy(path string) string {
 		switch lang {
 		case "", "en":
 			return "The link at " + msgs.arg(path) + " points to another copy of GoVault."
-		case "de":
-			return "Der Link unter " + path + " verweist auf eine andere Kopie von GoVault."
-		case "es":
-			return "El enlace en " + path + " apunta a otra copia de GoVault."
-		case "fr":
-			return "Le lien dans " + path + " pointe vers une autre copie de GoVault."
-		case "ja":
-			return path + " のリンクは別の GoVault を指しています。"
-		case "ko":
-			return path + "의 링크가 다른 GoVault 사본을 가리킵니다."
-		case "pt-BR":
-			return "O link em " + path + " aponta para outra cópia do GoVault."
-		case "ru":
-			return "Ссылка в " + path + " указывает на другую копию GoVault."
 		case "zh-Hans":
 			return path + " 处的链接指向另一个 GoVault 副本。"
 		case "zh-Hant":
@@ -19201,20 +12743,6 @@ func (msgs Messages) CommandLineToolForeign(path string) string {
 		switch lang {
 		case "", "en":
 			return "Another program named gv is at " + msgs.arg(path) + ". GoVault does not replace it."
-		case "de":
-			return "Unter " + path + " befindet sich ein anderes Programm namens gv. GoVault ersetzt es nicht."
-		case "es":
-			return "Otro programa llamado gv ya está en " + path + ". GoVault no lo reemplaza."
-		case "fr":
-			return "Un autre programme nommé gv se trouve dans " + path + ". GoVault ne le remplace pas."
-		case "ja":
-			return path + " に別の gv プログラムが存在します。GoVault は上書きしません。"
-		case "ko":
-			return path + "에 gv라는 다른 프로그램이 있습니다. GoVault는 이를 덮어쓰지 않습니다."
-		case "pt-BR":
-			return "Outro programa chamado gv está em " + path + ". O GoVault não o substitui."
-		case "ru":
-			return "По пути " + path + " находится другая программа gv. GoVault не заменяет её."
 		case "zh-Hans":
 			return path + " 处已存在另一个名为 gv 的程序，GoVault 不会替换它。"
 		case "zh-Hant":
@@ -19275,20 +12803,6 @@ func (msgs Messages) CommandLineToolShadowed(path string) string {
 		switch lang {
 		case "", "en":
 			return "Another gv at " + msgs.arg(path) + " comes first on the default PATH, so Terminal may run it instead."
-		case "de":
-			return "Ein anderes gv unter " + path + " steht im Standard-PATH weiter vorn, sodass Terminal es stattdessen ausführen kann."
-		case "es":
-			return "Otro gv en " + path + " aparece antes en el PATH predeterminado, por lo que Terminal podría ejecutarlo en su lugar."
-		case "fr":
-			return "Un autre gv dans " + path + " apparaît avant dans le PATH par défaut ; Terminal risque de l’exécuter à la place."
-		case "ja":
-			return "デフォルトの PATH で " + path + " の別の gv が先にあるため、ターミナルではそちらが実行される場合があります。"
-		case "ko":
-			return "기본 PATH에서 " + path + "의 다른 gv가 앞에 있어 터미널에서 대신 실행될 수 있습니다."
-		case "pt-BR":
-			return "Outro gv em " + path + " aparece antes no PATH padrão, então o Terminal pode executá-lo no lugar."
-		case "ru":
-			return "Другой gv в " + path + " стоит раньше в стандартном PATH, поэтому в Терминале может запускаться он."
 		case "zh-Hans":
 			return "默认 PATH 中位于 " + path + " 的另一个 gv 排在前面，“终端”可能会优先运行它。"
 		case "zh-Hant":
@@ -19338,20 +12852,6 @@ func (msgs Messages) CommandLineToolOtherOnPath(path string) string {
 		switch lang {
 		case "", "en":
 			return "Another gv is at " + msgs.arg(path) + ", later on the default PATH; with that PATH, GoVault's runs first."
-		case "de":
-			return "Ein anderes gv liegt unter " + path + " weiter hinten im Standard-PATH; damit wird GoVaults Version zuerst ausgeführt."
-		case "es":
-			return "Hay otro gv en " + path + ", más adelante en el PATH predeterminado; con ese PATH, el de GoVault se ejecuta primero."
-		case "fr":
-			return "Un autre gv se trouve dans " + path + ", plus loin dans le PATH par défaut ; avec ce PATH, celui de GoVault s’exécute en premier."
-		case "ja":
-			return "デフォルトの PATH の後ろに " + path + " の別の gv がありますが、この PATH では GoVault のものが先に実行されます。"
-		case "ko":
-			return "기본 PATH의 뒤쪽에 " + path + "의 다른 gv가 있습니다. 해당 PATH에서는 GoVault 버전이 먼저 실행됩니다."
-		case "pt-BR":
-			return "Há outro gv em " + path + ", mais adiante no PATH padrão; com esse PATH, o do GoVault é executado primeiro."
-		case "ru":
-			return "Другой gv находится в " + path + ", дальше в стандартном PATH; с этим PATH сначала запускается версия GoVault."
 		case "zh-Hans":
 			return "默认 PATH 后面还存在另一个位于 " + path + " 的 gv；在该 PATH 下，GoVault 的版本会优先运行。"
 		case "zh-Hant":
@@ -19513,20 +13013,6 @@ func (msgs Messages) BiometricAppGated(method string) string {
 		switch lang {
 		case "", "en":
 			return "App-gated: the key is in your login keychain and GoVault asks for " + msgs.arg(method) + " before reading it."
-		case "de":
-			return "App-Verifizierung: Der Schlüssel liegt im Anmelde-Schlüsselbund und GoVault fragt vor dem Lesen nach " + method + "."
-		case "es":
-			return "Verificación por la app: la clave está en tu llavero de inicio de sesión y GoVault solicita " + method + " antes de leerla."
-		case "fr":
-			return "Vérification par l’application : la clé est dans votre trousseau de session et GoVault demande " + method + " avant de la lire."
-		case "ja":
-			return "アプリレベルの認証：キーはログインキーチェーンに保存され、GoVault が読み取り前に " + method + " を要求します。"
-		case "ko":
-			return "앱 수준 인증: 키가 로그인 키체인에 저장되며 GoVault가 읽기 전에 " + method + " 인증을 요청합니다."
-		case "pt-BR":
-			return "Verificação pelo app: a chave fica nas suas chaves de início de sessão e o GoVault pede " + method + " antes de lê-la."
-		case "ru":
-			return "Проверка приложением: ключ хранится в связке ключей входа, и GoVault запрашивает " + method + " перед чтением."
 		case "zh-Hans":
 			return "应用层验证：密钥保存在你的登录钥匙串中，GoVault 在读取前会请求 " + method + " 验证。"
 		case "zh-Hant":
@@ -19581,20 +13067,6 @@ func (msgs Messages) PromptAutomaticallyDetail(method string) string {
 		switch lang {
 		case "", "en":
 			return "Ask for " + msgs.arg(method) + " as soon as the locked window opens."
-		case "de":
-			return "Fragt " + method + " sofort beim Öffnen des gesperrten Fensters ab."
-		case "es":
-			return "Solicitar " + method + " en cuanto se abra la ventana bloqueada."
-		case "fr":
-			return "Demander " + method + " dès l’ouverture de la fenêtre verrouillée."
-		case "ja":
-			return "ロック画面が開いたらすぐに " + method + " を要求します。"
-		case "ko":
-			return "잠금 창이 열리면 즉시 " + method + " 인증을 요청합니다."
-		case "pt-BR":
-			return "Solicitar " + method + " assim que a janela bloqueada abrir."
-		case "ru":
-			return "Запрашивать " + method + " сразу при открытии заблокированного окна."
 		case "zh-Hans":
 			return "锁定窗口打开后立即请求 " + method + "。"
 		case "zh-Hant":
@@ -20092,20 +13564,6 @@ func (msgs Messages) ErrorServer(status string, detail string) string {
 		switch lang {
 		case "", "en":
 			return "The server reported an error (" + msgs.arg(status) + "): " + msgs.arg(detail)
-		case "de":
-			return "Der Server meldete einen Fehler (" + status + "): " + detail
-		case "es":
-			return "El servidor devolvió un error (" + status + "): " + detail
-		case "fr":
-			return "Le serveur a renvoyé une erreur (" + status + ") : " + detail
-		case "ja":
-			return "サーバーエラー（" + status + "）：" + detail
-		case "ko":
-			return "서버 오류 (" + status + "): " + detail
-		case "pt-BR":
-			return "O servidor retornou um erro (" + status + "): " + detail
-		case "ru":
-			return "Ошибка сервера (" + status + "): " + detail
 		case "zh-Hans":
 			return "服务器返回错误（" + status + "）：" + detail
 		case "zh-Hant":
@@ -20153,20 +13611,6 @@ func (msgs Messages) ErrorWithDetail(detail string) string {
 		switch lang {
 		case "", "en":
 			return "Something went wrong: " + msgs.arg(detail)
-		case "de":
-			return "Etwas ist schiefgelaufen: " + detail
-		case "es":
-			return "Algo salió mal: " + detail
-		case "fr":
-			return "Une erreur est survenue : " + detail
-		case "ja":
-			return "エラーが発生しました：" + detail
-		case "ko":
-			return "오류가 발생했습니다: " + detail
-		case "pt-BR":
-			return "Algo deu errado: " + detail
-		case "ru":
-			return "Произошла ошибка: " + detail
 		case "zh-Hans":
 			return "出现错误：" + detail
 		case "zh-Hant":
@@ -20371,111 +13815,6 @@ func (msgs Messages) DuplicateGroup(site string, username string, count int) str
 				b.WriteString(" items")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ")
-			b.WriteString(username)
-			b.WriteString(" · ")
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			b.WriteString(site)
@@ -20556,97 +13895,6 @@ func (msgs Messages) DuplicateGroupNoUsername(site string, count int) string {
 				b.WriteString(" items")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · Kein Nutzername · ")
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · Sin usuario · ")
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · Sans nom d’utilisateur · ")
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · ユーザー名なし · ")
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · 사용자 이름 없음 · ")
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · Sem usuário · ")
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			b.WriteString(site)
-			b.WriteString(" · Без имени пользователя · ")
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			b.WriteString(site)
@@ -20717,87 +13965,6 @@ func (msgs Messages) ItemsSelected(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items selected")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag ausgewählt")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge ausgewählt")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento seleccionado")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos seleccionados")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément sélectionné")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments sélectionnés")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を選択中")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목 선택됨")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item selecionado")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens selecionados")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Выбран ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент")
-			case i18n.Few:
-				b.WriteString("Выбрано ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
-			case i18n.Many:
-				b.WriteString("Выбрано ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов")
-			default:
-				b.WriteString("Выбрано ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -20886,93 +14053,6 @@ func (msgs Messages) BulkTrashTitle(count int) string {
 			}
 			b.WriteString(" to Trash?")
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag in den Papierkorb verschieben?")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge in den Papierkorb verschieben?")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("¿Mover ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento a la papelera?")
-			default:
-				b.WriteString("¿Mover ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos a la papelera?")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mettre ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément à la corbeille ?")
-			default:
-				b.WriteString("Mettre ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments à la corbeille ?")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムをごみ箱に移動しますか？")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목을 휴지통으로 이동할까요?")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item para a lixeira?")
-			default:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens para a lixeira?")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент в корзину?")
-			case i18n.Few:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента в корзину?")
-			case i18n.Many:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов в корзину?")
-			default:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента в корзину?")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -21051,93 +14131,6 @@ func (msgs Messages) BulkDeleteTitle(count int) string {
 				b.WriteString(" items")
 			}
 			b.WriteString(" permanently?")
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag dauerhaft löschen?")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge dauerhaft löschen?")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("¿Eliminar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento permanentemente?")
-			default:
-				b.WriteString("¿Eliminar ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos permanentemente?")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Supprimer définitivement ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément ?")
-			default:
-				b.WriteString("Supprimer définitivement ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments ?")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムを完全に削除しますか？")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목을 영구 삭제할까요?")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Excluir ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item permanentemente?")
-			default:
-				b.WriteString("Excluir ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens permanentemente?")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Удалить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент окончательно?")
-			case i18n.Few:
-				b.WriteString("Удалить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента окончательно?")
-			case i18n.Many:
-				b.WriteString("Удалить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов окончательно?")
-			default:
-				b.WriteString("Удалить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента окончательно?")
-			}
 			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
@@ -21218,93 +14211,6 @@ func (msgs Messages) BulkMoveTitle(count int) string {
 			}
 			b.WriteString(" to a folder")
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag in einen Ordner verschieben")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge in einen Ordner verschieben")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento a una carpeta")
-			default:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos a una carpeta")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString("Déplacer ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément vers un dossier")
-			default:
-				b.WriteString("Déplacer ")
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments vers un dossier")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件のアイテムをフォルダーに移動")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목을 폴더로 이동")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item para uma pasta")
-			default:
-				b.WriteString("Mover ")
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens para uma pasta")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент в папку")
-			case i18n.Few:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента в папку")
-			case i18n.Many:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов в папку")
-			default:
-				b.WriteString("Переместить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента в папку")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -21384,83 +14290,6 @@ func (msgs Messages) BulkAlreadyInFolder(count int) string {
 				b.WriteString(" items are already in this folder and stay as they are.")
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag ist bereits in diesem Ordner und bleibt unverändert.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge sind bereits in diesem Ordner und bleiben unverändert.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento ya está en esta carpeta y no cambia.")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos ya están en esta carpeta y no cambian.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément est déjà dans ce dossier et reste inchangé.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments sont déjà dans ce dossier et restent inchangés.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件はすでにこのフォルダーにあるため変更されません。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목은 이미 이 폴더에 있어 그대로 유지됩니다.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item já está nesta pasta e permanece como está.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens já estão nesta pasta e permanecem como estão.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент уже находится в этой папке и не изменится.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента уже находятся в этой папке и не изменятся.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов уже находятся в этой папке и не изменятся.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента уже находятся в этой папке и не изменятся.")
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch i18n.Cardinal("zh-Hans", float64(count)) {
@@ -21527,87 +14356,6 @@ func (msgs Messages) BulkSkipped(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" selected items will be skipped: you cannot change them.")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" ausgewählter Eintrag wird übersprungen: Du kannst ihn nicht ändern.")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" ausgewählte Einträge werden übersprungen: Du kannst sie nicht ändern.")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString("Se omitirá ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento seleccionado: no puedes cambiarlo.")
-			default:
-				b.WriteString("Se omitirán ")
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos seleccionados: no puedes cambiarlos.")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément sélectionné sera ignoré : vous ne pouvez pas le modifier.")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments sélectionnés seront ignorés : vous ne pouvez pas les modifier.")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("選択中の ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件は変更できないためスキップされます。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("선택한 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목은 변경할 수 없어 건너뜁니다.")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item selecionado será ignorado: você não pode alterá-lo.")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens selecionados serão ignorados: você não pode alterá-los.")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" выбранный элемент будет пропущен: его нельзя изменить.")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" выбранных элемента будут пропущены: их нельзя изменить.")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" выбранных элементов будут пропущены: их нельзя изменить.")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" выбранного элемента будут пропущены: их нельзя изменить.")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -21680,20 +14428,6 @@ func (msgs Messages) BulkItemFailed(name string, reason string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(name) + " (" + msgs.arg(reason) + ")"
-		case "de":
-			return name + " (" + reason + ")"
-		case "es":
-			return name + " (" + reason + ")"
-		case "fr":
-			return name + " (" + reason + ")"
-		case "ja":
-			return name + "（" + reason + "）"
-		case "ko":
-			return name + " (" + reason + ")"
-		case "pt-BR":
-			return name + " (" + reason + ")"
-		case "ru":
-			return name + " (" + reason + ")"
 		case "zh-Hans":
 			return name + "（" + reason + "）"
 		case "zh-Hant":
@@ -21748,85 +14482,6 @@ func (msgs Messages) BulkDeleteKept(count int) string {
 			default:
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" items changed elsewhere and were kept")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Eintrag wurde anderswo geändert und behalten")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" Einträge wurden anderswo geändert und behalten")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elemento cambió en otro lugar y se conservó")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" elementos cambiaron en otro lugar y se conservaron")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" élément modifié ailleurs a été conservé")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" éléments modifiés ailleurs ont été conservés")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString("別の場所で変更された ")
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を保持しました")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString("다른 곳에서 변경된 ")
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 항목 유지됨")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" item foi alterado em outro lugar e mantido")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" itens foram alterados em outro lugar e mantidos")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемент изменён в другом месте и сохранён")
-			case i18n.Few:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента изменены в другом месте и сохранены")
-			case i18n.Many:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элементов изменены в другом месте и сохранены")
-			default:
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(" элемента изменены в другом месте и сохранены")
 			}
 			return b.String()
 		case "zh-Hans":
@@ -21900,115 +14555,6 @@ func (msgs Messages) BulkNotDone(count int, details string) string {
 				b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 				b.WriteString(" could not be changed: ")
 				b.WriteString(msgs.arg(details))
-				b.WriteString(".")
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch i18n.Cardinal("de", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" konnte nicht geändert werden: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			default:
-				b.WriteString(i18n.FormatNumber("de", float64(count)))
-				b.WriteString(" konnten nicht geändert werden: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch i18n.Cardinal("es", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" no se pudo cambiar: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			default:
-				b.WriteString(i18n.FormatNumber("es", float64(count)))
-				b.WriteString(" no se pudieron cambiar: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch i18n.Cardinal("fr", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" n’a pas pu être modifié : ")
-				b.WriteString(details)
-				b.WriteString(".")
-			default:
-				b.WriteString(i18n.FormatNumber("fr", float64(count)))
-				b.WriteString(" n’ont pas pu être modifiés : ")
-				b.WriteString(details)
-				b.WriteString(".")
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch i18n.Cardinal("ja", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ja", float64(count)))
-				b.WriteString(" 件を変更できませんでした：")
-				b.WriteString(details)
-				b.WriteString("。")
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch i18n.Cardinal("ko", float64(count)) {
-			default:
-				b.WriteString(i18n.FormatNumber("ko", float64(count)))
-				b.WriteString("개 변경 불가: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch i18n.Cardinal("pt-BR", float64(count)) {
-			case i18n.One:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" não pôde ser alterado: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			default:
-				b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-				b.WriteString(" não puderam ser alterados: ")
-				b.WriteString(details)
-				b.WriteString(".")
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch i18n.Cardinal("ru", float64(count)) {
-			case i18n.One:
-				b.WriteString("Не удалось изменить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(": ")
-				b.WriteString(details)
-				b.WriteString(".")
-			case i18n.Few:
-				b.WriteString("Не удалось изменить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(": ")
-				b.WriteString(details)
-				b.WriteString(".")
-			case i18n.Many:
-				b.WriteString("Не удалось изменить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(": ")
-				b.WriteString(details)
-				b.WriteString(".")
-			default:
-				b.WriteString("Не удалось изменить ")
-				b.WriteString(i18n.FormatNumber("ru", float64(count)))
-				b.WriteString(": ")
-				b.WriteString(details)
 				b.WriteString(".")
 			}
 			return b.String()
@@ -22086,118 +14632,6 @@ func (msgs Messages) BulkTrashedCount(count int) string {
 				default:
 					b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 					b.WriteString(" items moved to Trash")
-				}
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts in den Papierkorb verschoben")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag in den Papierkorb verschoben")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge in den Papierkorb verschoben")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se movió nada a la papelera")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento movido a la papelera")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos movidos a la papelera")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément mis à la corbeille")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément mis à la corbeille")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments mis à la corbeille")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("ごみ箱に移動したアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件をごみ箱に移動しました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("휴지통으로 이동된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목을 휴지통으로 이동함")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada movido para a lixeira")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item movido para a lixeira")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens movidos para a lixeira")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не перемещено в корзину")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент перемещён в корзину")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента перемещены в корзину")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов перемещены в корзину")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента перемещены в корзину")
 				}
 			}
 			return b.String()
@@ -22286,118 +14720,6 @@ func (msgs Messages) BulkRestoredCount(count int) string {
 				}
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts wiederhergestellt")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag wiederhergestellt")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge wiederhergestellt")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se restauró nada")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento restaurado")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos restaurados")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément restauré")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément restauré")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments restaurés")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("復元したアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件を復元しました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("복원된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목 복원됨")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada restaurado")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item restaurado")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens restaurados")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не восстановлено")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент восстановлен")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента восстановлены")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов восстановлены")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента восстановлены")
-				}
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch {
@@ -22480,118 +14802,6 @@ func (msgs Messages) BulkArchivedCount(count int) string {
 				default:
 					b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 					b.WriteString(" items archived")
-				}
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts archiviert")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag archiviert")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge archiviert")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se archivó nada")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento archivado")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos archivados")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément archivé")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément archivé")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments archivés")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("アーカイブしたアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件をアーカイブしました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("보관된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목 보관됨")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada arquivado")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item arquivado")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens arquivados")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не архивировано")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент архивирован")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента архивированы")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов архивированы")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента архивированы")
 				}
 			}
 			return b.String()
@@ -22680,118 +14890,6 @@ func (msgs Messages) BulkUnarchivedCount(count int) string {
 				}
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts dearchiviert")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag dearchiviert")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge dearchiviert")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se desarchivó nada")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento desarchivado")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos desarchivados")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément désarchivé")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément désarchivé")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments désarchivés")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("アーカイブ解除したアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件のアーカイブを解除しました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("보관 해제된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목 보관 해제됨")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada desarquivado")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item desarquivado")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens desarquivados")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не разархивировано")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент разархивирован")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента разархивированы")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов разархивированы")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента разархивированы")
-				}
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch {
@@ -22877,118 +14975,6 @@ func (msgs Messages) BulkDeletedCount(count int) string {
 				}
 			}
 			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts gelöscht")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag dauerhaft gelöscht")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge dauerhaft gelöscht")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se eliminó nada")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento eliminado permanentemente")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos eliminados permanentemente")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément supprimé")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément supprimé définitivement")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments supprimés définitivement")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("削除したアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件を完全に削除しました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("삭제된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목 영구 삭제됨")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada excluído")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item excluído permanentemente")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens excluídos permanentemente")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не удалено")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент удалён окончательно")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента удалены окончательно")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов удалены окончательно")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента удалены окончательно")
-				}
-			}
-			return b.String()
 		case "zh-Hans":
 			var b strings.Builder
 			switch {
@@ -23071,118 +15057,6 @@ func (msgs Messages) BulkMovedCount(count int) string {
 				default:
 					b.WriteString(msgs.arg(i18n.FormatNumber("en", float64(count))))
 					b.WriteString(" items moved")
-				}
-			}
-			return b.String()
-		case "de":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nichts verschoben")
-			default:
-				switch i18n.Cardinal("de", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Eintrag verschoben")
-				default:
-					b.WriteString(i18n.FormatNumber("de", float64(count)))
-					b.WriteString(" Einträge verschoben")
-				}
-			}
-			return b.String()
-		case "es":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("No se movió nada")
-			default:
-				switch i18n.Cardinal("es", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elemento movido")
-				default:
-					b.WriteString(i18n.FormatNumber("es", float64(count)))
-					b.WriteString(" elementos movidos")
-				}
-			}
-			return b.String()
-		case "fr":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Aucun élément déplacé")
-			default:
-				switch i18n.Cardinal("fr", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" élément déplacé")
-				default:
-					b.WriteString(i18n.FormatNumber("fr", float64(count)))
-					b.WriteString(" éléments déplacés")
-				}
-			}
-			return b.String()
-		case "ja":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("移動したアイテムはありません")
-			default:
-				switch i18n.Cardinal("ja", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ja", float64(count)))
-					b.WriteString(" 件を移動しました")
-				}
-			}
-			return b.String()
-		case "ko":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("이동된 항목 없음")
-			default:
-				switch i18n.Cardinal("ko", float64(count)) {
-				default:
-					b.WriteString(i18n.FormatNumber("ko", float64(count)))
-					b.WriteString("개 항목 이동됨")
-				}
-			}
-			return b.String()
-		case "pt-BR":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Nada movido")
-			default:
-				switch i18n.Cardinal("pt-BR", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" item movido")
-				default:
-					b.WriteString(i18n.FormatNumber("pt-BR", float64(count)))
-					b.WriteString(" itens movidos")
-				}
-			}
-			return b.String()
-		case "ru":
-			var b strings.Builder
-			switch {
-			case count == 0:
-				b.WriteString("Ничего не перемещено")
-			default:
-				switch i18n.Cardinal("ru", float64(count)) {
-				case i18n.One:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемент перемещён")
-				case i18n.Few:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента перемещены")
-				case i18n.Many:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элементов перемещены")
-				default:
-					b.WriteString(i18n.FormatNumber("ru", float64(count)))
-					b.WriteString(" элемента перемещены")
 				}
 			}
 			return b.String()
@@ -23286,20 +15160,6 @@ func (msgs Messages) BulkMoveMaybePartial(reason string) string {
 		switch lang {
 		case "", "en":
 			return msgs.arg(reason) + " Some items may already be in the folder."
-		case "de":
-			return reason + " Einige Einträge befinden sich möglicherweise bereits im Ordner."
-		case "es":
-			return reason + " Algunos elementos pueden estar ya en la carpeta."
-		case "fr":
-			return reason + " Certains éléments se trouvent peut-être déjà dans le dossier."
-		case "ja":
-			return reason + " 一部のアイテムはすでにフォルダーに移動されている可能性があります。"
-		case "ko":
-			return reason + " 일부 항목은 이미 폴더에 있을 수 있습니다."
-		case "pt-BR":
-			return reason + " Alguns itens podem já estar na pasta."
-		case "ru":
-			return reason + " Часть элементов уже может находиться в папке."
 		case "zh-Hans":
 			return reason + " 部分项目可能已在文件夹中。"
 		case "zh-Hant":

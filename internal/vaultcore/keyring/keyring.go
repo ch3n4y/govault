@@ -1,6 +1,6 @@
 // Package keyring keeps small secrets in the operating system's credential
-// store: the login Keychain on macOS, Credential Manager on Windows and
-// the Secret Service on Linux. It has no fallback: a caller that finds no
+// store: the login Keychain on macOS and Credential Manager on Windows.
+// It has no fallback: a caller that finds no
 // store decides what to do instead.
 package keyring
 

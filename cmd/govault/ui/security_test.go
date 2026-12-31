@@ -24,7 +24,7 @@ func startSecurityApp(t *testing.T, svc *mockVaultService, hooks PlatformHooks) 
 		model.MainWinVisible.Set(true)
 		model.RefreshVaultData()
 		return MainWindowView(cx, model)
-	}, nsgotest.Size(1100, 900), nsgotest.Environment(core.Environment{OS: core.OSLinux, Idiom: core.IdiomDesktop}))
+	}, nsgotest.Size(1100, 900), nsgotest.Environment(core.Environment{OS: core.OSWindows, Idiom: core.IdiomDesktop}))
 	return app, model, root
 }
 

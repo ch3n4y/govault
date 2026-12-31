@@ -17,8 +17,6 @@ scripts/build-release.sh -target macos_arm64 -installers -output /tmp/out
 | macOS app and DMG | `GoVault.app/Contents/MacOS/gv`, signed with the app's identity and the identifier `com.ch3n4y.govault.gv` before the app, so the app's signature seals it |
 | Windows installer | `gv.exe` in the installation folder; `windows.path` puts the folder on the user's Path when it is not there yet and records the folder it added (`NsgoPathAddedDir` in the uninstall key); an upgrade into another folder removes the recorded one first, and the uninstaller removes only the recorded folder, never an entry that was on Path before |
 
-The AppStream metadata, `cmd/govault/linux/share/metainfo/com.ch3n4y.govault.metainfo.xml`, is kept for Linux packagers but no Linux package is built here; add each release to its `<releases>` when the version is bumped (`cmd/govault/linux_metadata_test.go` checks the newest release matches `nsgo.yaml`).
-
 ## Signing and updates
 
 Builds from this repository are **ad hoc signed**: there is no Developer ID certificate (no notarization) and no Authenticode certificate in the release workflow. macOS users must right-click GoVault and choose **Open** the first time; Windows SmartScreen may ask for confirmation.
@@ -29,7 +27,7 @@ Updates are signed with the Ed25519 updates key in `nsgo.yaml`'s `updates.key` (
 
 ### Releasing
 
-1. Bump the version in `cmd/govault/nsgo.yaml` and `CHANGELOG.md` (and the metainfo `<releases>`).
+1. Bump the version in `cmd/govault/nsgo.yaml` and `CHANGELOG.md`.
 2. Commit as `chore(govault): release <version>`, then tag and push:
 
    ```sh
@@ -54,7 +52,7 @@ Updates are signed with the Ed25519 updates key in `nsgo.yaml`'s `updates.key` (
 
    If a release already exists for the tag, `gh release upload <tag> --clobber <files>` replaces its assets.
 
-`go tool nsgo publish preflight updates -installers -previous-build <previous version> ./cmd/govault` checks the manifest against the built packages. It reports `macos_x64`, `linux_x64`, `linux_arm64` and `windows_arm64` as missing, because this repository does not build them — that is expected. `checksums.txt` and its SSH signature (which `scripts/install-linux.sh` verifies) are not produced here: there is no Linux release and the GoVault release SSH key is not available in this repository.
+`go tool nsgo publish preflight updates -installers -previous-build <previous version> ./cmd/govault` checks the manifest against the built packages. It reports `macos_x64`, `linux_x64`, `linux_arm64` and `windows_arm64` as missing, because this repository builds only macOS (Apple silicon) and Windows (x64) — that is expected.
 
 Keep `updates.legacy_appcasts` enabled (the default) while upgrades from GoVault 0.9.7 and earlier are supported: those apps fetch their target's XML, not the manifest.
 

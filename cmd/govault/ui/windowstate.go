@@ -22,7 +22,7 @@ const (
 
 // WindowState is the main window as it was last left: its normal frame
 // (the one it has when not maximized or in full screen) and whether it was
-// maximized. Move is false where the platform reports no position (Linux),
+// maximized. Move is false where the platform reports no position,
 // so only the size comes back there.
 type WindowState struct {
 	X         float32 `json:"x"`

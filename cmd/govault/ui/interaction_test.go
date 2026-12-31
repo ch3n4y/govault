@@ -166,7 +166,7 @@ func TestDeleteSkipsFilteredSelection(t *testing.T) {
 }
 
 func TestDetailSelectionTakesCopy(t *testing.T) {
-	for _, os := range []core.OS{core.OSMacOS, core.OSWindows, core.OSLinux} {
+	for _, os := range []core.OS{core.OSMacOS, core.OSWindows} {
 		t.Run(fmt.Sprint(os), func(t *testing.T) {
 			app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
 				m := NewAppModel(cx, newMockVaultService(state.StatusUnlocked), PlatformHooks{})

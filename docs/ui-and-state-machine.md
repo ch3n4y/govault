@@ -8,11 +8,11 @@ This guide describes the desktop UI and its state transitions. The wireframes il
 
 - Visual branding assets, custom illustrations, or marketing pages.
 - Bitwarden Send and moving items between organizations.
-- Mobile layouts. The desktop targets are macOS, Windows and Linux.
+- Mobile layouts. The desktop targets are macOS and Windows.
 
 ## Requirements and Constraints
 
-- Built with NSGo (`nsgo-dev/nsgo`) native views (`core.View`, `core.Text`, `core.Input`, `core.Scroll`, `core.List`, `ui.Button`, `ui.ToastContent`, `desktop.*`) styled uniformly with `core.Style` and Tailwind CSS 4 classes (avoiding Linux-unsupported backdrop filters for critical contrast).
+- Built with NSGo (`nsgo-dev/nsgo`) native views (`core.View`, `core.Text`, `core.Input`, `core.Scroll`, `core.List`, `ui.Button`, `ui.ToastContent`, `desktop.*`) styled uniformly with `core.Style` and Tailwind CSS 4 classes.
 - Gate the one-second TOTP ticker on a visible vault detail with a TOTP seed. Idle lock uses a separate one-shot timer.
 - All `vaultcore` I/O, KDF derivation, and `cx.Secrets()` calls run off the NSGo engine goroutine and marshal UI state updates back via `cx.Post(...)`.
 - Offer Touch ID on macOS and Windows Hello on Windows, with password fallback.
@@ -304,7 +304,7 @@ type AppModel struct {
 
 ### 5. Keyboard Shortcuts Matrix
 
-| Shortcut (macOS / Windows and Linux) | Context | Action |
+| Shortcut (macOS / Windows) | Context | Action |
 | --- | --- | --- |
 | `Cmd+F` / `Ctrl+F` | Main Window | Focus search input |
 | `Cmd+N` / `Ctrl+N` | Main Window (Unlocked) | Create new cipher |

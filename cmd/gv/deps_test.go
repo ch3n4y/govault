@@ -20,7 +20,7 @@ func TestDependenciesExcludeGUIAndCgo(t *testing.T) {
 	if testing.Short() {
 		t.Skip("runs go list for every release target")
 	}
-	for _, target := range []string{"darwin/arm64", "linux/amd64", "linux/arm64", "windows/amd64", "windows/arm64"} {
+	for _, target := range []string{"darwin/arm64", "windows/amd64"} {
 		goos, goarch, _ := strings.Cut(target, "/")
 		cmd := exec.Command("go", "list", "-deps", "-f", "{{.ImportPath}} {{len .CgoFiles}} {{if .Error}}{{.Error}}{{end}}", ".")
 		cmd.Env = append(os.Environ(), "GOOS="+goos, "GOARCH="+goarch, "CGO_ENABLED=0")

@@ -2,7 +2,7 @@
 
 ## Goal
 
-GoVault is a native desktop client for Vaultwarden and Bitwarden on macOS, Windows and Linux. The NSGo desktop app and the headless `gv` CLI share a UI-independent Go core (`internal/vaultcore`) but have separate sign-ins and local caches.
+GoVault is a native desktop client for Vaultwarden and Bitwarden on macOS and Windows. The NSGo desktop app and the headless `gv` CLI share a UI-independent Go core (`internal/vaultcore`) but have separate sign-ins and local caches.
 
 ## Non-goals
 
@@ -21,15 +21,15 @@ GoVault is a native desktop client for Vaultwarden and Bitwarden on macOS, Windo
 - **Authentication**: Email + master password and browser-based OAuth2 + PKCE (`S256`) SSO (via a `http://localhost:8065..8070` loopback callback, requiring Vaultwarden 1.37.4+ or Bitwarden Cloud/Self-hosted for desktop, followed by a master password unlock for accounts with a master password; Key Connector is not supported yet), plus two-step login with an authenticator app (provider `0`), email codes (provider `1`) or a YubiKey OTP (provider `3`, the 44-character modhex code the key types, checked for shape before it is sent) and an optional remembered device. When several are offered, the default follows Bitwarden's priority: YubiKey, then authenticator, then email. Other providers (WebAuthn, Duo) show a clear unsupported message. Bitwarden's new device verification is supported too: an account without two-step login signing in from a device the server does not know is asked for a code emailed to it, with Resend Code (`api.NewDeviceVerificationRequiredError`, `newDeviceOtp`).
 - **Trusted Device Encryption (SSO)**: an SSO sign-in whose token answers `TrustedDeviceOption` leaves the vault locked with two ways to unlock it: the master password, or another of the account's devices approving this one (`/api/auth-requests` with the request key's fingerprint phrase, polled while the user is at the other device; the approving device returns the user key RSA-OAEP-SHA1 encrypted to the request's public key). After an approval the device registers its trusted-device keys (`PUT /api/devices/{id}/keys`) and keeps its device key in the credential store (`device_key:<accountID>`), so the next SSO sign-in on that device unlocks with the keys the server returns instead of asking anyone. Unticking **Remember this device** skips that, and unlocking with the master password trusts the device too when it is ticked. A device that still holds a device key while the server has none reports the trust loss (`POST /api/devices/lost-trust`) and falls back to the master password or an approval. Approval by an organization admin (Bitwarden account recovery) is not supported.
 - **Vault scope**: Personal and organization items: logins, secure notes, cards, identities, SSH keys, bank accounts, driver’s licenses and passports. Supports folders, collections, attachments, Archive, Trash, TOTP, password and username generation, Vault Health, backups and an optional read-only SSH agent. Bitwarden Send is not supported.
-- **Sensitive clipboard**: macOS concealed and transient markers, Windows history and cloud exclusions, and the Linux password-manager hint discourage storage by clipboard managers that honor them.
+- **Sensitive clipboard**: macOS concealed and transient markers and Windows history and cloud exclusions discourage storage by clipboard managers that honor them.
 - **Window access**: An optional global shortcut shows or hides the main window. `Cmd/Ctrl+F` focuses search; there is no separate Quick Access panel.
 - **UI framework**: NSGo (`nsgo.dev`) native-view engine, kept strictly isolated from `vaultcore` so the core remains reusable across any UI layer.
 
 ### Engineering Resource Targets
 
 - Cold start to unlock screen: `< 300 ms` on Apple Silicon macOS.
-- Idle tray-resident memory (locked / window closed): `< 30 MB` physical footprint on macOS (`footprint` / Activity Monitor Memory) / RSS on Linux (note: macOS `ps` RSS includes shared AppKit/system framework mappings).
-- Active unlocked window memory (1,000–3,000 ciphers): `< 70 MB` physical footprint on macOS / RSS on Linux (excluding transient Argon2id spike, which is reclaimed).
+- Idle tray-resident memory (locked / window closed): `< 30 MB` physical footprint on macOS (`footprint` / Activity Monitor Memory; note: macOS `ps` RSS includes shared AppKit/system framework mappings).
+- Active unlocked window memory (1,000–3,000 ciphers): `< 70 MB` physical footprint on macOS (excluding transient Argon2id spike, which is reclaimed).
 - Idle CPU usage (window hidden or static): `~0.0%` (zero background UI timers).
 
 ## Design
@@ -137,7 +137,7 @@ See [`ui-and-state-machine.md`](ui-and-state-machine.md) for complete wireframes
 - **Main Window (`desktop.OpenWindow`)**: resizable 3-pane layout (sidebar, virtualized item list, detail/editor) with draggable dividers whose widths persist. The sidebar shows categories, folders and, when the vault has any, a collapsible Collections section.
 - **Optional menu bar icon (`desktop.NewTray`)**: on by default; closing the main window keeps the app alive in the menu bar. With the icon off, the Dock icon stays visible; menu-bar-only mode uses `desktop.SetDockVisible(false)`.
 - **In-app updates**: NSGo checks the GitHub release's Ed25519-signed `nsgo-update.yaml` automatically. It verifies the selected package against the manifest and offers to install it where the installation permits self-updates.
-- **Secret copies**: NSGo marks sensitive text on Windows (monitor, history and cloud exclusions) and Linux (`x-kde-passwordManagerHint=secret`) and checks the clipboard sequence or provider before expiry. Windows also checks the text synchronously at quit. On macOS, `clipboard_darwin.go` publishes the text and both `org.nspasteboard.ConcealedType` and `org.nspasteboard.TransientType` in one host-only item, then checks `NSPasteboard.changeCount` before clearing on expiry or quit. NSGo 0.7 sets the same markers separately and has no synchronous quit clear.
+- **Secret copies**: NSGo marks sensitive text on Windows (monitor, history and cloud exclusions) and checks the clipboard sequence or provider before expiry. Windows also checks the text synchronously at quit. On macOS, `clipboard_darwin.go` publishes the text and both `org.nspasteboard.ConcealedType` and `org.nspasteboard.TransientType` in one host-only item, then checks `NSPasteboard.changeCount` before clearing on expiry or quit. NSGo 0.7 sets the same markers separately and has no synchronous quit clear.
 - **CPU & Memory Safeguards**: Visibility-gated 1s TOTP ticker (stopped when hidden/locked/non-TOTP), single `time.AfterFunc` idle lock timer, and `debug.FreeOSMemory()` post-Argon2id.
 
 ### 6. Repository layout (selected files)
@@ -186,12 +186,12 @@ govault/
 - [ ] Integration test against a local Vaultwarden instance succeeds for email+password login, `/api/sync`, cipher create/edit/soft-delete/restore, folder CRUD, and WebSocket push update.
 - [ ] On macOS, Touch ID unlocks the vault without re-entering the master password, and locking clears decrypted keys/ciphers from memory.
 - [ ] On macOS, copied secrets carry `org.nspasteboard.ConcealedType` and `org.nspasteboard.TransientType` pasteboard markers and auto-clear after the configured timeout.
-- [ ] Resource targets verified on macOS: idle tray memory `< 30 MB` physical footprint (RSS on Linux), active window `< 70 MB` physical footprint (RSS on Linux), idle CPU `~0%`.
-- [ ] Verify desktop packages for macOS, Windows and Linux on their target systems (see [releasing](releasing.md)).
+- [ ] Resource targets verified on macOS: idle tray memory `< 30 MB` physical footprint, active window `< 70 MB` physical footprint, idle CPU `~0%`.
+- [ ] Verify desktop packages for macOS and Windows on their target systems (see [releasing](releasing.md)).
 
 ## Risks
 
-- **NSGo API churn & Linux desktop parity**: NSGo is pre-1.0; tray behavior on Linux (especially Wayland) may have edge cases. *Mitigation*: Isolate all NSGo calls in `cmd/govault`, keep `vaultcore` 100% decoupled, and validate X11/Wayland behavior early.
+- **NSGo API churn**: NSGo is pre-1.0 and its API may change between releases. *Mitigation*: Isolate all NSGo calls in `cmd/govault` and keep `vaultcore` 100% decoupled.
 - **Cryptography correctness bugs**: Subtle mistakes in MAC verification, padding, or key stretching can corrupt vault items on write. *Mitigation*: Test against official Bitwarden SDK test vectors and run write tests against a throwaway local Vaultwarden Docker instance first.
 - **Keychain vs hardware-enforced Touch ID**: Without `SecAccessControl`, another process running as the same user with Keychain access could read the login Keychain item. *Mitigation*: `BiometricSecretStore` uses a `SecAccessControl` (`biometryCurrentSet`) item in the Data Protection Keychain whenever the build is entitled to it, and Settings shows when the app-gated fallback is in use.
 - **Argon2id memory retention**: Go's GC may retain 64 MiB after Argon2id unlock. *Mitigation*: Explicitly zero buffers and call `debug.FreeOSMemory()` post-derivation.

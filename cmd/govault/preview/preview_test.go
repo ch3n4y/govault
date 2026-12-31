@@ -185,7 +185,7 @@ func TestPreviewMainWindow(t *testing.T) {
 		selectThree()
 		m.ConfirmTrashSelection()
 	})
-	// Vault Health's tiles in the languages with the longest labels.
+	// Vault Health's tiles in each shipped language.
 	health := func(lang string) func() {
 		return func() {
 			m.BulkDialog.Set(nil)
@@ -196,8 +196,8 @@ func TestPreviewMainWindow(t *testing.T) {
 		}
 	}
 	scene("22-health-en-light", core.AppearanceLight, health("en"))
-	scene("23-health-de-light", core.AppearanceLight, health("de"))
-	scene("24-health-ru-dark", core.AppearanceDark, health("ru"))
+	scene("23-health-zh-hans-light", core.AppearanceLight, health("zh-Hans"))
+	scene("24-health-zh-hant-dark", core.AppearanceDark, health("zh-Hant"))
 	inLocale := func(lang string, then func()) func() {
 		return func() {
 			m.BulkDialog.Set(nil)
@@ -228,6 +228,6 @@ func TestPreviewMainWindow(t *testing.T) {
 	}
 	scene("27-trash-selection-light", core.AppearanceLight, inLocale("en", selectTrash))
 	scene("28-trash-selection-dark", core.AppearanceDark, inLocale("en", selectTrash))
-	scene("29-selection-de-light", core.AppearanceLight, inLocale("de", selectThree))
-	scene("30-selection-ru-dark", core.AppearanceDark, inLocale("ru", selectThree))
+	scene("29-selection-zh-hans-light", core.AppearanceLight, inLocale("zh-Hans", selectThree))
+	scene("30-selection-zh-hant-dark", core.AppearanceDark, inLocale("zh-Hant", selectThree))
 }

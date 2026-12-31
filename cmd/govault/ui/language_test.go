@@ -81,8 +81,7 @@ func TestChosenLanguageIsKeptForTheNextLaunch(t *testing.T) {
 }
 
 func TestLanguagesAreNamedInThemselves(t *testing.T) {
-	want := map[string]string{"en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文", "ja": "日本語", "ko": "한국어",
-		"de": "Deutsch", "fr": "Français", "es": "Español", "pt-BR": "Português (Brasil)", "ru": "Русский"}
+	want := map[string]string{"en": "English", "zh-Hans": "简体中文", "zh-Hant": "繁體中文"}
 	if len(Languages) != len(want) {
 		t.Fatalf("Languages = %v", Languages)
 	}
