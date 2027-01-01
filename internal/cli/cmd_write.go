@@ -80,20 +80,22 @@ func (a *app) request(arg string, v any) *response {
 // writing runs fn with the vault open for changes, unlocking first when
 // interaction allows, as reads do.
 func (a *app) writing(fn func(w *profile.Writer) response) response {
-	prof, err := a.openProfile()
-	if err != nil {
-		return errResponse(err)
-	}
-	if fail := a.ensureUnlocked(prof); fail != nil {
+	prof, shared, fail := a.activeForVault()
+	if fail != nil {
 		return *fail
 	}
 	var r response
-	err = prof.Write(a.ctx, a.flags.session, a.apiKeyFromEnv(), func(w *profile.Writer) error {
+	err := prof.Write(a.ctx, a.flags.session, a.apiKeyFromEnv(), func(w *profile.Writer) error {
 		r = fn(w)
 		return nil
 	})
 	if err != nil {
 		return errResponse(err)
+	}
+	if shared {
+		if err := a.publishSharedSnapshot(prof); err != nil {
+			a.warn("Warning: the desktop app did not receive the change: " + userMessage(err))
+		}
 	}
 	return r
 }

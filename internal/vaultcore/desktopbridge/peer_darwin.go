@@ -128,6 +128,10 @@ func checkRequirement(pid int, text string) error {
 		return err
 	}
 	defer secF.CFRelease(code)
+	return checkRequirementCode(code, pid, text)
+}
+
+func checkRequirementCode(code uintptr, pid int, text string) error {
 	cfText, err := cfString(text)
 	if err != nil {
 		return err
@@ -140,6 +144,70 @@ func checkRequirement(pid int, text string) error {
 	defer secF.CFRelease(req)
 	if status := secF.SecCodeCheckValidity(code, 0, req); status != 0 {
 		return fmt.Errorf("sec: process %d does not meet %s: OSStatus %d", pid, text, status)
+	}
+	return nil
+}
+
+// boundPeer is the identity of one connected peer, resolved once when the
+// connection is accepted and kept for the connection's lifetime. Later
+// requests are checked against this same code object, so a recycled PID
+// cannot inherit the connection's authorization.
+type boundPeer struct {
+	uid  uint32
+	pid  int
+	code uintptr
+}
+
+func newBoundPeer(fd int) (*boundPeer, error) {
+	uid, pid, err := peerIdentity(fd)
+	if err != nil {
+		return nil, err
+	}
+	code, err := guestCodeForPID(pid)
+	if err != nil {
+		return nil, err
+	}
+	return &boundPeer{uid: uid, pid: pid, code: code}, nil
+}
+
+func (p *boundPeer) close() {
+	if p != nil && p.code != 0 {
+		secF.CFRelease(p.code)
+		p.code = 0
+	}
+}
+
+func (p *boundPeer) verifySameUser() error {
+	if p.uid != uint32(os.Getuid()) {
+		return fmt.Errorf("%w: peer user %d", ErrDenied, p.uid)
+	}
+	return nil
+}
+
+func (p *boundPeer) verifySigned(identifier string) error {
+	if err := p.verifySameUser(); err != nil {
+		return err
+	}
+	leaf, err := ownLeafHash()
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrDenied, err)
+	}
+	if err := checkRequirementCode(p.code, p.pid, requirementForPeer(identifier, leaf)); err != nil {
+		return fmt.Errorf("%w: %v", ErrDenied, err)
+	}
+	return nil
+}
+
+func (p *boundPeer) verifySignedAs(fd int, identifier string) error {
+	if err := p.verifySameUser(); err != nil {
+		return err
+	}
+	leaf, err := ownLeafHash()
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrDenied, err)
+	}
+	if err := checkRequirement(p.pid, requirementForPeer(identifier, leaf)); err != nil {
+		return fmt.Errorf("%w: %v", ErrDenied, err)
 	}
 	return nil
 }
@@ -193,41 +261,23 @@ func requirementForPeer(identifier, leaf string) string {
 // VerifyClientPeer accepts only the same user's gv signed with the same
 // certificate as this app.
 func VerifyClientPeer(fd int) error {
-	uid, pid, err := peerIdentity(fd)
+	p, err := newBoundPeer(fd)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrDenied, err)
 	}
-	if uid != uint32(os.Getuid()) {
-		return fmt.Errorf("%w: peer user %d", ErrDenied, uid)
-	}
-	leaf, err := ownLeafHash()
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrDenied, err)
-	}
-	if err := checkRequirement(pid, requirementForPeer("com.ch3n4y.govault.gv", leaf)); err != nil {
-		return fmt.Errorf("%w: %v", ErrDenied, err)
-	}
-	return nil
+	defer p.close()
+	return p.verifySigned("com.ch3n4y.govault.gv")
 }
 
 // VerifyServerPeer accepts only the same user's GoVault app signed with the
 // same certificate as this gv.
 func VerifyServerPeer(fd int) error {
-	uid, pid, err := peerIdentity(fd)
+	p, err := newBoundPeer(fd)
 	if err != nil {
 		return fmt.Errorf("%w: %v", ErrDenied, err)
 	}
-	if uid != uint32(os.Getuid()) {
-		return fmt.Errorf("%w: peer user %d", ErrDenied, uid)
-	}
-	leaf, err := ownLeafHash()
-	if err != nil {
-		return fmt.Errorf("%w: %v", ErrDenied, err)
-	}
-	if err := checkRequirement(pid, requirementForPeer("com.ch3n4y.govault", leaf)); err != nil {
-		return fmt.Errorf("%w: %v", ErrDenied, err)
-	}
-	return nil
+	defer p.close()
+	return p.verifySigned("com.ch3n4y.govault")
 }
 
 // SameUserPeer checks only that the peer runs as the same user, for

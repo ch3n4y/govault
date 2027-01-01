@@ -143,6 +143,7 @@ func ensureDataDir(scope *core.Scope) string {
 		}
 	}
 	_ = os.MkdirAll(dir, 0o700)
+	_ = os.Chmod(dir, 0o700)
 	return dir
 }
 

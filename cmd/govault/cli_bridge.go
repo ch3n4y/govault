@@ -1,13 +1,17 @@
 package main
 
 import (
+	"context"
 	"errors"
 	"sync"
 	"time"
 
 	"github.com/ch3n4y/govault/internal/vaultcore/desktopbridge"
 	"github.com/ch3n4y/govault/internal/vaultcore/state"
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
+
+const bridgeControlWait = 2 * time.Minute
 
 // cliBridge serves the desktop session to gv and asks the app to unlock
 // when gv needs the vault.
@@ -26,10 +30,23 @@ type cliBridge struct {
 	finalState desktopbridge.State
 	changed    chan struct{}
 	done       chan struct{}
+
+	publishOnce   sync.Once
+	publishWake   chan struct{}
+	publishFlush  chan chan struct{}
+	publishStop   chan struct{}
+	publishFailed bool
 }
 
 func newCLIBridge(shell *DesktopShell, dataDir string) *cliBridge {
-	return &cliBridge{shell: shell, dataDir: dataDir, changed: make(chan struct{}), done: make(chan struct{})}
+	return &cliBridge{
+		shell: shell, dataDir: dataDir,
+		changed:      make(chan struct{}),
+		done:         make(chan struct{}),
+		publishWake:  make(chan struct{}, 1),
+		publishFlush: make(chan chan struct{}),
+		publishStop:  make(chan struct{}),
+	}
 }
 
 func (b *cliBridge) statusPath() string { return desktopbridge.StatusPath(b.dataDir) }
@@ -60,18 +77,15 @@ func (b *cliBridge) Start(enabled bool) {
 	if err != nil {
 		// Non-macOS builds and a second instance have no listener; gv
 		// falls back to its own sign-in.
-		if errors.Is(err, desktopbridge.ErrUnavailable) {
-			return
-		}
-		// A stale socket was already removed by StartServer; other
-		// errors leave the app usable without the bridge.
 		return
 	}
 	b.mu.Lock()
 	b.server = srv
 	b.started = true
 	b.mu.Unlock()
+	b.publishOnce.Do(func() { go b.publishLoop() })
 	b.publish()
+	b.flushPublish(time.Second)
 }
 
 // Shutdown closes the bridge and marks the desktop session over so a CLI
@@ -104,17 +118,27 @@ func (b *cliBridge) Shutdown() {
 	}
 	if started {
 		b.publish()
+		b.flushPublish(2 * time.Second)
+		b.publishOnce.Do(func() { go b.publishLoop() })
+		close(b.publishStop)
 	}
 }
 
 // SetEnabled turns the bridge on or off without stopping its listener, so
-// a disabled app answers gv with "disabled" and gv falls back.
+// a disabled app answers gv with "disabled" and gv falls back. Disabling
+// advances the generation, revoking every shared CLI session derived from
+// the earlier setting.
 func (b *cliBridge) SetEnabled(on bool) {
 	if b == nil {
 		return
 	}
 	b.mu.Lock()
-	b.enabled = on
+	if b.enabled != on {
+		b.enabled = on
+		if !on && b.started {
+			b.generation++
+		}
+	}
 	b.mu.Unlock()
 	b.publish()
 }
@@ -189,7 +213,9 @@ func (b *cliBridge) buildStatus(enabled bool, gen uint64) desktopbridge.Status {
 	}
 	acct := b.shell.service.Account()
 	st.AccountID, st.Email = acct.ID, acct.Email
-	st.ServerURL = b.shell.service.TrustedServerURL(acct.ID)
+	// Never read the credential store from status publication: the UI
+	// startup worker primes this cache, and login updates it.
+	st.ServerURL = b.shell.service.CachedTrustedServerURL(acct.ID)
 	if closed && finalState != "" {
 		st.State = finalState
 		if finalState == desktopbridge.StateLoggedOut {
@@ -199,10 +225,48 @@ func (b *cliBridge) buildStatus(enabled bool, gen uint64) desktopbridge.Status {
 	return st
 }
 
+// publish schedules a status write on the serialized background worker.
 func (b *cliBridge) publish() {
 	if b == nil {
 		return
 	}
+	select {
+	case b.publishWake <- struct{}{}:
+	default:
+	}
+}
+
+func (b *cliBridge) publishLoop() {
+	for {
+		select {
+		case <-b.publishWake:
+			b.writeStatus()
+		case ack := <-b.publishFlush:
+			b.writeStatus()
+			close(ack)
+		case <-b.publishStop:
+			b.writeStatus()
+			return
+		}
+	}
+}
+
+func (b *cliBridge) flushPublish(timeout time.Duration) {
+	ack := make(chan struct{})
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	select {
+	case b.publishFlush <- ack:
+	case <-timer.C:
+		return
+	}
+	select {
+	case <-ack:
+	case <-timer.C:
+	}
+}
+
+func (b *cliBridge) writeStatus() {
 	b.mu.Lock()
 	if !b.started {
 		b.mu.Unlock()
@@ -210,12 +274,35 @@ func (b *cliBridge) publish() {
 	}
 	enabled, gen := b.enabled, b.generation
 	b.mu.Unlock()
-	_ = desktopbridge.WriteStatus(b.statusPath(), b.buildStatus(enabled, gen))
+	err := desktopbridge.WriteStatus(b.statusPath(), b.buildStatus(enabled, gen))
+	b.mu.Lock()
+	b.publishFailed = err != nil
+	b.mu.Unlock()
 }
 
 // Status implements desktopbridge.Handler.
 func (b *cliBridge) Status() desktopbridge.Status {
 	return b.currentStatus()
+}
+
+func (b *cliBridge) waitUntil(done func() bool, timeout time.Duration) bool {
+	timer := time.NewTimer(timeout)
+	defer timer.Stop()
+	for {
+		// Take the notification channel before testing the predicate, so a
+		// state change between the check and the wait cannot be missed.
+		ch := b.waitChannel()
+		if done() {
+			return true
+		}
+		select {
+		case <-ch:
+		case <-b.done:
+			return done()
+		case <-timer.C:
+			return done()
+		}
+	}
 }
 
 // Session implements desktopbridge.Handler.
@@ -239,23 +326,12 @@ func (b *cliBridge) Session(unlock bool) (*desktopbridge.Session, error) {
 			return nil, desktopbridge.ErrLoggedOut
 		}
 		b.askUser()
-		timer := time.NewTimer(5 * time.Minute)
-		defer timer.Stop()
-		for {
+		ok := b.waitUntil(func() bool {
 			cur := svc.Status()
-			if cur == state.StatusUnlocked {
-				break
-			}
-			if initial == state.StatusLocked && cur == state.StatusLoggedOut {
-				return nil, desktopbridge.ErrLoggedOut
-			}
-			select {
-			case <-b.waitChannel():
-			case <-b.done:
-				return nil, desktopbridge.ErrUnavailable
-			case <-timer.C:
-				return nil, desktopbridge.ErrUnavailable
-			}
+			return cur == state.StatusUnlocked || (initial == state.StatusLocked && cur == state.StatusLoggedOut)
+		}, 5*time.Minute)
+		if !ok {
+			return nil, desktopbridge.ErrUnavailable
 		}
 	}
 	if svc.Status() != state.StatusUnlocked {
@@ -273,11 +349,61 @@ func (b *cliBridge) Session(unlock bool) (*desktopbridge.Session, error) {
 	}
 	return &desktopbridge.Session{
 		Snapshot:     sess.Snapshot,
-		RefreshToken: sess.RefreshToken,
 		AccessToken:  sess.AccessToken,
 		AccessExpiry: sess.AccessExpiry,
 		UserKey:      sess.UserKey,
 	}, nil
+}
+
+// Token implements desktopbridge.Handler.
+func (b *cliBridge) Token(stale string) (string, time.Time, error) {
+	b.mu.Lock()
+	enabled := b.enabled
+	b.mu.Unlock()
+	if !enabled {
+		return "", time.Time{}, desktopbridge.ErrDisabled
+	}
+	svc := b.shell.service
+	if svc == nil {
+		return "", time.Time{}, desktopbridge.ErrUnavailable
+	}
+	tok, expiry, err := svc.ExportAccessToken(context.Background(), stale)
+	if err != nil {
+		switch {
+		case errors.Is(err, state.ErrLocked):
+			return "", time.Time{}, desktopbridge.ErrLocked
+		case errors.Is(err, state.ErrLoggedOut):
+			return "", time.Time{}, desktopbridge.ErrLoggedOut
+		default:
+			return "", time.Time{}, err
+		}
+	}
+	return tok, expiry, nil
+}
+
+// ApplySnapshot implements desktopbridge.Handler.
+func (b *cliBridge) ApplySnapshot(snapshot *store.Snapshot) error {
+	b.mu.Lock()
+	enabled := b.enabled
+	b.mu.Unlock()
+	if !enabled {
+		return desktopbridge.ErrDisabled
+	}
+	svc := b.shell.service
+	if svc == nil {
+		return desktopbridge.ErrUnavailable
+	}
+	err := svc.ApplySharedSnapshot(snapshot)
+	switch {
+	case errors.Is(err, state.ErrLocked):
+		return desktopbridge.ErrLocked
+	case errors.Is(err, state.ErrLoggedOut):
+		return desktopbridge.ErrLoggedOut
+	case errors.Is(err, state.ErrDifferentAccount):
+		return desktopbridge.ErrDenied
+	default:
+		return err
+	}
 }
 
 // askUser raises the app so the user can unlock or sign in.
@@ -309,14 +435,20 @@ func (b *cliBridge) Lock() error {
 	if svc.Status() != state.StatusUnlocked {
 		return nil
 	}
-	b.shell.scope.Post(func() {
-		if b.shell.model != nil {
-			b.shell.model.Lock()
-		} else {
-			svc.Lock()
-		}
-	})
-	if !b.waitFor(func() bool { return svc.Status() != state.StatusUnlocked }) {
+	if b.shell.scope != nil {
+		b.shell.scope.Post(func() {
+			if b.shell.model != nil {
+				b.shell.model.Lock()
+			} else {
+				svc.Lock()
+			}
+		})
+	} else if b.shell.model != nil {
+		b.shell.model.Lock()
+	} else {
+		svc.Lock()
+	}
+	if !b.waitUntil(func() bool { return svc.Status() != state.StatusUnlocked }, bridgeControlWait) {
 		return desktopbridge.ErrUnavailable
 	}
 	return nil
@@ -337,30 +469,21 @@ func (b *cliBridge) Logout() error {
 	if svc.Status() == state.StatusLoggedOut {
 		return nil
 	}
-	b.shell.scope.Post(func() {
-		if b.shell.model != nil {
-			b.shell.model.LogoutFromCLI()
-		} else {
-			_ = svc.Logout(b.shell.scope.Context(), nil)
-		}
-	})
-	if !b.waitFor(func() bool { return svc.Status() == state.StatusLoggedOut }) {
+	if b.shell.scope != nil {
+		b.shell.scope.Post(func() {
+			if b.shell.model != nil {
+				b.shell.model.LogoutFromCLI()
+			} else {
+				_ = svc.Logout(b.shell.scope.Context(), nil)
+			}
+		})
+	} else if b.shell.model != nil {
+		b.shell.model.LogoutFromCLI()
+	} else {
+		_ = svc.Logout(context.Background(), nil)
+	}
+	if !b.waitUntil(func() bool { return svc.Status() == state.StatusLoggedOut }, bridgeControlWait) {
 		return desktopbridge.ErrUnavailable
 	}
 	return nil
-}
-
-func (b *cliBridge) waitFor(done func() bool) bool {
-	timer := time.NewTimer(5 * time.Second)
-	defer timer.Stop()
-	for !done() {
-		select {
-		case <-b.waitChannel():
-		case <-b.done:
-			return done()
-		case <-timer.C:
-			return done()
-		}
-	}
-	return true
 }

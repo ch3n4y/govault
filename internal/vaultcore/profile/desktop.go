@@ -148,7 +148,7 @@ func (p *Profile) ImportDesktop(req DesktopSession, keepSessionKey string) (stri
 		if acct == nil {
 			acct = &accountState{
 				Version: formatVersion, AccountID: req.AccountID, Email: email, LoginID: uuid.New(),
-				Grant: GrantPassword, Endpoints: endpoints, Credentials: backendFile,
+				Grant: GrantDesktop, Endpoints: endpoints, Credentials: backendFile,
 			}
 			if p.opts.Keyring != nil {
 				acct.Credentials = backendKeyring
@@ -162,6 +162,7 @@ func (p *Profile) ImportDesktop(req DesktopSession, keepSessionKey string) (stri
 		} else {
 			acct.Email = email
 			acct.Endpoints = endpoints
+			acct.Grant = GrantDesktop
 		}
 		committed := false
 		defer func() {
@@ -189,13 +190,26 @@ func (p *Profile) ImportDesktop(req DesktopSession, keepSessionKey string) (stri
 		if snap.Email == "" {
 			snap.Email = email
 		}
-		if err := p.store.SaveSnapshot(&snap); err != nil {
-			return err
+		// The shared profile keeps the desktop snapshot as its cache, but a
+		// CLI write or sync that the desktop has not synced yet is newer than
+		// the desktop's copy. Never let an older desktop snapshot overwrite it.
+		keepSnapshot := false
+		if existing != nil {
+			if cur, err := p.store.LoadSnapshot(req.AccountID); err == nil && !snapshotIsNewer(&snap, cur) {
+				keepSnapshot = true
+			}
 		}
+		if !keepSnapshot {
+			if err := p.store.SaveSnapshot(&snap); err != nil {
+				return err
+			}
+		}
+		// Desktop-derived credentials never include the desktop's refresh
+		// token: the desktop app alone renews that long-lived credential.
 		creds := &credentials{
 			Version: formatVersion, AccountID: acct.AccountID, LoginID: acct.LoginID,
-			Endpoints: endpoints, Grant: acct.Grant,
-			RefreshToken: req.RefreshToken, AccessToken: req.AccessToken, AccessExpiry: req.AccessExpiry,
+			Endpoints: endpoints, Grant: GrantDesktop,
+			AccessToken: req.AccessToken, AccessExpiry: req.AccessExpiry,
 		}
 		if err := p.withLock(credsLockFile, true, func() error {
 			return p.saveCredentials(ps, acct, creds, userKey)
@@ -210,7 +224,9 @@ func (p *Profile) ImportDesktop(req DesktopSession, keepSessionKey string) (stri
 			}
 		}
 		if session == "" {
-			ps.Generation++
+			// Same desktop generation: add a session record without
+			// advancing the generation, so concurrent CLI processes using
+			// the shared profile keep their session keys valid.
 			if session, err = p.newSession(ps, acct, ps.Generation, userKey); err != nil {
 				return err
 			}
@@ -234,4 +250,20 @@ func (p *Profile) ImportDesktop(req DesktopSession, keepSessionKey string) (stri
 		return "", fmt.Errorf("profile: desktop import produced no session")
 	}
 	return session, nil
+}
+
+// snapshotIsNewer reports whether incoming carries newer data than current.
+// Equal timestamps keep current, so a CLI write made after the last desktop
+// sync is not undone by the desktop's older copy.
+func snapshotIsNewer(incoming, current *store.Snapshot) bool {
+	if current == nil {
+		return true
+	}
+	if incoming.LastSyncAt.After(current.LastSyncAt) {
+		return true
+	}
+	if incoming.LastSyncAt.Equal(current.LastSyncAt) && incoming.RevisionDate.After(current.RevisionDate) {
+		return true
+	}
+	return false
 }

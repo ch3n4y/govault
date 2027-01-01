@@ -10,19 +10,34 @@ import (
 )
 
 // WriteStatus writes status to path atomically, readable only by its owner.
+// The directory must already be private to the user, or be created private.
 func WriteStatus(path string, status Status) error {
 	raw, err := json.Marshal(status)
 	if err != nil {
 		return err
 	}
-	if err := privatefile.MkdirAll(filepath.Dir(path)); err != nil {
+	dir := filepath.Dir(path)
+	if err := ensurePrivateDir(dir); err != nil {
 		return err
 	}
 	return privatefile.WriteFile(path, raw)
 }
 
 // ReadStatus reads the published status. A missing file is ErrUnavailable.
+// The status directory and file must still be private to this user.
 func ReadStatus(path string) (Status, error) {
+	if err := checkPrivateDir(filepath.Dir(path)); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return Status{}, ErrUnavailable
+		}
+		return Status{}, err
+	}
+	if err := checkPrivateFile(path); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return Status{}, ErrUnavailable
+		}
+		return Status{}, err
+	}
 	raw, err := os.ReadFile(path)
 	if errors.Is(err, os.ErrNotExist) {
 		return Status{}, ErrUnavailable
@@ -35,6 +50,18 @@ func ReadStatus(path string) (Status, error) {
 		return Status{}, err
 	}
 	return st, nil
+}
+
+func ensurePrivateDir(dir string) error {
+	if err := checkPrivateDir(dir); err == nil {
+		return nil
+	} else if !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err := privatefile.MkdirAll(dir); err != nil {
+		return err
+	}
+	return checkPrivateDir(dir)
 }
 
 // DefaultDataDir is the desktop app's data directory for this user.

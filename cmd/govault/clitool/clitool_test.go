@@ -436,3 +436,50 @@ func TestTrustAcceptsInstalledSignedApp(t *testing.T) {
 		t.Fatalf("trustInstall(installed app) = %v", err)
 	}
 }
+
+func TestTrustedCertificateIdentityIsPinnedAndRotatable(t *testing.T) {
+	clause, err := trustedCertificateClause(`certificate leaf = H"25dd03d60c5f43151866fa296a43e60def9733a7"`)
+	if err != nil || clause != `certificate leaf = H"25dd03d60c5f43151866fa296a43e60def9733a7"` {
+		t.Fatalf("trusted clause = %q, %v", clause, err)
+	}
+	untrusted := `certificate leaf = H"` + strings.Repeat("ab", 20) + `"`
+	if _, err := trustedCertificateClause(untrusted); !errors.Is(err, ErrUntrusted) {
+		t.Fatalf("untrusted certificate accepted: %v", err)
+	}
+	team := `anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "ABCDE12345"`
+	if _, err := trustedCertificateClause(team); !errors.Is(err, ErrUntrusted) {
+		t.Fatalf("unpinned team identity accepted: %v", err)
+	}
+	// Rotation: adding the next certificate hash accepts it while keeping
+	// the previous one.
+	prev := append([]string(nil), trustedReleaseLeafHashes...)
+	t.Cleanup(func() { trustedReleaseLeafHashes = prev })
+	next := strings.Repeat("cd", 20)
+	trustedReleaseLeafHashes = append(trustedReleaseLeafHashes, next)
+	if _, err := trustedCertificateClause(`certificate leaf = H"` + next + `"`); err != nil {
+		t.Fatalf("rotated certificate refused: %v", err)
+	}
+	if _, err := trustedCertificateClause(`certificate leaf = H"` + prev[0] + `"`); err != nil {
+		t.Fatalf("previous certificate refused during rotation: %v", err)
+	}
+}
+
+func TestAdHocSignedBundleHasNoTrustedCertificateIdentity(t *testing.T) {
+	if _, err := exec.LookPath("/usr/bin/codesign"); err != nil {
+		t.Skip("codesign is unavailable")
+	}
+	exe := filepath.Join(t.TempDir(), "GoVault")
+	src, err := os.ReadFile("/bin/echo")
+	if err != nil {
+		t.Skipf("cannot read /bin/echo: %v", err)
+	}
+	if err := os.WriteFile(exe, src, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if out, err := exec.Command("/usr/bin/codesign", "--force", "--sign", "-", "--identifier", appIdentifier, exe).CombinedOutput(); err != nil {
+		t.Skipf("cannot ad hoc sign test binary: %v %s", err, out)
+	}
+	if _, _, err := appSigningIdentity(exe); err == nil {
+		t.Fatal("an ad hoc signature was accepted as a trusted certificate identity")
+	}
+}

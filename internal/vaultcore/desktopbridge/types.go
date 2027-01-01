@@ -61,30 +61,36 @@ type Status struct {
 }
 
 // Session is the unlocked session the app hands to gv. UserKey is base64
-// in JSON and must be zeroed by the receiver after use.
+// in JSON and must be zeroed by the receiver after use. It carries only a
+// short-lived access token; the desktop app alone owns the refresh token.
 type Session struct {
 	Snapshot     store.Snapshot `json:"snapshot"`
-	RefreshToken string         `json:"refreshToken,omitempty"`
 	AccessToken  string         `json:"accessToken,omitempty"`
 	AccessExpiry time.Time      `json:"accessExpiry,omitempty"`
 	UserKey      []byte         `json:"userKey"`
 }
 
-// Request is one CLI bridge operation: status, session, lock or logout.
-// Unlock lets session ask the app to show its unlock/sign-in window.
+// Request is one CLI bridge operation: status, session, token, apply,
+// lock or logout. Unlock lets session ask the app to show its unlock/sign-in
+// window. Stale asks token for a token other than the rejected one; Snapshot
+// carries a CLI write or sync result to the desktop vault.
 type Request struct {
-	Version int    `json:"v"`
-	Op      string `json:"op"`
-	Unlock  bool   `json:"unlock,omitempty"`
+	Version  int             `json:"v"`
+	Op       string          `json:"op"`
+	Unlock   bool            `json:"unlock,omitempty"`
+	Stale    string          `json:"stale,omitempty"`
+	Snapshot *store.Snapshot `json:"snapshot,omitempty"`
 }
 
 // Response answers a request. Error is one of the stable codes below.
 type Response struct {
-	Version int      `json:"v"`
-	OK      bool     `json:"ok"`
-	Error   string   `json:"error,omitempty"`
-	Status  Status   `json:"status"`
-	Session *Session `json:"session,omitempty"`
+	Version      int       `json:"v"`
+	OK           bool      `json:"ok"`
+	Error        string    `json:"error,omitempty"`
+	Status       Status    `json:"status"`
+	Session      *Session  `json:"session,omitempty"`
+	AccessToken  string    `json:"accessToken,omitempty"`
+	AccessExpiry time.Time `json:"accessExpiry,omitempty"`
 }
 
 const (

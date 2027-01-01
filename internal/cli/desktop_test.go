@@ -78,6 +78,8 @@ func desktopSessionFromCLI(t *testing.T, g *gvTest) desktopbridge.Session {
 	if err := json.Unmarshal(raw, &snap); err != nil {
 		t.Fatal(err)
 	}
+	// Desktop snapshots name the server base URL, not the CLI's API URL.
+	snap.ServerURL = strings.TrimSuffix(snap.ServerURL, "/api")
 	mk, err := crypto.DeriveKeyFromPassword([]byte(fakeserver.Password), snap.EffectiveKDFSalt(), snap.KDF)
 	if err != nil {
 		t.Fatal(err)
@@ -123,7 +125,7 @@ func TestDesktopUnlockedSessionIsReused(t *testing.T) {
 		t.Fatalf("unlock calls = %v, want one without unlock", calls)
 	}
 	// The CLI profile now follows the desktop session.
-	dir := filepath.Join(g.env["BITWARDENCLI_APPDATA_DIR"], "GoVault CLI")
+	dir := filepath.Join(g.env["BITWARDENCLI_APPDATA_DIR"], "GoVault CLI", sharedProfileDirName)
 	if _, err := os.Stat(filepath.Join(dir, "desktop-link.json")); err != nil {
 		t.Fatalf("desktop link: %v", err)
 	}
@@ -265,7 +267,7 @@ func TestDesktopIntegrationCanBeDisabled(t *testing.T) {
 	}
 }
 
-func TestStandaloneCLIStillWorksWithDesktopLoggedOut(t *testing.T) {
+func TestStandaloneCLIStillWorksWithDesktopDisabled(t *testing.T) {
 	g := newGV(t)
 	sess := desktopSessionFromCLI(t, g)
 	// The CLI profile from desktopSessionFromCLI is a standalone login.
@@ -274,6 +276,7 @@ func TestStandaloneCLIStillWorksWithDesktopLoggedOut(t *testing.T) {
 	fd := newFakeDesktop(t, desktopbridge.Status{}, sess)
 	fd.status = fd.initialStatus(sess, desktopbridge.StateLoggedOut)
 	g.useDesktop(fd)
+	g.env["GOVAULT_CLI_INTEGRATION"] = "0"
 	if out := g.mustRun("list", "items"); !strings.Contains(out, "GitHub") {
 		t.Fatalf("standalone list = %s", out)
 	}

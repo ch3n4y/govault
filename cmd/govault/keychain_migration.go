@@ -131,8 +131,7 @@ func (b *keychainBroker) migrateItem(service, account string) error {
 		if err := m.mark(id, owned); err != nil {
 			return err
 		}
-		removeLegacySilently(m.legacy, service, account)
-		return nil
+		return removeLegacySilently(m.legacy, service, account)
 	case !errors.Is(err, keyring.ErrNotFound):
 		return err
 	}
@@ -147,10 +146,12 @@ func (b *keychainBroker) migrateItem(service, account string) error {
 	case errors.Is(err, keyring.ErrNotFound):
 		return m.mark(id, owned)
 	case errors.Is(err, keyring.ErrAuthorizationRequired):
-		// The old item belongs to an earlier build. Leave it untouched and
-		// never prompt for it; the user signs in again and new items go to
-		// the helper.
+		// The old item belongs to an earlier build and needs a prompt this
+		// session forbids. Leave it untouched and never prompt for it; the
+		// user signs in again and new items go to the helper.
 		return m.mark(id, owned)
+	case errors.Is(err, keyring.ErrTemporarilyUnavailable):
+		return fmt.Errorf("read legacy Keychain (temporarily unavailable): %w", err)
 	case err != nil:
 		return fmt.Errorf("read legacy Keychain: %w", err)
 	}
@@ -161,16 +162,25 @@ func (b *keychainBroker) migrateItem(service, account string) error {
 	if err := m.mark(id, owned); err != nil {
 		return err
 	}
-	removeLegacySilently(m.legacy, service, account)
-	return nil
+	return removeLegacySilently(m.legacy, service, account)
 }
 
 // removeLegacySilently removes the old copy only if macOS allows it without
-// a prompt. Anything else is left in place; the broker item is authoritative.
-func removeLegacySilently(legacy keyring.Store, service, account string) {
-	_ = keyring.NonInteractive(func() error {
+// a prompt. A prompt the session forbids is left alone silently; temporary
+// unavailability and other system errors are reported with their diagnostic
+// while the broker item stays authoritative.
+func removeLegacySilently(legacy keyring.Store, service, account string) error {
+	err := keyring.NonInteractive(func() error {
 		return legacy.Delete(service, account)
 	})
+	switch {
+	case err == nil, errors.Is(err, keyring.ErrNotFound), errors.Is(err, keyring.ErrAuthorizationRequired):
+		return nil
+	case errors.Is(err, keyring.ErrTemporarilyUnavailable):
+		return fmt.Errorf("legacy Keychain cleanup temporarily unavailable: %w", err)
+	default:
+		return fmt.Errorf("legacy Keychain cleanup: %w", err)
+	}
 }
 
 // Publish the deletion intent before either delete. If the journal cannot
@@ -184,8 +194,10 @@ func (b *keychainBroker) removeBoth(service, account string) error {
 	if err := b.delete(service+brokerSuffix, account); err != nil {
 		return err
 	}
-	removeLegacySilently(m.legacy, service, account)
-	return m.mark(id, owned)
+	if err := m.mark(id, owned); err != nil {
+		return err
+	}
+	return removeLegacySilently(m.legacy, service, account)
 }
 
 // Run before publishing the stores. A legacy item the Keychain will not

@@ -190,3 +190,96 @@ func TestImportDesktopUpdatesSnapshotAndKeepsSession(t *testing.T) {
 		t.Fatalf("session after snapshot update: %v", err)
 	}
 }
+
+func TestImportDesktopKeepsNewerSharedSnapshot(t *testing.T) {
+	h := newHarness(t, true)
+	h.loginPassword()
+	ds := desktopFixture(t, h)
+	ds.RefreshToken = "desktop-refresh-must-not-be-kept"
+	ds.Snapshot.LastSyncAt = time.Now().Add(-time.Hour).UTC()
+	dir := filepath.Join(t.TempDir(), "cli")
+	ring := keyring.NewMemory()
+	open := func() *Profile {
+		p, err := Open(dir, Options{Keyring: ring, HTTPClient: h.srv.Client(), DeviceName: "gv", DeviceType: 24})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	p := open()
+	key, err := p.ImportDesktop(ds, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The shared profile never keeps the desktop's refresh token.
+	userKey, err := p.openSession(mustProfile(t, p), mustAccount(t, p), key)
+	if err != nil {
+		t.Fatal(err)
+	}
+	creds, err := p.loadCredentials(mustProfile(t, p), mustAccount(t, p), userKey)
+	userKey.Zero()
+	if err != nil || creds == nil {
+		t.Fatalf("credentials = %v, %v", creds, err)
+	}
+	if creds.Grant != GrantDesktop || creds.RefreshToken != "" || creds.ClientID != "" || creds.ClientSecret != "" {
+		t.Fatalf("shared credentials kept desktop secret material: %+v", creds)
+	}
+
+	// Simulate a CLI write/sync: a newer snapshot in the shared profile.
+	newer := ds.Snapshot
+	newer.LastSyncAt = time.Now().Add(time.Minute).UTC()
+	newer.RawSyncJSON = []byte(`{"profile":{"id":"newer"},"ciphers":[]}`)
+	if err := p.exclusive(func() error { return p.store.SaveSnapshot(&newer) }); err != nil {
+		t.Fatal(err)
+	}
+	// A later import of the desktop's older snapshot must not roll it back.
+	if _, err := open().ImportDesktop(ds, key); err != nil {
+		t.Fatal(err)
+	}
+	got, err := open().store.LoadSnapshot(ds.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got.RawSyncJSON) != string(newer.RawSyncJSON) {
+		t.Fatalf("older desktop snapshot overwrote the newer shared one: %s", got.RawSyncJSON)
+	}
+	// A newer desktop snapshot is adopted.
+	ds.Snapshot.LastSyncAt = newer.LastSyncAt.Add(time.Minute)
+	ds.Snapshot.RawSyncJSON = []byte(`{"profile":{"id":"desktop-newer"},"ciphers":[]}`)
+	if _, err := open().ImportDesktop(ds, key); err != nil {
+		t.Fatal(err)
+	}
+	got, err = open().store.LoadSnapshot(ds.AccountID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got.RawSyncJSON) != string(ds.Snapshot.RawSyncJSON) {
+		t.Fatalf("newer desktop snapshot was not adopted: %s", got.RawSyncJSON)
+	}
+}
+
+func mustProfile(t *testing.T, p *Profile) *profileState {
+	t.Helper()
+	var ps *profileState
+	if err := p.shared(func() error {
+		var err error
+		ps, err = p.loadProfile()
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return ps
+}
+
+func mustAccount(t *testing.T, p *Profile) *accountState {
+	t.Helper()
+	var acct *accountState
+	if err := p.shared(func() error {
+		var err error
+		acct, err = p.activeAccount()
+		return err
+	}); err != nil {
+		t.Fatal(err)
+	}
+	return acct
+}

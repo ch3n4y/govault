@@ -248,16 +248,18 @@ func (e *KeychainError) Error() string {
 	return fmt.Sprintf("keyring: macOS Keychain error %d", e.Status)
 }
 
-// Is makes the statuses that need the user's authorization match
-// ErrAuthorizationRequired, so callers can skip legacy items without
-// asking for the Keychain password.
+// Is classifies statuses so callers can distinguish a prompt the current
+// session forbids, a store that is temporarily unavailable, and other
+// system errors that must be reported rather than silently settled.
 func (e *KeychainError) Is(target error) bool {
-	if target != ErrAuthorizationRequired {
-		return false
-	}
-	switch e.Status {
-	case errSecAuthFailed, errSecInteractionNotAllowed, errSecInteractionRequired, errSecUserCanceled, errSecInvalidOwnerEdit:
-		return true
+	switch target {
+	case ErrAuthorizationRequired:
+		return e.Status == errSecInteractionNotAllowed || e.Status == errSecInteractionRequired
+	case ErrTemporarilyUnavailable:
+		switch e.Status {
+		case errSecKeychainLockedOrAbsent, errSecNoSuchKeychain, errSecNotAvailable:
+			return true
+		}
 	}
 	return false
 }

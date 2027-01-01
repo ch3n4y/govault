@@ -37,6 +37,15 @@ const (
 // without GoVault's signature. Release builds ignore it.
 const DeveloperOverride = "GOVAULT_CLI_TOOL_DEVELOPER"
 
+// trustedReleaseLeafHashes are the SHA-1 leaf certificate hashes of the
+// signing identities GoVault releases are made with. Keep the previous hash
+// here while rotating certificates, then remove it after the rotation is
+// complete. The signing identity comes from this list, never from the app
+// being verified.
+var trustedReleaseLeafHashes = []string{
+	"25dd03d60c5f43151866fa296a43e60def9733a7",
+}
+
 // ErrUntrusted means this copy of GoVault may not be linked for all users.
 var ErrUntrusted = errors.New("clitool: this copy of GoVault cannot provide the gv command for all users")
 
@@ -163,28 +172,17 @@ func defaultPath() []string {
 
 // trustInstall accepts only the signed GoVault.app in /Applications, or
 // any bundle under DeveloperOverride, along safe paths. The app and its gv
-// must both verify under the signing identity the app itself carries: its
-// identifier and its leaf certificate (or Developer ID team), read from the
-// app's designated requirement rather than hard-coded.
+// must both verify under a pinned GoVault release certificate and their own
+// bundle identifiers; the certificate identity is not taken from the app
+// being checked.
 func trustInstall(bundled, linkDir string) error {
 	app := strings.TrimSuffix(bundled, "/Contents/MacOS/gv")
 	if !developerOverride() {
 		if real, err := filepath.EvalSymlinks(app); err != nil || real != TrustedBundle || app != TrustedBundle {
 			return fmt.Errorf("%w: it is not %s", ErrUntrusted, TrustedBundle)
 		}
-		identifier, certClause, err := appSigningIdentity(app)
-		if err != nil {
-			return fmt.Errorf("%w: %v", ErrUntrusted, err)
-		}
-		if identifier != appIdentifier {
-			return fmt.Errorf("%w: %s is signed as %q, not %s", ErrUntrusted, app, identifier, appIdentifier)
-		}
-		appReq := `identifier "` + appIdentifier + `" and ` + certClause
-		gvReq := `identifier "` + gvIdentifier + `" and ` + certClause
-		for path, req := range map[string]string{app: appReq, bundled: gvReq} {
-			if out, err := exec.Command("/usr/bin/codesign", "--verify", "--strict", "-R="+req, path).CombinedOutput(); err != nil {
-				return fmt.Errorf("%w: %s does not match GoVault's signing identity: %s", ErrUntrusted, path, strings.TrimSpace(string(out)))
-			}
+		if err := verifyBundleIdentity(app, bundled); err != nil {
+			return err
 		}
 	}
 	for _, path := range []string{bundled, linkDir} {
@@ -193,6 +191,46 @@ func trustInstall(bundled, linkDir string) error {
 		}
 	}
 	return nil
+}
+
+// verifyBundleIdentity checks that app and bundled gv are validly signed
+// with GoVault's identifiers and one of the pinned release certificates.
+func verifyBundleIdentity(app, bundled string) error {
+	identifier, certClause, err := appSigningIdentity(app)
+	if err != nil {
+		return fmt.Errorf("%w: %v", ErrUntrusted, err)
+	}
+	if identifier != appIdentifier {
+		return fmt.Errorf("%w: %s is signed as %q, not %s", ErrUntrusted, app, identifier, appIdentifier)
+	}
+	pinned, err := trustedCertificateClause(certClause)
+	if err != nil {
+		return err
+	}
+	appReq := `identifier "` + appIdentifier + `" and ` + pinned
+	gvReq := `identifier "` + gvIdentifier + `" and ` + pinned
+	for path, req := range map[string]string{app: appReq, bundled: gvReq} {
+		if out, err := exec.Command("/usr/bin/codesign", "--verify", "--strict", "-R="+req, path).CombinedOutput(); err != nil {
+			return fmt.Errorf("%w: %s does not match GoVault's signing identity: %s", ErrUntrusted, path, strings.TrimSpace(string(out)))
+		}
+	}
+	return nil
+}
+
+// trustedCertificateClause accepts only a leaf certificate clause whose
+// hash is in trustedReleaseLeafHashes and returns its canonical form.
+func trustedCertificateClause(clause string) (string, error) {
+	const prefix = `certificate leaf = H"`
+	if !strings.HasPrefix(clause, prefix) || !strings.HasSuffix(clause, `"`) {
+		return "", fmt.Errorf("%w: signing identity is not a pinned GoVault certificate", ErrUntrusted)
+	}
+	hash := strings.ToLower(strings.TrimSuffix(strings.TrimPrefix(clause, prefix), `"`))
+	for _, trusted := range trustedReleaseLeafHashes {
+		if strings.EqualFold(hash, trusted) {
+			return prefix + strings.ToLower(trusted) + `"`, nil
+		}
+	}
+	return "", fmt.Errorf("%w: certificate %s is not a trusted GoVault release identity", ErrUntrusted, hash)
 }
 
 // appSigningIdentity verifies path's signature and returns the identifier

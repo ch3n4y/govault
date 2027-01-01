@@ -14,9 +14,14 @@ var (
 	ErrUnavailable = errors.New("keyring: no credential store is available")
 	// ErrNotFound means the store has no such item.
 	ErrNotFound = errors.New("keyring: item not found")
-	// ErrAuthorizationRequired means an item needs the user's authorization
-	// (a Keychain password prompt). Callers can skip it instead of asking.
+	// ErrAuthorizationRequired means an item needs the user's interaction
+	// (a Keychain password prompt) that the current session forbids. Callers
+	// may skip it instead of asking; it does not mean the item is permanently
+	// inaccessible.
 	ErrAuthorizationRequired = errors.New("keyring: user authorization required")
+	// ErrTemporarilyUnavailable means the credential store is locked or not
+	// available right now; retrying later may succeed.
+	ErrTemporarilyUnavailable = errors.New("keyring: credential store temporarily unavailable")
 )
 
 // Store is a credential store holding secrets by service and account.

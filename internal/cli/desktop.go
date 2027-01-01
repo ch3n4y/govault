@@ -1,13 +1,19 @@
 package cli
 
 import (
+	"context"
 	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
 	"strings"
 	"time"
 
 	"github.com/ch3n4y/govault/internal/vaultcore/desktopbridge"
 	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
+
+const sharedProfileDirName = "desktop"
 
 // desktopInfo is the desktop app's state as gv can see it. active means
 // desktop integration is configured and on; reachable means the app is
@@ -155,7 +161,7 @@ func (a *app) desktopSession(unlock bool) (*desktopbridge.Session, desktopbridge
 	if err != nil {
 		return nil, desktopbridge.Status{}, err
 	}
-	timeout := 5 * time.Second
+	timeout := 10 * time.Second
 	if unlock {
 		timeout = 5*time.Minute + 30*time.Second
 	}
@@ -177,29 +183,127 @@ func (a *app) desktopSession(unlock bool) (*desktopbridge.Session, desktopbridge
 	return resp.Session, resp.Status, nil
 }
 
+// desktopControlTimeout exceeds the bridge's own wait for a desktop lock or
+// logout, which may include a keychain-helper call that allows 30 seconds.
+const desktopControlTimeout = 2*time.Minute + 15*time.Second
+
 func (a *app) desktopControl(op string) (desktopbridge.Status, error) {
 	client, _, err := a.desktopConnection()
 	if err != nil {
 		return desktopbridge.Status{}, err
 	}
-	resp, err := client.Do(desktopbridge.Request{Op: op}, 15*time.Second)
+	resp, err := client.Do(desktopbridge.Request{Op: op}, desktopControlTimeout)
 	return resp.Status, err
 }
 
-// adoptDesktopSession imports the desktop session, first invalidating the
-// CLI profile's session when the desktop generation advanced (the desktop
-// locked or signed out since the last link).
+func (a *app) sharedProfileDir() (string, error) {
+	dir, err := a.profileDir()
+	if err != nil {
+		return "", err
+	}
+	return filepath.Join(dir, sharedProfileDirName), nil
+}
+
+// revokeSharedProfile drops the desktop-derived profile: logout removes its
+// account, credentials, snapshot and link; lock only ends its sessions and
+// keeps the locked account visible.
+func (a *app) revokeSharedProfile(logout bool) error {
+	if a.sharedProf != nil {
+		// Already open this run.
+	} else {
+		dir, err := a.sharedProfileDir()
+		if err != nil {
+			return err
+		}
+		if _, err := os.Stat(dir); errors.Is(err, os.ErrNotExist) {
+			return nil
+		} else if err != nil {
+			return err
+		}
+	}
+	prof, err := a.openSharedProfile()
+	if err != nil {
+		return err
+	}
+	if logout {
+		if err := prof.Logout(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
+			return err
+		}
+		return nil
+	}
+	if err := prof.Lock(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
+		return err
+	}
+	return nil
+}
+
+// desktopToken supplies a current access token from the desktop app, so
+// the CLI's shared profile never refreshes the desktop's refresh token.
+func (a *app) desktopToken(_ context.Context, stale string) (string, time.Time, error) {
+	client, _, err := a.desktopConnection()
+	if err != nil {
+		if errors.Is(err, desktopbridge.ErrDisabled) {
+			return "", time.Time{}, profile.ErrSignInRequired
+		}
+		return "", time.Time{}, err
+	}
+	tok, expiry, err := client.Token(stale, 20*time.Second)
+	if err != nil {
+		switch {
+		case errors.Is(err, desktopbridge.ErrLocked):
+			return "", time.Time{}, profile.ErrLocked
+		case errors.Is(err, desktopbridge.ErrLoggedOut):
+			return "", time.Time{}, profile.ErrNotLoggedIn
+		case errors.Is(err, desktopbridge.ErrDisabled):
+			return "", time.Time{}, profile.ErrSignInRequired
+		default:
+			return "", time.Time{}, fmt.Errorf("%w: %v", profile.ErrNoCredentials, err)
+		}
+	}
+	return tok, expiry, nil
+}
+
+// publishSharedSnapshot sends a CLI write or sync result to the desktop
+// app so the desktop vault immediately sees the same data.
+func (a *app) publishSharedSnapshot(prof *profile.Profile) error {
+	if prof == nil || prof != a.sharedProf {
+		return nil
+	}
+	client, _, err := a.desktopConnection()
+	if err != nil {
+		return err
+	}
+	snap, err := prof.Snapshot()
+	if err != nil {
+		if errors.Is(err, profile.ErrNotLoggedIn) {
+			return nil
+		}
+		return err
+	}
+	return client.ApplySnapshot(snap, 20*time.Second)
+}
+
+// adoptDesktopSession imports the desktop session into the shared profile,
+// first invalidating the shared session when the desktop account or
+// generation changed.
 func (a *app) adoptDesktopSession(prof *profile.Profile, sess *desktopbridge.Session, st desktopbridge.Status) (string, error) {
-	if link, linked := prof.DesktopLinked(); linked && st.Generation != link.Generation {
-		if err := prof.Lock(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
-			return "", err
+	link, linked := prof.DesktopLinked()
+	if linked {
+		if st.AccountID != "" && st.AccountID != link.AccountID {
+			if err := prof.Logout(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
+				return "", err
+			}
+		} else if st.Generation != link.Generation {
+			if err := prof.Lock(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
+				return "", err
+			}
 		}
 	}
 	return a.importDesktopSession(prof, sess, st)
 }
 
-// importDesktopSession copies the desktop session into the CLI profile and
-// returns a session key. It wipes the user key it received.
+// importDesktopSession copies the desktop session into the shared profile
+// and returns a session key. It wipes the user key it received.
 func (a *app) importDesktopSession(prof *profile.Profile, sess *desktopbridge.Session, st desktopbridge.Status) (string, error) {
 	defer func() {
 		if sess != nil {
@@ -211,7 +315,6 @@ func (a *app) importDesktopSession(prof *profile.Profile, sess *desktopbridge.Se
 		Email:        sess.Snapshot.Email,
 		ServerURL:    sess.Snapshot.ServerURL,
 		Snapshot:     sess.Snapshot,
-		RefreshToken: sess.RefreshToken,
 		AccessToken:  sess.AccessToken,
 		AccessExpiry: sess.AccessExpiry,
 		UserKey:      sess.UserKey,
@@ -219,82 +322,165 @@ func (a *app) importDesktopSession(prof *profile.Profile, sess *desktopbridge.Se
 	}, a.flags.session)
 }
 
-// invalidateLinkedSession drops a linked profile's unlocked session when
-// the desktop app locked or signed out.
-func (a *app) invalidateLinkedSession(prof *profile.Profile, st desktopbridge.Status) error {
+func ignoreNotLoggedIn(err error) error {
+	if errors.Is(err, profile.ErrNotLoggedIn) {
+		return nil
+	}
+	return err
+}
+
+// invalidateSharedLocked drops a shared session when the desktop is locked,
+// logged out or switched to another account.
+func (a *app) invalidateSharedLocked(prof *profile.Profile, st desktopbridge.Status) error {
 	link, linked := prof.DesktopLinked()
+	if st.State == desktopbridge.StateLoggedOut {
+		return ignoreNotLoggedIn(prof.Logout())
+	}
 	if !linked {
 		return nil
 	}
-	if st.State == desktopbridge.StateLoggedOut || (st.AccountID != "" && st.AccountID != link.AccountID) {
-		return prof.Logout()
+	if st.AccountID != "" && st.AccountID != link.AccountID {
+		return ignoreNotLoggedIn(prof.Logout())
 	}
-	if st.State == desktopbridge.StateLocked && st.Generation != link.Generation {
-		if err := prof.Lock(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
+	if st.State == desktopbridge.StateLocked {
+		if err := ignoreNotLoggedIn(prof.Lock()); err != nil {
 			return err
 		}
-		return prof.SetDesktopGeneration(st.Generation)
+		if st.Generation != link.Generation {
+			return prof.SetDesktopGeneration(st.Generation)
+		}
 	}
 	return nil
 }
 
-// syncDesktopForProfile brings the CLI profile in line with the desktop
-// app before a command. It returns true when the desktop app is the source
-// of truth for this profile and the command should use the result.
-func (a *app) syncDesktopForProfile(prof *profile.Profile, unlock bool) (bool, error) {
-	info := a.desktopInfoFor(unlock)
-	if !info.active {
-		return false, nil
+// invalidateSharedTerminated drops the shared session when the desktop app
+// is gone (normal exit, crash or a failed status publication). A stale
+// "unlocked" status file must never keep a CLI session alive.
+func (a *app) invalidateSharedTerminated(prof *profile.Profile, st desktopbridge.Status) error {
+	if st.State == desktopbridge.StateLoggedOut {
+		return ignoreNotLoggedIn(prof.Logout())
 	}
-	_, linked := prof.DesktopLinked()
-	if info.reachable && info.status.State == desktopbridge.StateUnlocked {
-		sess, st, err := a.desktopSession(false)
+	return ignoreNotLoggedIn(prof.Lock())
+}
+
+type profileRequest struct {
+	// launch lets the desktop app be opened when it is not running.
+	launch bool
+	// unlock lets the desktop app ask the user to unlock.
+	unlock bool
+	// signIn also lets a signed-out desktop app ask the user to sign in.
+	signIn bool
+	// adopt imports the unlocked desktop session into the shared profile.
+	adopt bool
+}
+
+// resolveProfile is the single shared-session validation entry used by
+// every command. It separates the standalone and desktop-derived profiles,
+// revokes the shared session when sharing is disabled, the desktop ended or
+// the account changed, and returns the profile the command should use.
+func (a *app) resolveProfile(req profileRequest) (*profile.Profile, bool, desktopInfo, error) {
+	if !a.desktopIntegrationEnabled() {
+		if err := a.revokeSharedProfile(true); err != nil {
+			return nil, false, desktopInfo{}, err
+		}
+		prof, err := a.openProfile()
 		if err == nil {
-			key, err := a.adoptDesktopSession(prof, sess, st)
+			err = cleanupLegacyLinkedProfile(prof)
+		}
+		return prof, false, desktopInfo{}, err
+	}
+	info := a.desktopInfoFor(req.launch)
+	if !info.active {
+		if err := a.revokeSharedProfile(true); err != nil {
+			return nil, false, info, err
+		}
+		prof, err := a.openProfile()
+		if err == nil {
+			err = cleanupLegacyLinkedProfile(prof)
+		}
+		return prof, false, info, err
+	}
+	shared, err := a.openSharedProfile()
+	if err != nil {
+		return nil, true, info, err
+	}
+	if !info.reachable {
+		if err := a.invalidateSharedTerminated(shared, info.status); err != nil {
+			return shared, true, info, err
+		}
+		if info.status.State == desktopbridge.StateLoggedOut {
+			return shared, true, info, desktopbridge.ErrLoggedOut
+		}
+		return shared, true, info, desktopbridge.ErrLocked
+	}
+	switch info.status.State {
+	case desktopbridge.StateUnlocked:
+		// Even a read-only query must revoke an old shared session when the
+		// desktop account changed or the desktop unlocked a new generation.
+		if link, linked := shared.DesktopLinked(); linked {
+			if info.status.AccountID != "" && info.status.AccountID != link.AccountID {
+				if err := ignoreNotLoggedIn(shared.Logout()); err != nil {
+					return shared, true, info, err
+				}
+			} else if info.status.Generation != link.Generation {
+				if err := ignoreNotLoggedIn(shared.Lock()); err != nil {
+					return shared, true, info, err
+				}
+				if err := shared.SetDesktopGeneration(info.status.Generation); err != nil {
+					return shared, true, info, err
+				}
+			}
+		}
+		if req.adopt {
+			sess, st, err := a.desktopSession(false)
 			if err != nil {
-				return true, err
+				return shared, true, info, err
+			}
+			key, err := a.adoptDesktopSession(shared, sess, st)
+			if err != nil {
+				return shared, true, info, err
 			}
 			a.flags.session = key
-			return true, nil
 		}
-		return true, err
-	}
-	if info.reachable && info.status.State == desktopbridge.StateLocked {
-		if err := a.invalidateLinkedSession(prof, info.status); err != nil {
-			return true, err
+		return shared, true, info, nil
+	case desktopbridge.StateLocked:
+		if err := a.invalidateSharedLocked(shared, info.status); err != nil {
+			return shared, true, info, err
 		}
-		if !unlock {
-			return true, nil
-		}
-		sess, st, err := a.desktopSession(true)
-		if err != nil {
-			return true, err
-		}
-		key, err := a.adoptDesktopSession(prof, sess, st)
-		if err != nil {
-			return true, err
-		}
-		a.flags.session = key
-		return true, nil
-	}
-	if info.reachable && info.status.State == desktopbridge.StateLoggedOut {
-		if linked {
-			if err := prof.Logout(); err != nil && !errors.Is(err, profile.ErrNotLoggedIn) {
-				return true, err
+		if req.unlock {
+			sess, st, err := a.desktopSession(true)
+			if err != nil {
+				return shared, true, info, err
 			}
-			return true, desktopbridge.ErrLoggedOut
+			key, err := a.adoptDesktopSession(shared, sess, st)
+			if err != nil {
+				return shared, true, info, err
+			}
+			a.flags.session = key
+			return shared, true, info, nil
 		}
-		return false, nil
+		return shared, true, info, desktopbridge.ErrLocked
+	case desktopbridge.StateLoggedOut:
+		if req.signIn && req.unlock {
+			sess, st, err := a.desktopSession(true)
+			if err == nil {
+				key, err := a.adoptDesktopSession(shared, sess, st)
+				if err != nil {
+					return shared, true, info, err
+				}
+				a.flags.session = key
+				return shared, true, info, nil
+			}
+			if !errors.Is(err, desktopbridge.ErrLoggedOut) && !errors.Is(err, desktopbridge.ErrUnavailable) {
+				return shared, true, info, err
+			}
+		}
+		if err := ignoreNotLoggedIn(shared.Logout()); err != nil {
+			return shared, true, info, err
+		}
+		return shared, true, info, desktopbridge.ErrLoggedOut
 	}
-	// The app is not running; its last published state still invalidates a
-	// linked session after a lock or logout.
-	if err := a.invalidateLinkedSession(prof, info.status); err != nil {
-		return true, err
-	}
-	if info.status.State == desktopbridge.StateLoggedOut && linked {
-		return true, desktopbridge.ErrLoggedOut
-	}
-	return linked, nil
+	return shared, true, info, nil
 }
 
 // desktopLockedAccount reports whether the desktop app has an account
@@ -302,4 +488,14 @@ func (a *app) syncDesktopForProfile(prof *profile.Profile, unlock bool) (bool, e
 func (a *app) desktopLockedAccount() bool {
 	info := a.desktopInfoFor(false)
 	return info.active && info.status.State == desktopbridge.StateLocked && info.status.AccountID != ""
+}
+
+// cleanupLegacyLinkedProfile removes a 0.10.14 desktop-derived session that
+// was imported into the ordinary CLI profile. Those sessions must not stay
+// usable now that shared and standalone profiles are separate.
+func cleanupLegacyLinkedProfile(prof *profile.Profile) error {
+	if _, linked := prof.DesktopLinked(); !linked {
+		return nil
+	}
+	return ignoreNotLoggedIn(prof.Logout())
 }

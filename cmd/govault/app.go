@@ -165,9 +165,6 @@ func (shell *DesktopShell) prepare(initialPrefs govaultui.UserPrefs, stores cred
 			if shell.service.AuthAttempt() != attempt {
 				return
 			}
-			if shell.bridge != nil {
-				shell.bridge.ServiceChanged(st)
-			}
 			if st != state.StatusUnlocked {
 				if m := shell.model; m != nil {
 					m.RevokePending()
@@ -193,6 +190,11 @@ func (shell *DesktopShell) prepare(initialPrefs govaultui.UserPrefs, stores cred
 				}
 				_ = shell.service.StartRealtime(context.Background())
 			})
+			// Revoke the shared CLI session and publish the new state on a
+			// serialized background task after local lock/UI cleanup above.
+			if shell.bridge != nil {
+				shell.bridge.ServiceChanged(st)
+			}
 		},
 		OnVaultUpdated: func() {
 			attempt := shell.service.AuthAttempt()

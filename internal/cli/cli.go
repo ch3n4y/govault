@@ -72,10 +72,11 @@ type flags struct {
 }
 
 type app struct {
-	env   *Environment
-	flags flags
-	ctx   context.Context
-	prof  *profile.Profile
+	env        *Environment
+	flags      flags
+	ctx        context.Context
+	prof       *profile.Profile
+	sharedProf *profile.Profile
 
 	desktopOnce    sync.Once
 	desktopClient  *desktopbridge.Client
@@ -156,7 +157,9 @@ func (a *app) deviceType() int {
 	return 23
 }
 
-// openProfile opens the profile, once per run.
+// openProfile opens the standalone CLI profile, once per run. It is kept
+// separate from the desktop-derived profile so sharing never overwrites an
+// independent CLI account, server choice or snapshot.
 func (a *app) openProfile() (*profile.Profile, error) {
 	if a.prof != nil {
 		return a.prof, nil
@@ -165,28 +168,54 @@ func (a *app) openProfile() (*profile.Profile, error) {
 	if err != nil {
 		return nil, err
 	}
-	var store keyring.Store
+	opts := a.profileOptions(false)
 	if a.env.Keyring != nil {
 		if s, err := a.env.Keyring(); err == nil {
-			store = s
+			opts.Keyring = s
 		} else if !errors.Is(err, keyring.ErrUnavailable) {
 			return nil, err
 		}
 	}
-	p, err := profile.Open(dir, profile.Options{
-		Keyring:    store,
+	p, err := profile.Open(dir, opts)
+	if err != nil {
+		return nil, err
+	}
+	a.prof = p
+	return p, nil
+}
+
+// openSharedProfile opens the desktop-derived profile in its own directory.
+// It uses file-backed credentials sealed under the user key, so revoking it
+// never touches the standalone profile's credential-store items.
+func (a *app) openSharedProfile() (*profile.Profile, error) {
+	if a.sharedProf != nil {
+		return a.sharedProf, nil
+	}
+	dir, err := a.sharedProfileDir()
+	if err != nil {
+		return nil, err
+	}
+	p, err := profile.Open(dir, a.profileOptions(true))
+	if err != nil {
+		return nil, err
+	}
+	a.sharedProf = p
+	return p, nil
+}
+
+func (a *app) profileOptions(shared bool) profile.Options {
+	opts := profile.Options{
 		HTTPClient: a.env.HTTPClient,
 		DeviceName: "GoVault CLI",
 		DeviceType: a.deviceType(),
 		ClientName: "cli",
 		UserAgent:  "GoVault-CLI/" + a.env.Version,
 		Now:        a.env.Now,
-	})
-	if err != nil {
-		return nil, err
 	}
-	a.prof = p
-	return p, nil
+	if shared {
+		opts.DesktopToken = a.desktopToken
+	}
+	return opts
 }
 
 // render prints r as bw's processResponse does and returns the exit status.

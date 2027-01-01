@@ -11,7 +11,11 @@ import (
 	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
 )
 
-const sessionInfo = "govault-cli session v1"
+const (
+	sessionInfo        = "govault-cli session v1"
+	sessionFileVersion = 2
+	maxSessionRecords  = 8
+)
 
 // sessionBinding is what a session record is valid for. It is the
 // authenticated data of the sealed user key.
@@ -29,6 +33,11 @@ type sessionRecord struct {
 	Sealed []byte `json:"sealed"`
 }
 
+type sessionRecordsFile struct {
+	Version int             `json:"version"`
+	Records []sessionRecord `json:"records"`
+}
+
 func bindingFor(ps *profileState, acct *accountState, generation uint64) sessionBinding {
 	return sessionBinding{
 		Version:    formatVersion,
@@ -40,9 +49,39 @@ func bindingFor(ps *profileState, acct *accountState, generation uint64) session
 	}
 }
 
+func (p *Profile) readSessionRecords() ([]sessionRecord, error) {
+	raw, err := os.ReadFile(p.path(sessionFile))
+	if err != nil {
+		return nil, err
+	}
+	var file sessionRecordsFile
+	if err := json.Unmarshal(raw, &file); err != nil {
+		return nil, err
+	}
+	if file.Version == sessionFileVersion {
+		return file.Records, nil
+	}
+	// Version 1 held one sessionRecord directly.
+	var single sessionRecord
+	if err := json.Unmarshal(raw, &single); err != nil {
+		return nil, err
+	}
+	if len(single.Sealed) == 0 {
+		return nil, nil
+	}
+	return []sessionRecord{single}, nil
+}
+
+func (p *Profile) writeSessionRecords(records []sessionRecord) error {
+	return writeJSON(p.path(sessionFile), sessionRecordsFile{Version: sessionFileVersion, Records: records})
+}
+
 // newSession seals userKey under a fresh random secret and writes the
 // record for generation; it returns the secret, which is never stored.
-// The caller holds the state lock exclusively.
+// Records for the same binding are kept (bounded), so concurrent CLI
+// processes importing the same desktop session do not invalidate each
+// other's session key; records for any other generation/account are
+// dropped. The caller holds the state lock exclusively.
 func (p *Profile) newSession(ps *profileState, acct *accountState, generation uint64, userKey *crypto.SymmetricKey) (string, error) {
 	var secret [64]byte
 	if _, err := rand.Read(secret[:]); err != nil {
@@ -65,7 +104,19 @@ func (p *Profile) newSession(ps *profileState, acct *accountState, generation ui
 	if err != nil {
 		return "", err
 	}
-	if err := writeJSON(p.path(sessionFile), sessionRecord{sessionBinding: binding, Sealed: sealed}); err != nil {
+	var records []sessionRecord
+	if existing, err := p.readSessionRecords(); err == nil {
+		for _, rec := range existing {
+			if rec.sessionBinding == binding && len(rec.Sealed) > 0 {
+				records = append(records, rec)
+			}
+		}
+	}
+	if len(records) >= maxSessionRecords {
+		records = records[len(records)-maxSessionRecords+1:]
+	}
+	records = append(records, sessionRecord{sessionBinding: binding, Sealed: sealed})
+	if err := p.writeSessionRecords(records); err != nil {
 		return "", err
 	}
 	return base64.StdEncoding.EncodeToString(secret[:]), nil
@@ -82,17 +133,14 @@ func (p *Profile) openSession(ps *profileState, acct *accountState, sessionKey s
 		return nil, ErrLocked
 	}
 	defer crypto.ZeroBytes(secret)
-	var rec sessionRecord
-	if err := readJSON(p.path(sessionFile), &rec); err != nil {
+	records, err := p.readSessionRecords()
+	if err != nil {
 		if errors.Is(err, os.ErrNotExist) {
 			return nil, ErrLocked
 		}
 		return nil, err
 	}
 	want := bindingFor(ps, acct, ps.Generation)
-	if rec.sessionBinding != want {
-		return nil, ErrLocked
-	}
 	key, err := crypto.SealKey(secret, sessionInfo)
 	if err != nil {
 		return nil, err
@@ -102,12 +150,22 @@ func (p *Profile) openSession(ps *profileState, acct *accountState, sessionKey s
 	if err != nil {
 		return nil, err
 	}
-	raw, err := crypto.Open(key, rec.Sealed, ad)
-	if err != nil {
-		return nil, ErrLocked
+	for _, rec := range records {
+		if rec.sessionBinding != want || len(rec.Sealed) == 0 {
+			continue
+		}
+		raw, err := crypto.Open(key, rec.Sealed, ad)
+		if err != nil {
+			continue
+		}
+		keyOut, err := crypto.SymmetricKeyFromBytes(raw)
+		crypto.ZeroBytes(raw)
+		if err != nil {
+			return nil, ErrLocked
+		}
+		return keyOut, nil
 	}
-	defer crypto.ZeroBytes(raw)
-	return crypto.SymmetricKeyFromBytes(raw)
+	return nil, ErrLocked
 }
 
 // RandomSessionKey is a key in the session format that unlocks nothing,

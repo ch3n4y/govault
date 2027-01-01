@@ -124,7 +124,7 @@ gv lock
 
 `gv` supports password login, 2FA, SSO/OIDC, personal API keys, sync, item and folder CRUD, collection membership, TOTP, attachments, import/export and password generation. Unlike the desktop app, it cannot yet transfer personal items to organizations; it also lacks organization administration, Send and device approval (Trusted Device Encryption).
 
-`gv` has its own sign-in and profile (`GoVault CLI` in your config directory or `$BITWARDENCLI_APPDATA_DIR`) and uses the system keychain when available. The [CLI guide](docs/cli-design.md) covers JSON, CSV, encrypted backups, ZIP exports with attachments, archive and restore, `encode`, completion and differences from `bw`.
+By default on macOS, `gv` shares the GoVault app's sign-in, tokens, vault data, lock and logout state: the desktop app is the single source of truth, and `gv` reads and writes the same session while the app is running. `gv` keeps a separate cache for that shared session and preserves its own independent profile (`GoVault CLI` in your config directory or `$BITWARDENCLI_APPDATA_DIR`, with the system keychain when available). Turn off **Settings → Command Line → Share sign-in with gv** (or set `GOVAULT_CLI_INTEGRATION=0`) to use the independent CLI login; turning sharing back on and off never deletes that account or its server setting. The [CLI guide](docs/cli-design.md) covers shared-session lifecycle, JSON, CSV, encrypted backups, ZIP exports with attachments, archive and restore, `encode`, completion and differences from `bw`.
 
 ## Security
 - **Encrypted cache:** GoVault writes the server’s encrypted data to an atomic JSON snapshot. It never caches plaintext or stores your master password.

@@ -3,12 +3,17 @@
 package desktopbridge
 
 import (
+	"encoding/json"
 	"errors"
+	"net"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 func socketDir(t *testing.T) string {
@@ -22,13 +27,17 @@ func socketDir(t *testing.T) string {
 }
 
 type fakeHandler struct {
-	mu        sync.Mutex
-	status    Status
-	session   *Session
-	unlockReq []bool
-	locked    int
-	loggedOut int
-	wait      chan struct{}
+	mu         sync.Mutex
+	status     Status
+	session    *Session
+	unlockReq  []bool
+	locked     int
+	loggedOut  int
+	wait       chan struct{}
+	token      string
+	tokenStale []string
+	applied    []store.Snapshot
+	applyErr   error
 }
 
 func (f *fakeHandler) Status() Status {
@@ -64,6 +73,30 @@ func (f *fakeHandler) Session(unlock bool) (*Session, error) {
 		f.mu.Unlock()
 	}
 	return sess, nil
+}
+
+func (f *fakeHandler) Token(stale string) (string, time.Time, error) {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	f.tokenStale = append(f.tokenStale, stale)
+	if f.status.State != StateUnlocked {
+		return "", time.Time{}, ErrLocked
+	}
+	return f.token, time.Now().Add(time.Hour), nil
+}
+
+func (f *fakeHandler) ApplySnapshot(snapshot *store.Snapshot) error {
+	f.mu.Lock()
+	defer f.mu.Unlock()
+	if f.applyErr != nil {
+		return f.applyErr
+	}
+	if f.status.State != StateUnlocked {
+		return ErrLocked
+	}
+	f.applied = append(f.applied, *snapshot)
+	f.session = &Session{Snapshot: *snapshot, UserKey: f.session.UserKey}
+	return nil
 }
 
 func (f *fakeHandler) Lock() error {
@@ -105,7 +138,7 @@ func TestBridgeRoundTrip(t *testing.T) {
 	path := SocketPath(dir)
 	h := &fakeHandler{
 		status:  Status{Enabled: true, State: StateLocked, AccountID: "acct", Email: "a@example.com", Generation: 3},
-		session: &Session{RefreshToken: "r", UserKey: []byte("secret")},
+		session: &Session{UserKey: []byte("secret")},
 	}
 	allow := func(int) error { return nil }
 	srv, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow})
@@ -250,4 +283,204 @@ func TestStatusFileRoundTrip(t *testing.T) {
 	if _, err := ReadStatus(filepath.Join(t.TempDir(), "missing.json")); !errors.Is(err, ErrUnavailable) {
 		t.Fatalf("missing status = %v", err)
 	}
+}
+
+func TestBridgeTokenAndApply(t *testing.T) {
+	dir := socketDir(t)
+	path := SocketPath(dir)
+	h := &fakeHandler{
+		status:  Status{Enabled: true, State: StateUnlocked, AccountID: "acct", Generation: 4},
+		session: &Session{UserKey: []byte("key")},
+		token:   "access-1",
+	}
+	allow := func(int) error { return nil }
+	srv, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Close()
+	c := &Client{Path: path, VerifyServer: allow}
+	tok, expiry, err := c.Token("old", 2*time.Second)
+	if err != nil || tok != "access-1" || expiry.IsZero() {
+		t.Fatalf("token = %q, %v, %v", tok, expiry, err)
+	}
+	h.mu.Lock()
+	stale := append([]string(nil), h.tokenStale...)
+	h.mu.Unlock()
+	if len(stale) != 1 || stale[0] != "old" {
+		t.Fatalf("stale tokens = %v", stale)
+	}
+	snap := &store.Snapshot{SchemaVersion: 1, AccountID: "acct", Email: "a@example.com"}
+	if err := c.ApplySnapshot(snap, 2*time.Second); err != nil {
+		t.Fatal(err)
+	}
+	h.mu.Lock()
+	applied := len(h.applied)
+	h.mu.Unlock()
+	if applied != 1 {
+		t.Fatalf("applied snapshots = %d", applied)
+	}
+}
+
+func TestBridgeChecksDirectoryAndSocketAttributes(t *testing.T) {
+	dir := socketDir(t)
+	path := SocketPath(dir)
+	h := &fakeHandler{status: Status{Enabled: true, State: StateLoggedOut}}
+	allow := func(int) error { return nil }
+	if err := os.Chmod(dir, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow}); err == nil {
+		t.Fatal("server started in a world-writable directory")
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	// A non-socket at the socket path is refused and left untouched.
+	if err := os.WriteFile(path, []byte("not a socket"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow}); err == nil {
+		t.Fatal("server replaced a non-socket file")
+	}
+	if raw, err := os.ReadFile(path); err != nil || string(raw) != "not a socket" {
+		t.Fatalf("non-socket file changed: %q, %v", raw, err)
+	}
+	if err := os.Remove(path); err != nil {
+		t.Fatal(err)
+	}
+	srv, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Close()
+	fi, err := os.Lstat(path)
+	if err != nil || fi.Mode()&os.ModeSocket == 0 || fi.Mode().Perm() != 0o600 {
+		t.Fatalf("socket mode = %v, %v", fi, err)
+	}
+
+	if err := os.Chmod(dir, 0o777); err != nil {
+		t.Fatal(err)
+	}
+	if err := WriteStatus(filepath.Join(dir, "cli-bridge.json"), Status{Enabled: true}); err == nil {
+		t.Fatal("wrote status into a world-writable directory")
+	}
+	if err := os.Chmod(dir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestBridgeRejectsOversizedRequest(t *testing.T) {
+	dir := socketDir(t)
+	path := SocketPath(dir)
+	h := &fakeHandler{status: Status{Enabled: true, State: StateUnlocked}}
+	allow := func(int) error { return nil }
+	srv, err := StartServer(path, h, ServerOptions{VerifyPeer: allow, VerifySignedPeer: allow, MaxRequestBytes: 32})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Close()
+	conn, err := net.Dial("unix", path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(2 * time.Second))
+	big := make([]byte, 256)
+	for i := range big {
+		big[i] = 'x'
+	}
+	if _, err := conn.Write(append([]byte(`{"v":1,"op":"status","padding":"`), append(big, []byte(`"}`)...)...)); err != nil {
+		t.Fatal(err)
+	}
+	var resp Response
+	if err := json.NewDecoder(conn).Decode(&resp); err != nil {
+		t.Fatal(err)
+	}
+	if resp.Error != ErrCodeBad {
+		t.Fatalf("oversized request response = %+v", resp)
+	}
+}
+
+func TestBridgeSignedPeerHelper(t *testing.T) {
+	path := os.Getenv("GOVAULT_BRIDGE_HELPER_SOCKET")
+	if path == "" {
+		return
+	}
+	conn, err := net.Dial("unix", path)
+	if err != nil {
+		t.Fatalf("helper dial: %v", err)
+	}
+	defer conn.Close()
+	_ = conn.SetDeadline(time.Now().Add(5 * time.Second))
+	if err := json.NewEncoder(conn).Encode(Request{Version: ProtocolVersion, Op: "session"}); err != nil {
+		t.Fatalf("helper write: %v", err)
+	}
+	var resp Response
+	if err := json.NewDecoder(conn).Decode(&resp); err != nil {
+		t.Fatalf("helper read: %v", err)
+	}
+	want := os.Getenv("GOVAULT_BRIDGE_HELPER_EXPECT")
+	if resp.Error != want {
+		t.Fatalf("helper response error = %q, want %q", resp.Error, want)
+	}
+}
+
+func TestBridgeRealSignedProcessIdentity(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Skip(err)
+	}
+	if _, err := os.Stat("/usr/bin/codesign"); err != nil {
+		t.Skip("codesign is unavailable")
+	}
+	sign := func(identifier string) string {
+		t.Helper()
+		raw, err := os.ReadFile(exe)
+		if err != nil {
+			t.Fatal(err)
+		}
+		dst := filepath.Join(t.TempDir(), "helper")
+		if err := os.WriteFile(dst, raw, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if out, err := exec.Command("/usr/bin/codesign", "--force", "--sign", "-", "--identifier", identifier, dst).CombinedOutput(); err != nil {
+			t.Skipf("cannot ad hoc sign helper: %v %s", err, out)
+		}
+		return dst
+	}
+	run := func(bin, path, want string) {
+		t.Helper()
+		cmd := exec.Command(bin, "-test.run=^TestBridgeSignedPeerHelper$")
+		cmd.Env = append(os.Environ(),
+			"GOVAULT_BRIDGE_HELPER_SOCKET="+path,
+			"GOVAULT_BRIDGE_HELPER_EXPECT="+want)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("signed helper (want %q): %v\n%s", want, err, out)
+		}
+	}
+	dir := socketDir(t)
+	path := SocketPath(dir)
+	h := &fakeHandler{status: Status{Enabled: true, State: StateUnlocked, AccountID: "a"}, session: &Session{UserKey: []byte("k")}}
+	requirement := `identifier "com.ch3n4y.govault.gv"`
+	verify := func(fd int) error {
+		p, err := newBoundPeer(fd)
+		if err != nil {
+			return err
+		}
+		defer p.close()
+		if err := p.verifySameUser(); err != nil {
+			return err
+		}
+		return checkRequirementCode(p.code, p.pid, requirement)
+	}
+	srv, err := StartServer(path, h, ServerOptions{VerifyPeer: verify, VerifySignedPeer: verify})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer srv.Close()
+	trusted := sign("com.ch3n4y.govault.gv")
+	run(trusted, path, "")
+	untrusted := sign("com.example.other")
+	run(untrusted, path, ErrCodeDenied)
 }

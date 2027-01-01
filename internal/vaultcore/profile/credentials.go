@@ -265,16 +265,26 @@ func (o *online) token(ctx context.Context, stale string) (string, error) {
 			return nil
 		}
 		if creds == nil {
-			if o.acct.Grant != GrantAPIKey || o.envKey == nil {
+			switch o.acct.Grant {
+			case GrantDesktop:
+				creds = &credentials{
+					Version: formatVersion, AccountID: o.acct.AccountID, LoginID: o.acct.LoginID,
+					Endpoints: o.acct.Endpoints, Grant: GrantDesktop,
+				}
+			case GrantAPIKey:
+				if o.envKey == nil {
+					return ErrNoCredentials
+				}
+				if err := checkEnvKey(o.acct, *o.envKey); err != nil {
+					return err
+				}
+				creds = &credentials{
+					Version: formatVersion, AccountID: o.acct.AccountID, LoginID: o.acct.LoginID,
+					Endpoints: o.acct.Endpoints, Grant: GrantAPIKey,
+					ClientID: o.envKey.ClientID, ClientSecret: o.envKey.ClientSecret,
+				}
+			default:
 				return ErrNoCredentials
-			}
-			if err := checkEnvKey(o.acct, *o.envKey); err != nil {
-				return err
-			}
-			creds = &credentials{
-				Version: formatVersion, AccountID: o.acct.AccountID, LoginID: o.acct.LoginID,
-				Endpoints: o.acct.Endpoints, Grant: GrantAPIKey,
-				ClientID: o.envKey.ClientID, ClientSecret: o.envKey.ClientSecret,
 			}
 		}
 		if err := o.renew(ctx, creds); err != nil {
@@ -292,6 +302,30 @@ func (o *online) token(ctx context.Context, stale string) (string, error) {
 // renew exchanges the grant's secret for a new access token and checks it
 // was issued for this account.
 func (o *online) renew(ctx context.Context, c *credentials) error {
+	if c.Grant == GrantDesktop {
+		if o.p.opts.DesktopToken == nil {
+			return ErrSignInRequired
+		}
+		tok, expiry, err := o.p.opts.DesktopToken(ctx, c.AccessToken)
+		if err != nil {
+			return err
+		}
+		if tok == "" {
+			return ErrSignInRequired
+		}
+		sub, err := api.TokenSubject(tok)
+		if err != nil {
+			return err
+		}
+		if sub != c.AccountID {
+			return ErrDifferentAccount
+		}
+		c.AccessToken = tok
+		c.AccessExpiry = expiry
+		c.RefreshToken = ""
+		c.ClientID, c.ClientSecret = "", ""
+		return nil
+	}
 	var resp *api.TokenResponse
 	var err error
 	switch c.Grant {

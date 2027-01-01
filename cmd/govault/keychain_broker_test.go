@@ -4,6 +4,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
@@ -280,7 +281,7 @@ func TestDeletionAfterPartialMigration(t *testing.T) {
 			if err == nil {
 				t.Fatal("missing migration error")
 			}
-			if err := (brokerSecrets{b, service}).Delete(account); err != nil {
+			if err := (brokerSecrets{b, service}).Delete(account); err != nil && !strings.Contains(err.Error(), "legacy Keychain cleanup") {
 				t.Fatalf("delete: %v", err)
 			}
 			b = fake.broker()
@@ -440,5 +441,55 @@ func TestMigrationListFailureRetriesOnDemand(t *testing.T) {
 	got, ok, err := (brokerSecrets{b, "s"}).Get("a")
 	if err != nil || !ok || got != "token" || legacy.Len() != 0 {
 		t.Fatal("on-demand recovery failed")
+	}
+}
+
+type failingLegacy struct {
+	keyring.Store
+	err error
+}
+
+func (s *failingLegacy) Get(string, string) ([]byte, error) { return nil, s.err }
+func (s *failingLegacy) Delete(string, string) error        { return s.err }
+
+func TestMigrationReportsTemporaryAndSystemErrors(t *testing.T) {
+	for name, failure := range map[string]error{
+		"temporary": keyring.ErrTemporarilyUnavailable,
+		"system":    errors.New("keyring: access denied"),
+	} {
+		t.Run(name, func(t *testing.T) {
+			legacy := &failingLegacy{Store: keyring.NewMemory(), err: failure}
+			b := newFakeBroker().broker()
+			b.migration = testMigration(t, t.TempDir(), legacy)
+			err := b.migrateItem("s", "a")
+			if err == nil {
+				t.Fatal("migration error was swallowed")
+			}
+			if name == "temporary" && !strings.Contains(err.Error(), "temporarily unavailable") {
+				t.Fatalf("temporary error lost its classification: %v", err)
+			}
+			if name == "system" && !strings.Contains(err.Error(), "access denied") {
+				t.Fatalf("system error lost its diagnostic: %v", err)
+			}
+			if b.migration.items[itemID("s", "a")] != "" {
+				t.Fatal("failed legacy read was settled instead of retried")
+			}
+		})
+	}
+}
+
+func TestLegacyCleanupSystemErrorIsReported(t *testing.T) {
+	legacy := &blockedCleanup{Store: keyring.NewMemory(), err: errors.New("keyring: item belongs to another build")}
+	_ = legacy.Store.Set("s", "a", []byte("old"))
+	fake := newFakeBroker()
+	fake.items[[2]string{"s.broker", "a"}] = []byte("new")
+	b := fake.broker()
+	b.migration = testMigration(t, t.TempDir(), legacy)
+	err := b.migrateItem("s", "a")
+	if err == nil || !strings.Contains(err.Error(), "legacy Keychain cleanup") || !strings.Contains(err.Error(), "another build") {
+		t.Fatalf("legacy cleanup diagnostic = %v", err)
+	}
+	if b.migration.items[itemID("s", "a")] != owned {
+		t.Fatal("destination item was not marked owned")
 	}
 }

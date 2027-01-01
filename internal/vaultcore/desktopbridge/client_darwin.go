@@ -6,9 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net"
+	"os"
 	"os/exec"
 	"time"
+
+	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
 
 // Client talks to the desktop app's bridge socket.
@@ -29,6 +33,12 @@ func (c *Client) Do(req Request, timeout time.Duration) (Response, error) {
 	dial := c.DialTimeout
 	if dial <= 0 {
 		dial = 2 * time.Second
+	}
+	if err := checkPrivateSocket(c.Path); err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return Response{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
+		}
+		return Response{}, fmt.Errorf("%w: %v", ErrDenied, err)
 	}
 	conn, err := net.DialTimeout("unix", c.Path, dial)
 	if err != nil {
@@ -55,7 +65,7 @@ func (c *Client) Do(req Request, timeout time.Duration) (Response, error) {
 		return Response{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	var resp Response
-	if err := json.NewDecoder(conn).Decode(&resp); err != nil {
+	if err := json.NewDecoder(io.LimitReader(conn, 256<<20)).Decode(&resp); err != nil {
 		return Response{}, fmt.Errorf("%w: %v", ErrUnavailable, err)
 	}
 	if resp.Version != ProtocolVersion {
@@ -84,6 +94,25 @@ func (c *Client) Do(req Request, timeout time.Duration) (Response, error) {
 func (c *Client) Status() (Status, error) {
 	resp, err := c.Do(Request{Op: "status"}, 3*time.Second)
 	return resp.Status, err
+}
+
+// Token asks the app for a current access token, refreshing through the
+// app's own credential management when stale was rejected.
+func (c *Client) Token(stale string, timeout time.Duration) (string, time.Time, error) {
+	resp, err := c.Do(Request{Op: "token", Stale: stale}, timeout)
+	if err != nil {
+		return "", time.Time{}, err
+	}
+	if resp.AccessToken == "" {
+		return "", time.Time{}, fmt.Errorf("%w: empty token", ErrUnavailable)
+	}
+	return resp.AccessToken, resp.AccessExpiry, nil
+}
+
+// ApplySnapshot sends a CLI write or sync result to the desktop vault.
+func (c *Client) ApplySnapshot(snapshot *store.Snapshot, timeout time.Duration) error {
+	_, err := c.Do(Request{Op: "apply", Snapshot: snapshot}, timeout)
+	return err
 }
 
 // Launch opens the GoVault app so it can serve the bridge. It returns

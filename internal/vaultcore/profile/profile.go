@@ -15,6 +15,7 @@
 package profile
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -69,6 +70,10 @@ const (
 	GrantPassword = "password"
 	GrantAPIKey   = "apikey"
 	GrantSSO      = "sso"
+	// GrantDesktop marks a session derived from the desktop app. Its
+	// access token is supplied by the desktop app and it never keeps or
+	// renews the desktop app's refresh token.
+	GrantDesktop = "desktop"
 
 	backendKeyring = "keyring"
 	backendFile    = "file"
@@ -85,6 +90,10 @@ type Options struct {
 	ClientName string
 	UserAgent  string
 	Now        func() time.Time
+	// DesktopToken supplies a current access token for a desktop-derived
+	// session, so the CLI never keeps or refreshes the desktop's long-lived
+	// credential itself.
+	DesktopToken func(ctx context.Context, stale string) (token string, expiry time.Time, err error)
 }
 
 // Profile is an open profile directory.
@@ -410,6 +419,25 @@ func (p *Profile) Status(sessionKey string) (Status, error) {
 		return nil
 	})
 	return st, err
+}
+
+// Snapshot returns a copy of the active account's encrypted snapshot.
+func (p *Profile) Snapshot() (*store.Snapshot, error) {
+	var snap *store.Snapshot
+	err := p.shared(func() error {
+		acct, err := p.activeAccount()
+		if err != nil {
+			return err
+		}
+		s, err := p.store.LoadSnapshot(acct.AccountID)
+		if err != nil {
+			return err
+		}
+		cp := *s
+		snap = &cp
+		return nil
+	})
+	return snap, err
 }
 
 // LastSync is the time of the last successful sync, zero before the first
