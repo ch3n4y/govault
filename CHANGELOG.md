@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.7 — 2027-01-01
+
+- **Updates stop asking for the Mac login password.** macOS builds are signed with GoVault's own code signing certificate (`GoVault Code Signing`) instead of ad hoc. Keychain items GoVault creates trust the app that created them through its code signature's designated requirement; an ad hoc signature ties that requirement to the binary's cdhash, which every build changes, so each update prompted for the login Keychain's password once per stored item (refresh token, access token, device key, user key, sign-in record, remembered two-factor). The certificate makes the requirement `identifier "com.ch3n4y.govault" and certificate leaf = H"25dd…"`, which every later build meets. Updating from 0.10.6 prompts once more, per item — choose **Always Allow**; updates after that read them without a prompt.
+- The Release workflow imports the identity from the `MACOS_SIGN_P12` and `MACOS_SIGN_PASSWORD` secrets with `scripts/macos-signing.sh`, builds with `-sign "GoVault Code Signing"` and fails if the built app's requirement does not name the certificate. Builds are still not notarized by Apple: allow GoVault in System Settings → Privacy & Security the first time a downloaded copy opens.
+
 ## 0.10.6 — 2027-01-01
 
 - **V2 encryption support**: accounts whose user key is an XAES-256-GCM COSE key now sign in, sync, read and write. Type 7 (`COSE_Encrypt0`) fields decrypt and encrypt with content-format and key-ID checks, and the account's V2 key material — the ML-DSA-44 signing key pair, the signed public key and the signed security state — is verified at sync before anything decrypts; missing, substituted or downgraded state refuses the vault. Writes under a COSE key carry `encryptedByKeyId`, and Windows Hello envelopes gain a v4 form for the longer V2 key while v3 still opens. V1 accounts are unchanged.

@@ -47,7 +47,7 @@
 ## Install
 This repository builds and releases **macOS (Apple silicon)** and **Windows (x64)** packages.
 
-**macOS 13+** (Apple silicon): download the DMG from [Releases](https://github.com/ch3n4y/govault/releases/latest): `govault-<version>-macos-arm64.dmg`. These builds are ad hoc signed, not notarized: right-click GoVault and choose **Open** the first time. **GoVault → Check for Updates…** works before sign-in.
+**macOS 13+** (Apple silicon): download the DMG from [Releases](https://github.com/ch3n4y/govault/releases/latest): `govault-<version>-macos-arm64.dmg`. These builds are signed with GoVault's own certificate, not notarized by Apple: allow GoVault in **System Settings → Privacy & Security** the first time. **GoVault → Check for Updates…** works before sign-in.
 
 **Windows (x64)** · PowerShell:
 ```powershell

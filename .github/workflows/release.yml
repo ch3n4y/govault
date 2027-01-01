@@ -10,15 +10,33 @@ jobs:
   release:
     runs-on: macos-latest
     timeout-minutes: 45
+    env:
+      # Signs GoVault and its gv with the certificate in MACOS_SIGN_P12, so the
+      # Keychain items a build creates trust later builds too. Ad hoc signing
+      # would change the app's designated requirement every build and make each
+      # update ask for the login Keychain's password once per item.
+      MACOS_SIGN_IDENTITY: GoVault Code Signing
+      MACOS_SIGN_CERT_SHA1: 25dd03d60c5f43151866fa296a43e60def9733a7
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+      - name: Import the macOS signing identity
+        env:
+          GOVAULT_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}
+          GOVAULT_SIGN_P12_PASSWORD: ${{ secrets.MACOS_SIGN_PASSWORD }}
+        run: scripts/macos-signing.sh
       - name: Build macOS (Apple silicon) and Windows (x64)
         env:
           NSGO_UPDATES_KEY: ${{ secrets.NSGO_UPDATES_KEY }}
-        run: scripts/build-release.sh -installers
+        run: scripts/build-release.sh -installers -sign "$MACOS_SIGN_IDENTITY"
+      - name: Check the macOS app carries the signing identity
+        run: |
+          app="$(ls -d dist/GoVault-*-macos_arm64/GoVault.app)"
+          codesign --verify --deep --strict "$app"
+          codesign -d -r - "$app" 2>&1 | grep -F "certificate leaf = H\"${MACOS_SIGN_CERT_SHA1}\""
+          codesign -d -r - "$app/Contents/MacOS/gv" 2>&1 | grep -F "certificate leaf = H\"${MACOS_SIGN_CERT_SHA1}\""
       - name: Release notes from the changelog
         run: |
           version="${GITHUB_REF_NAME#v}"
@@ -36,7 +54,7 @@ jobs:
                   print(body)
                   print()
           PY
-          printf 'These builds are ad hoc signed, not notarized or Authenticode signed: on macOS, right-click GoVault and choose **Open** the first time; on Windows, SmartScreen may ask you to confirm.\n' >> notes.md
+          printf 'These builds are signed with GoVault own signing certificate, not notarized by Apple or Authenticode signed: on macOS, allow GoVault in System Settings → Privacy & Security the first time; on Windows, SmartScreen may ask you to confirm.\n' >> notes.md
       - name: Publish the GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
