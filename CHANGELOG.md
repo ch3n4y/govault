@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.10 — 2027-01-01
+
+- A test release with no changes of its own, for trying the in-app update from 0.10.8 and 0.10.9: check for updates, watch the progress bar while the package downloads, and let GoVault restart into this version.
+
 ## 0.10.9 — 2027-01-01
 
 - No changes of its own: this release exists so a copy already on 0.10.8 can check for updates and see GoVault's own update dialog — the spinner while checking, the progress bar with bytes and percentage while downloading, and the restart into this version. Copies on 0.10.7 or earlier still take NSGo's alert for this one update.
