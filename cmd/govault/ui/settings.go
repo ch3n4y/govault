@@ -7,7 +7,6 @@ import (
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/icons/lucide"
 	"github.com/nsgo-dev/nsgo/ui"
-	"github.com/nsgo-dev/nsgo/updater"
 )
 
 // addAccountRow offers Add Account, nil without an account switcher.
@@ -314,7 +313,7 @@ func SettingsView(cx *core.Scope, m *AppModel) core.Node {
 								Text:    locales.CheckForUpdates(cx),
 								Icon:    lucide.RefreshCw,
 								Variant: ui.ButtonSecondary,
-								OnPress: func() { updater.Check(cx) },
+								OnPress: m.CheckForUpdates,
 							},
 						),
 					)),

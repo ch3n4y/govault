@@ -727,6 +727,28 @@ developmentVersion: "{version} (开发版)"
 development: "(开发版)"
 updatesSigned: 更新经过签名并会自动安装。
 checkForUpdates: 检查更新
+updateCheckingTitle: 正在检查更新…
+updateCheckingMessage: 正在查找 GoVault 的新版本。
+updateAvailableTitle: "GoVault {version} 可用"
+updateAvailableMessage: "你当前使用的是 GoVault {current}。"
+updateUpToDateTitle: 已是最新版本
+updateUpToDateTimeMessage: "GoVault {current} 已是最新版本。"
+updateDownloadingTitle: "正在下载 GoVault {version}"
+updateProgress: "已下载 {loaded} / {total}（{percent}%）"
+updateProgressUnknown: "已下载 {loaded}"
+updateInstallingTitle: "正在安装 GoVault {version}"
+updateInstallingMessage: GoVault 将重新启动以完成更新。
+updateFailedTitle: 更新失败
+updateCheckFailed: 无法检查新版本。
+updateDownloadFailed: 无法下载更新。
+updateInstallFailed: 无法安装更新。
+updateUnavailable: 此 GoVault 副本无法自行安装更新，请从安装来源获取新版本。
+updateNeedsPage: 此版本没有可供本副本安装的安装包。
+updateButtonUpdate: 更新
+updateButtonLater: 稍后
+updateButtonClose: 关闭
+updateButtonRetry: 重试
+updateButtonReleasePage: 发布页面
 sshAgent: SSH 代理
 enableSSHAgent: 启用 SSH 代理
 enableSSHAgentDetail: 从已解锁的密码库提供 SSH 密钥。启用了主密码二次验证的密钥不会被提供。

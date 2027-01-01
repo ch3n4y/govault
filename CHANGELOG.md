@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.8 — 2027-01-01
+
+- **Updates show their progress.** Checking, downloading and installing now appear in GoVault's own dialog: a spinner while GoVault checks and while the package installs, and a progress bar with the bytes and percentage while it downloads (`4.2 MB of 10.5 MB downloaded (42%)`). A new release offers its notes with **Update** and **Later**; a failed check, download or install says why and offers **Try Again**; a release this copy cannot install opens its release page. The dialog shows before sign-in too, and cannot be dismissed while downloading or installing.
+- GoVault runs the daily check itself (`nsgo.yaml`'s `updates.automatic: false`): it checks when the last check is a day old, as the app starts and as the window comes back to the front, and opens the window when a new release is found — so every update takes the same dialog instead of NSGo's alert and a silent download.
+
 ## 0.10.7 — 2027-01-01
 
 - **Updates stop asking for the Mac login password.** macOS builds are signed with GoVault's own code signing certificate (`GoVault Code Signing`) instead of ad hoc. Keychain items GoVault creates trust the app that created them through its code signature's designated requirement; an ad hoc signature ties that requirement to the binary's cdhash, which every build changes, so each update prompted for the login Keychain's password once per stored item (refresh token, access token, device key, user key, sign-in record, remembered two-factor). The certificate makes the requirement `identifier "com.ch3n4y.govault" and certificate leaf = H"25dd…"`, which every later build meets. Updating from 0.10.6 prompts once more, per item — choose **Always Allow**; updates after that read them without a prompt.

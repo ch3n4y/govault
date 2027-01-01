@@ -1,6 +1,6 @@
 name: GoVault
 id: com.ch3n4y.govault
-version: 0.10.7
+version: 0.10.8
 
 icon:
   png: assets/Icon.png
@@ -26,6 +26,9 @@ windows:
 release:
   github: ch3n4y/govault
 
+# GoVault checks for updates itself (cmd/govault/ui/update.go), so the
+# dialog shows what a check found and how far the download is: NSGo's own
+# schedule offers updates in an alert and downloads them without progress.
 updates:
   key: uUssOXNSkDxikQE5mH1WqHpkgm89eK4RF28uF1fcUAc=
-  automatic: true
+  automatic: false

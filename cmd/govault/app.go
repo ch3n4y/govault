@@ -198,6 +198,8 @@ func (s *DesktopShell) platformHooks(secrets store.SecretStore) govaultui.Platfo
 		ReleaseSecureInput: ReleaseSecureInput,
 		SleepLockSupported: sleepLockSupported,
 		Favicons:           s.favicons,
+		Updates:            desktopUpdates{scope: app},
+		ShowUpdates:        s.OpenMainWindow,
 	}
 	if s.sshAgent != nil {
 		hooks.SSHAgent = s.sshAgent
@@ -216,7 +218,8 @@ func (s *DesktopShell) finishSetup() {
 	shell := s
 	clip := s.clipboard
 
-	installApplicationMenu(app, runtime.GOOS, func() { updater.Check(app) }, shell.accountMenu)
+	installApplicationMenu(app, runtime.GOOS, shell.checkForUpdates, shell.accountMenu)
+	shell.model.StartUpdateChecks(app)
 
 	p := shell.model.Prefs.Get()
 	shell.restoreHiddenDock()
@@ -263,7 +266,7 @@ func (s *DesktopShell) trayMenu() []desktop.MenuItem {
 	msgs := locales.For(s.scope)
 	items := []desktop.MenuItem{
 		{Label: msgs.OpenGoVault(), OnSelect: s.OpenMainWindow},
-		{Label: msgs.CheckForUpdatesMenu(), OnSelect: func() { updater.Check(s.scope) }},
+		{Label: msgs.CheckForUpdatesMenu(), OnSelect: s.checkForUpdates},
 		{Separator: true},
 		{
 			Label:    msgs.SyncNowMenu(),
@@ -442,4 +445,31 @@ func (s *DesktopShell) removeTray() {
 		s.trayScope.Dispose()
 		s.trayScope = nil
 	}
+}
+
+// checkForUpdates checks for a newer release from the menu, showing the
+// window the update dialog appears in.
+func (s *DesktopShell) checkForUpdates() {
+	s.OpenMainWindow()
+	s.model.CheckForUpdates()
+}
+
+// desktopUpdates is GoVault's update dialog over NSGo's updater: the dialog
+// shows what a check found and how far the download is, which the updater
+// itself has no window for.
+type desktopUpdates struct{ scope *core.Scope }
+
+func (u desktopUpdates) Find(background bool, done func(updater.Update)) {
+	updater.Find(u.scope, background, done)
+}
+
+func (u desktopUpdates) Download(update updater.Update, done func(error)) {
+	updater.Download(u.scope, update, done)
+}
+
+func (u desktopUpdates) Install(done func(error)) { updater.Install(u.scope, done) }
+
+func (u desktopUpdates) Status() govaultui.UpdateStatus {
+	s := core.UpdaterStatus(u.scope)
+	return govaultui.UpdateStatus{Phase: s.Phase, Loaded: s.Loaded, Total: s.Total, LastCheck: s.LastCheck, CheckInterval: s.CheckInterval}
 }

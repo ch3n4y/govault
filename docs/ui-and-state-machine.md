@@ -245,6 +245,12 @@ Single scrollable column inside the main content area:
 6. **Menu Bar & Startup**: show menu bar icon, launch at login, hide Dock icon (macOS).
 7. **About**: version and `[ Check for Updates… ]`.
 
+#### Update Dialog (`ui/update.go`)
+
+GoVault presents updates itself, over the window in any vault state (before sign-in too). A check shows a spinner (`Checking for Updates…`), then the offer — `GoVault <version> is available`, the running version, the release's notes as plain text and `[ Later ] [ Update ]` — or that the version is the newest, or why the check failed with `[ Close ] [ Release Page ] [ Try Again ]`. `Update` downloads with a progress bar and `4.2 MB of 10.5 MB downloaded (42%)` from NSGo's updater state, then installs with a spinner while GoVault restarts into the new version. The dialog cannot be dismissed while downloading or installing; a failed download or install keeps the release and offers `Try Again`.
+
+GoVault also runs the daily check itself (`nsgo.yaml`'s `updates.automatic: false`): when the last check is a day old (or `updates.interval`), as the app starts and as the window comes back, it checks in the background and opens the window if a newer release is found.
+
 #### Menu Bar Menu (`desktop.NewTray`)
 - `Open GoVault`
 - `Check for Updates…`

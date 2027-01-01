@@ -72,6 +72,11 @@ type PlatformHooks struct {
 	// OpenURL opens a URL in the system browser; when nil, views use
 	// cx.OpenURL. Tests set it to intercept browser flows such as SSO.
 	OpenURL func(url string)
+	// Updates checks for, downloads and installs new versions; nil where
+	// the app does not present updates itself, as in tests and the demo.
+	Updates UpdateService
+	// ShowUpdates opens the window for an update a background check found.
+	ShowUpdates func()
 }
 
 var ErrHelloUnsupported = errors.New("persistent Windows Hello unsupported")
@@ -120,6 +125,9 @@ type AppModel struct {
 
 	CommandLineTool     *core.Signal[clitool.Report]
 	CommandLineToolBusy *core.Signal[bool]
+
+	// Updates is the update dialog's state, nil while it is closed.
+	Updates *core.Signal[*UpdatePrompt]
 
 	LoginServer   *core.Signal[string]
 	LoginEmail    *core.Signal[string]
@@ -348,6 +356,7 @@ func NewAppModel(app *core.Scope, coreSvc DesktopVault, hooks PlatformHooks) *Ap
 		BiometricHardware:   core.NewSignal(app, false),
 		CommandLineTool:     core.NewSignal(app, clitool.Report{}),
 		CommandLineToolBusy: core.NewSignal(app, false),
+		Updates:             core.NewSignal[*UpdatePrompt](app, nil),
 		LoginServer:         core.NewSignal(app, p.ServerURL),
 		LoginEmail:          core.NewSignal(app, p.Email),
 		LoginPassword:       core.NewSignal(app, ""),

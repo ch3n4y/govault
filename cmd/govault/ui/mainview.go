@@ -59,6 +59,7 @@ func mainWindowContent(m *AppModel) core.Node {
 					return LoginView(cx, m)
 				}
 			}),
+			updateDialog(m),
 			whenUnlocked(m, func(*core.Scope) core.Node { return repromptDialog(m) }),
 			whenUnlocked(m, func(cx *core.Scope) core.Node { return sshApprovalDialog(cx, m) }),
 			whenUnlocked(m, func(cx *core.Scope) core.Node { return backupDialog(cx, m) }),

@@ -1104,6 +1104,42 @@ development:
   description: The version of a build made for development, which has no version number.
 updatesSigned: Updates are signed and installed automatically.
 checkForUpdates: Check for Updates
+updateCheckingTitle: Checking for Updates…
+updateCheckingMessage: Looking for a newer version of GoVault.
+updateAvailableTitle:
+  message: "GoVault {version} is available"
+  description: version is the new release's version number, such as 0.10.8.
+updateAvailableMessage:
+  message: "You have GoVault {current}."
+  description: current is the version that is running.
+updateUpToDateTitle: You're Up to Date
+updateUpToDateTimeMessage:
+  message: "GoVault {current} is the newest version."
+  description: current is the version that is running.
+updateDownloadingTitle:
+  message: "Downloading GoVault {version}"
+  description: version is the release being downloaded.
+updateProgress:
+  message: "{loaded} of {total} downloaded ({percent}%)"
+  description: loaded and total are file sizes, such as 4.2 MB; percent is a whole number.
+updateProgressUnknown:
+  message: "{loaded} downloaded"
+  description: loaded is a file size, such as 4.2 MB, while the package's size is unknown.
+updateInstallingTitle:
+  message: "Installing GoVault {version}"
+  description: version is the release being installed.
+updateInstallingMessage: GoVault restarts to finish the update.
+updateFailedTitle: Update Failed
+updateCheckFailed: GoVault could not check for a newer version.
+updateDownloadFailed: GoVault could not download the update.
+updateInstallFailed: GoVault could not install the update.
+updateUnavailable: This copy of GoVault cannot install updates itself. Get new versions from where you installed it.
+updateNeedsPage: This release has no package this copy can install.
+updateButtonUpdate: Update
+updateButtonLater: Later
+updateButtonClose: Close
+updateButtonRetry: Try Again
+updateButtonReleasePage: Release Page
 sshAgent: SSH Agent
 enableSSHAgent: Enable SSH agent
 enableSSHAgentDetail: Serve SSH keys from the unlocked vault. Keys with master password reprompt are not served.
