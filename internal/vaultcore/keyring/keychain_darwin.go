@@ -22,6 +22,7 @@ const (
 	errSecNoSuchKeychain         = -25294
 	errSecNotAvailable           = -25291
 	errSecUserCanceled           = -128
+	errSecInvalidOwnerEdit       = -25244
 	errSecInteractionRequired    = -25315
 	errSecKeychainLockedOrAbsent = -25307
 )
@@ -42,6 +43,8 @@ type keychainFuncs struct {
 	SecItemUpdate             func(query, attrs uintptr) int32
 	SecItemCopyMatching       func(query uintptr, result *uintptr) int32
 	SecItemDelete             func(query uintptr) int32
+	SecKeychainGetUserInter   func(state *byte) int32
+	SecKeychainSetUserInter   func(state byte) int32
 }
 
 type keychainConsts struct {
@@ -86,6 +89,8 @@ func loadKeychain() error {
 		purego.RegisterLibFunc(&kf.SecItemUpdate, secLib, "SecItemUpdate")
 		purego.RegisterLibFunc(&kf.SecItemCopyMatching, secLib, "SecItemCopyMatching")
 		purego.RegisterLibFunc(&kf.SecItemDelete, secLib, "SecItemDelete")
+		purego.RegisterLibFunc(&kf.SecKeychainGetUserInter, secLib, "SecKeychainGetUserInteractionAllowed")
+		purego.RegisterLibFunc(&kf.SecKeychainSetUserInter, secLib, "SecKeychainSetUserInteractionAllowed")
 
 		sym := func(lib uintptr, name string, deref bool) uintptr {
 			addr, err := purego.Dlsym(lib, name)
@@ -237,8 +242,46 @@ func (e *KeychainError) Error() string {
 		return "keyring: the macOS login Keychain is locked or unavailable"
 	case errSecAuthFailed, errSecUserCanceled:
 		return "keyring: access to the macOS Keychain was denied"
+	case errSecInvalidOwnerEdit:
+		return "keyring: the macOS Keychain item belongs to another build"
 	}
 	return fmt.Sprintf("keyring: macOS Keychain error %d", e.Status)
+}
+
+// Is makes the statuses that need the user's authorization match
+// ErrAuthorizationRequired, so callers can skip legacy items without
+// asking for the Keychain password.
+func (e *KeychainError) Is(target error) bool {
+	if target != ErrAuthorizationRequired {
+		return false
+	}
+	switch e.Status {
+	case errSecAuthFailed, errSecInteractionNotAllowed, errSecInteractionRequired, errSecUserCanceled, errSecInvalidOwnerEdit:
+		return true
+	}
+	return false
+}
+
+var interactionMu sync.Mutex
+
+// nonInteractive disables Keychain password prompts for this process while
+// fn runs, restoring the previous setting. Access checks that would show a
+// prompt fail with ErrAuthorizationRequired instead.
+func nonInteractive(fn func() error) error {
+	if err := loadKeychain(); err != nil {
+		return err
+	}
+	interactionMu.Lock()
+	defer interactionMu.Unlock()
+	var previous byte = 1
+	if st := kf.SecKeychainGetUserInter(&previous); st != errSecSuccess {
+		previous = 1
+	}
+	if st := kf.SecKeychainSetUserInter(0); st != errSecSuccess {
+		return fmt.Errorf("keyring: disable macOS Keychain prompts: OSStatus %d", st)
+	}
+	defer kf.SecKeychainSetUserInter(previous)
+	return fn()
 }
 
 func status(code int32) error {

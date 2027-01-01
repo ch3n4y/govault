@@ -185,10 +185,9 @@ func (s *blockedCleanup) Delete(service, account string) error {
 	return s.Store.Delete(service, account)
 }
 
-func TestMigrationRestartPreservesRotatedTokenAndAttemptLimit(t *testing.T) {
+func TestMigrationPreservesRotatedTokenAndAttemptLimit(t *testing.T) {
 	dir := t.TempDir()
-	denied := errors.New("cleanup denied")
-	legacy := &blockedCleanup{Store: keyring.NewMemory(), err: denied}
+	legacy := &blockedCleanup{Store: keyring.NewMemory(), err: keyring.ErrAuthorizationRequired}
 	const service, local, token, slot = "GoVault", "GoVault Local Unlock", "refresh_token:1", "slot"
 	_ = legacy.Set(service, token, []byte("old"))
 	_ = legacy.Set(local, slot, []byte(`{"attempts":0}`))
@@ -202,16 +201,15 @@ func TestMigrationRestartPreservesRotatedTokenAndAttemptLimit(t *testing.T) {
 		return nil, nil
 	}
 	fake := newFakeBroker()
-	launch := func(want error) *keychainBroker {
+	launch := func() *keychainBroker {
 		b := fake.broker()
 		b.migration = testMigration(t, dir, legacy)
-		err := migrateKeychainToBroker(list, b, []string{service, local})
-		if !errors.Is(err, want) {
-			t.Fatalf("migration = %v, want %v", err, want)
+		if err := migrateKeychainToBroker(list, b, []string{service, local}); err != nil {
+			t.Fatalf("migration: %v", err)
 		}
 		return b
 	}
-	b := launch(denied)
+	b := launch()
 	if err := (brokerSecrets{b, service}).Set(token, "rotated"); err != nil {
 		t.Fatal(err)
 	}
@@ -220,25 +218,23 @@ func TestMigrationRestartPreservesRotatedTokenAndAttemptLimit(t *testing.T) {
 		if err := (brokerKeyring{b}).Set(local, slot, []byte(want)); err != nil {
 			t.Fatal(err)
 		}
-		b = launch(denied)
+		b = launch()
 		if got, err := (brokerKeyring{b}).Get(local, slot); err != nil || string(got) != want {
 			t.Fatalf("attempt %d refunded: %v", attempt, err)
 		}
 	}
-	if err := (brokerKeyring{b}).Delete(local, slot); !errors.Is(err, denied) {
+	if err := (brokerKeyring{b}).Delete(local, slot); err != nil {
 		t.Fatalf("cutoff: %v", err)
 	}
-	b = launch(denied)
-	legacy.err = nil
-	b = launch(nil)
+	b = launch()
 	if _, err := (brokerKeyring{b}).Get(local, slot); !errors.Is(err, keyring.ErrNotFound) {
 		t.Fatal("exhausted slot resurrected")
 	}
 	if got, ok, err := (brokerSecrets{b, service}).Get(token); err != nil || !ok || got != "rotated" {
 		t.Fatal("token rolled back")
 	}
-	if _, err := legacy.Get(service, token); !errors.Is(err, keyring.ErrNotFound) {
-		t.Fatal("cleanup was not retried")
+	if got, err := legacy.Get(service, token); err != nil || string(got) != "old" {
+		t.Fatalf("legacy copy = %q, %v, want the old item left in place", got, err)
 	}
 }
 
@@ -284,8 +280,8 @@ func TestDeletionAfterPartialMigration(t *testing.T) {
 			if err == nil {
 				t.Fatal("missing migration error")
 			}
-			if err := (brokerSecrets{b, service}).Delete(account); !errors.Is(err, denied) {
-				t.Fatal("missing legacy error")
+			if err := (brokerSecrets{b, service}).Delete(account); err != nil {
+				t.Fatalf("delete: %v", err)
 			}
 			b = fake.broker()
 			b.migration = testMigration(t, dir, legacy)
@@ -295,9 +291,6 @@ func TestDeletionAfterPartialMigration(t *testing.T) {
 			}
 			if len(fake.items) != 0 {
 				t.Fatal("deleted credential reimported")
-			}
-			if _, err := legacy.Get(service, account); !errors.Is(err, keyring.ErrNotFound) {
-				t.Fatal("legacy copy retained")
 			}
 		})
 	}
@@ -312,8 +305,8 @@ func TestPendingBrokerDeleteSurvivesRestart(t *testing.T) {
 	b := fake.broker()
 	b.migration = testMigration(t, dir, legacy)
 	fake.fail = errors.New("offline")
-	if err := (brokerSecrets{b, "s"}).Delete("a"); err == nil || legacy.Len() != 0 {
-		t.Fatal("did not attempt both deletes")
+	if err := (brokerSecrets{b, "s"}).Delete("a"); err == nil {
+		t.Fatal("missing broker delete error")
 	}
 	fake.fail = nil
 	b = fake.broker()
@@ -329,6 +322,98 @@ func TestPendingBrokerDeleteSurvivesRestart(t *testing.T) {
 	}, b, []string{"s"})
 	if err != nil || len(fake.items) != 0 {
 		t.Fatal("broker deletion was not retried")
+	}
+}
+
+// authRequiredStore refuses access as the Keychain does for an item an
+// earlier build created: reading or deleting it would ask for the login
+// Keychain's password.
+type authRequiredStore struct {
+	keyring.Store
+	gets, deletes int
+}
+
+func (s *authRequiredStore) Get(service, account string) ([]byte, error) {
+	s.gets++
+	return nil, keyring.ErrAuthorizationRequired
+}
+
+func (s *authRequiredStore) Delete(service, account string) error {
+	s.deletes++
+	return keyring.ErrAuthorizationRequired
+}
+
+// An item the Keychain will not hand over without a prompt is left where it
+// is and settled silently; migration neither warns nor tries it again.
+func TestMigrationAbandonsLegacyItemWithoutPrompt(t *testing.T) {
+	dir := t.TempDir()
+	legacy := &authRequiredStore{Store: keyring.NewMemory()}
+	_ = legacy.Store.Set("s", "refresh_token:1", []byte("old"))
+	fake := newFakeBroker()
+	list := func(s string) ([]string, error) {
+		if s == "s" {
+			return []string{"refresh_token:1"}, nil
+		}
+		return nil, nil
+	}
+	launch := func() *keychainBroker {
+		b := fake.broker()
+		b.migration = testMigration(t, dir, legacy)
+		if err := migrateKeychainToBroker(list, b, []string{"s"}); err != nil {
+			t.Fatalf("migration: %v", err)
+		}
+		return b
+	}
+	b := launch()
+	if legacy.gets != 1 || legacy.deletes != 0 {
+		t.Fatalf("legacy access = %d gets, %d deletes, want 1 get and no delete", legacy.gets, legacy.deletes)
+	}
+	if len(fake.items) != 0 {
+		t.Fatalf("unreadable legacy item was migrated: %v", fake.items)
+	}
+	if got, ok, err := (brokerSecrets{b, "s"}).Get("refresh_token:1"); err != nil || ok || got != "" {
+		t.Fatalf("Get = %q, %v, %v, want missing without error", got, ok, err)
+	}
+	_ = launch()
+	if legacy.gets != 1 || legacy.deletes != 0 {
+		t.Fatalf("abandoned item touched again: %d gets, %d deletes", legacy.gets, legacy.deletes)
+	}
+	if got, err := legacy.Store.Get("s", "refresh_token:1"); err != nil || string(got) != "old" {
+		t.Fatalf("legacy item = %q, %v, want it left untouched", got, err)
+	}
+}
+
+// A journal entry from 0.10.12 whose legacy deletion failed must not retry
+// that deletion on every launch: it would prompt for the Keychain password
+// every time.
+func TestOwnedItemDoesNotRetryLegacyCleanup(t *testing.T) {
+	dir := t.TempDir()
+	legacy := &authRequiredStore{Store: keyring.NewMemory()}
+	_ = legacy.Store.Set("s", "a", []byte("old"))
+	m, err := openMigration(dir+"/migration.json", legacy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := m.mark(itemID("s", "a"), owned); err != nil {
+		t.Fatal(err)
+	}
+	fake := newFakeBroker()
+	fake.items[[2]string{"s.broker", "a"}] = []byte("new")
+	b := fake.broker()
+	b.migration = testMigration(t, dir, legacy)
+	if err := migrateKeychainToBroker(func(s string) ([]string, error) {
+		if s == "s" {
+			return []string{"a"}, nil
+		}
+		return nil, nil
+	}, b, []string{"s"}); err != nil {
+		t.Fatal(err)
+	}
+	if legacy.gets != 0 || legacy.deletes != 0 {
+		t.Fatalf("owned item touched legacy: %d gets, %d deletes", legacy.gets, legacy.deletes)
+	}
+	if got, ok, err := (brokerSecrets{b, "s"}).Get("a"); err != nil || !ok || got != "new" {
+		t.Fatalf("Get = %q, %v, %v, want new", got, ok, err)
 	}
 }
 

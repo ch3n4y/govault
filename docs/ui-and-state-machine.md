@@ -42,7 +42,7 @@ GoVault runs as a desktop app with an optional menu bar icon (`desktop.SetShutdo
   +---------------+                               +-------------------+
 ```
 
-**Secure storage startup** runs on a worker. Until it finishes, the main window shows progress and account actions are unavailable. A helper failure offers a retry. A partial migration reports a warning and keeps logout available. Account menus and the lock screen read the in-memory server cache populated at startup and updated on committed sign-in and logout. Authentication still consults the credential store.
+**Secure storage startup** runs on a worker. Until it finishes, the main window shows progress and account actions are unavailable. A helper failure offers a retry. A partial migration reports a warning and keeps logout available. Legacy Keychain items that would need a login-Keychain password prompt are skipped silently and left untouched, so startup never asks for that password. Account menus and the lock screen read the in-memory server cache populated at startup and updated on committed sign-in and logout. Authentication still consults the credential store.
 
 **Memory rule on window close**:
 - Closing the Main Window destroys its window surface (releasing native view allocations) while the menu bar icon, if shown, keeps the app reachable.

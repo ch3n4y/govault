@@ -14,6 +14,9 @@ var (
 	ErrUnavailable = errors.New("keyring: no credential store is available")
 	// ErrNotFound means the store has no such item.
 	ErrNotFound = errors.New("keyring: item not found")
+	// ErrAuthorizationRequired means an item needs the user's authorization
+	// (a Keychain password prompt). Callers can skip it instead of asking.
+	ErrAuthorizationRequired = errors.New("keyring: user authorization required")
 )
 
 // Store is a credential store holding secrets by service and account.
@@ -30,6 +33,11 @@ type Store interface {
 
 // System returns this system's credential store, or ErrUnavailable.
 func System() (Store, error) { return system() }
+
+// NonInteractive runs fn with credential-store prompts disabled, so an item
+// the app may not access fails with ErrAuthorizationRequired instead of
+// showing a password dialog. The previous setting is restored afterwards.
+func NonInteractive(fn func() error) error { return nonInteractive(fn) }
 
 // Memory is a Store kept in process memory, for tests.
 type Memory struct {

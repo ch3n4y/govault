@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.13 — 2027-01-01
+
+- **No more Mac login-password prompts.** GoVault never asks for the login Keychain password to migrate items earlier builds stored under the plain service. Their access lists and partition IDs name the earlier build, so macOS would ask once per item to read them and again to delete them; 0.10.12 retried a failed deletion on every launch, which could repeat the prompts. GoVault now reads legacy items only with Keychain prompts disabled, records an item it cannot read without a prompt as settled, leaves the old item untouched, and never retries deleting it. If your saved sign-in came from a build before the keychain helper, sign in once more with your master password; new items go to the helper and stay prompt-free across updates. Existing helper items are kept.
+- Logout and deleting credentials remove the helper's item and attempt the legacy copy only when macOS allows it without a prompt.
+
 ## 0.10.12 — 2027-01-01
 
 - **Safer macOS Keychain migration.** GoVault verifies the installed helper and the running process before handing it a request. Signed builds show a recovery screen if the helper is unavailable. This release keeps the same helper identity.

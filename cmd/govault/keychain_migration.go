@@ -109,42 +109,68 @@ func atomicInstall(path string, data []byte, mode os.FileMode, verify func(strin
 // The journal and the broker agree on what can be read even if the process
 // stops between operations. Existing destinations always win, including
 // items copied by 0.10.11 before there was a journal.
+//
+// Legacy items were created by an earlier build whose cdhash their access
+// list names, so reading one usually needs the login Keychain's password.
+// Migration never asks: it reads only what macOS allows without a prompt,
+// and records an item it cannot read as settled so it is never tried again.
+// The old item stays where it is; deleting it would prompt too.
 func (b *keychainBroker) migrateItem(service, account string) error {
 	m := b.migration
 	id := itemID(service, account)
 	if m.items[id] == deleting {
 		return b.removeBoth(service, account)
 	}
-	if m.items[id] != owned {
-		existing, err := b.get(service+brokerSuffix, account)
-		clear(existing)
-		if errors.Is(err, keyring.ErrNotFound) {
-			data, err := m.legacy.Get(service, account)
-			if errors.Is(err, keyring.ErrNotFound) {
-				return nil
-			}
-			if err != nil {
-				return fmt.Errorf("read legacy Keychain: %w", err)
-			}
-			defer clear(data)
-			if err := b.set(service+brokerSuffix, account, data); err != nil {
-				return err
-			}
-		} else if err != nil {
-			return err
-		}
+	if m.items[id] == owned {
+		return nil
+	}
+	existing, err := b.get(service+brokerSuffix, account)
+	clear(existing)
+	switch {
+	case err == nil:
 		if err := m.mark(id, owned); err != nil {
 			return err
 		}
+		removeLegacySilently(m.legacy, service, account)
+		return nil
+	case !errors.Is(err, keyring.ErrNotFound):
+		return err
 	}
-	return removeLegacy(m.legacy, service, account)
+
+	var data []byte
+	err = keyring.NonInteractive(func() error {
+		var getErr error
+		data, getErr = m.legacy.Get(service, account)
+		return getErr
+	})
+	switch {
+	case errors.Is(err, keyring.ErrNotFound):
+		return m.mark(id, owned)
+	case errors.Is(err, keyring.ErrAuthorizationRequired):
+		// The old item belongs to an earlier build. Leave it untouched and
+		// never prompt for it; the user signs in again and new items go to
+		// the helper.
+		return m.mark(id, owned)
+	case err != nil:
+		return fmt.Errorf("read legacy Keychain: %w", err)
+	}
+	defer clear(data)
+	if err := b.set(service+brokerSuffix, account, data); err != nil {
+		return err
+	}
+	if err := m.mark(id, owned); err != nil {
+		return err
+	}
+	removeLegacySilently(m.legacy, service, account)
+	return nil
 }
 
-func removeLegacy(legacy keyring.Store, service, account string) error {
-	if err := legacy.Delete(service, account); err != nil && !errors.Is(err, keyring.ErrNotFound) {
-		return fmt.Errorf("remove legacy Keychain item: %w", err)
-	}
-	return nil
+// removeLegacySilently removes the old copy only if macOS allows it without
+// a prompt. Anything else is left in place; the broker item is authoritative.
+func removeLegacySilently(legacy keyring.Store, service, account string) {
+	_ = keyring.NonInteractive(func() error {
+		return legacy.Delete(service, account)
+	})
 }
 
 // Publish the deletion intent before either delete. If the journal cannot
@@ -155,15 +181,16 @@ func (b *keychainBroker) removeBoth(service, account string) error {
 	if err := m.mark(id, deleting); err != nil {
 		return err
 	}
-	err := errors.Join(b.delete(service+brokerSuffix, account), removeLegacy(m.legacy, service, account))
-	if err != nil {
+	if err := b.delete(service+brokerSuffix, account); err != nil {
 		return err
 	}
+	removeLegacySilently(m.legacy, service, account)
 	return m.mark(id, owned)
 }
 
-// Run before publishing the stores. A denied item remains retryable, and
-// logout can still retire it even if the legacy enumeration failed.
+// Run before publishing the stores. A legacy item the Keychain will not
+// hand over without a prompt is settled without asking, and logout can
+// still retire it even if the legacy enumeration failed.
 func migrateKeychainToBroker(list func(string) ([]string, error), b *keychainBroker, services []string) error {
 	m := b.migration
 	var errs []error

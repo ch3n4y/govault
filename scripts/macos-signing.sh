@@ -16,12 +16,11 @@
 # runs without prompting and is safe to run again: an existing keychain is
 # unlocked and kept, not replaced.
 #
-# Why the identity matters: macOS Keychain items GoVault creates trust the
-# binary that created them through its code signature's designated
-# requirement. An ad hoc signature's requirement is its cdhash, which every
-# build changes, so each update asks for the login Keychain password once per
-# item. Signed with a certificate, the requirement is the bundle id and that
-# certificate, which every later build of GoVault meets.
+# Why the identity matters: GoVault's keychain helper accepts only a parent
+# signed with GoVault's certificate and identifier, and certificate-signed
+# items name that designated requirement in their access list. The helper
+# itself is the binary whose cdhash the items it owns name; see
+# docs/releasing.md.
 set -eu
 
 if [ -z "${GOVAULT_SIGN_KEYCHAIN:-}" ]; then
