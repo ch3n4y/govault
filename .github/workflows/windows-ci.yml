@@ -18,7 +18,14 @@ jobs:
         with:
           go-version-file: go.mod
       - run: go test -count=1 ./...
-      - run: go build -ldflags=-H=windowsgui -o govault.exe ./cmd/govault
+      - name: Build the release app
+        run: go build -ldflags=-H=windowsgui -o govault.exe ./cmd/govault
+        env:
+          CGO_ENABLED: '0'
+      # The smoke run opens the sample vault, which release builds leave out
+      # (-tags dev); the release build above still proves it compiles.
+      - name: Build the demo app for the smoke run
+        run: go build -tags dev -ldflags=-H=windowsgui -o govault.exe ./cmd/govault
         env:
           CGO_ENABLED: '0'
       - name: Open Settings and repaint the demo window

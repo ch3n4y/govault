@@ -12,7 +12,7 @@ public static class Window {
     [DllImport("user32.dll")] public static extern bool MoveWindow(IntPtr h, int x, int y, int width, int height, bool repaint);
 }
 '@
-$logs = Join-Path $env:LOCALAPPDATA 'dev.txchen.govault\Logs\crashes'
+$logs = Join-Path $env:LOCALAPPDATA 'com.ch3n4y.govault\Logs\crashes'
 if (Test-Path $logs) { Remove-Item $logs -Recurse -Force }
 $p = Start-Process .\govault.exe --demo -PassThru
 try {
