@@ -3,8 +3,9 @@
 // links that point into a GoVault bundle and never replaces another gv.
 //
 // The link serves every user of the Mac, so it is made only to the gv of
-// a GoVault.app in /Applications that GoVault's Developer ID signs, along
-// paths no one but root and administrators can change.
+// a GoVault.app in /Applications whose signature matches the app's own
+// signing identity, along paths no one but root and administrators can
+// change.
 package clitool
 
 import (
@@ -25,8 +26,11 @@ const bundleSuffix = "/GoVault.app/Contents/MacOS/gv"
 // TrustedBundle is the only app bundle a link may point into.
 const TrustedBundle = "/Applications/GoVault.app"
 
-// TeamID is the Apple team that signs GoVault releases.
-const TeamID = "68S3R4UWP6"
+// appIdentifier and gvIdentifier are the bundle identifiers GoVault signs.
+const (
+	appIdentifier = "com.ch3n4y.govault"
+	gvIdentifier  = "com.ch3n4y.govault.gv"
+)
 
 // DeveloperOverride, set to 1 in the environment of a build with the
 // govaultdev tag, lets it install the link from outside /Applications or
@@ -158,17 +162,28 @@ func defaultPath() []string {
 }
 
 // trustInstall accepts only the signed GoVault.app in /Applications, or
-// any bundle under DeveloperOverride, along safe paths.
+// any bundle under DeveloperOverride, along safe paths. The app and its gv
+// must both verify under the signing identity the app itself carries: its
+// identifier and its leaf certificate (or Developer ID team), read from the
+// app's designated requirement rather than hard-coded.
 func trustInstall(bundled, linkDir string) error {
 	app := strings.TrimSuffix(bundled, "/Contents/MacOS/gv")
 	if !developerOverride() {
 		if real, err := filepath.EvalSymlinks(app); err != nil || real != TrustedBundle || app != TrustedBundle {
 			return fmt.Errorf("%w: it is not %s", ErrUntrusted, TrustedBundle)
 		}
-		req := `anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "` + TeamID + `"`
-		for _, path := range []string{app, bundled} {
+		identifier, certClause, err := appSigningIdentity(app)
+		if err != nil {
+			return fmt.Errorf("%w: %v", ErrUntrusted, err)
+		}
+		if identifier != appIdentifier {
+			return fmt.Errorf("%w: %s is signed as %q, not %s", ErrUntrusted, app, identifier, appIdentifier)
+		}
+		appReq := `identifier "` + appIdentifier + `" and ` + certClause
+		gvReq := `identifier "` + gvIdentifier + `" and ` + certClause
+		for path, req := range map[string]string{app: appReq, bundled: gvReq} {
 			if out, err := exec.Command("/usr/bin/codesign", "--verify", "--strict", "-R="+req, path).CombinedOutput(); err != nil {
-				return fmt.Errorf("%w: %s is not signed by GoVault's Developer ID: %s", ErrUntrusted, path, strings.TrimSpace(string(out)))
+				return fmt.Errorf("%w: %s does not match GoVault's signing identity: %s", ErrUntrusted, path, strings.TrimSpace(string(out)))
 			}
 		}
 	}
@@ -178,6 +193,75 @@ func trustInstall(bundled, linkDir string) error {
 		}
 	}
 	return nil
+}
+
+// appSigningIdentity verifies path's signature and returns the identifier
+// and certificate clause of its designated requirement. A self-signed
+// release names its leaf certificate by hash; an Apple-issued certificate
+// names the team in leaf[subject.OU].
+func appSigningIdentity(path string) (identifier, certClause string, err error) {
+	if out, err := exec.Command("/usr/bin/codesign", "--verify", "--strict", path).CombinedOutput(); err != nil {
+		return "", "", fmt.Errorf("%s is not validly signed: %s", path, strings.TrimSpace(string(out)))
+	}
+	out, err := exec.Command("/usr/bin/codesign", "-d", "-r", "-", path).CombinedOutput()
+	if err != nil {
+		return "", "", fmt.Errorf("cannot read the signature of %s: %s", path, strings.TrimSpace(string(out)))
+	}
+	return parseDesignatedRequirement(string(out))
+}
+
+// parseDesignatedRequirement reads the identifier and certificate clause
+// from codesign's designated requirement text.
+func parseDesignatedRequirement(text string) (identifier, certClause string, err error) {
+	identifier, ok := quotedAfter(text, `identifier "`)
+	if !ok {
+		return "", "", errors.New("the signature names no identifier")
+	}
+	if clause, ok := certificateLeafClause(text); ok {
+		return identifier, clause, nil
+	}
+	if clause, ok := certificateTeamClause(text); ok {
+		return identifier, clause, nil
+	}
+	return "", "", errors.New("the signature names no certificate identity")
+}
+
+func quotedAfter(text, prefix string) (string, bool) {
+	i := strings.Index(text, prefix)
+	if i < 0 {
+		return "", false
+	}
+	rest := text[i+len(prefix):]
+	j := strings.IndexByte(rest, '"')
+	if j < 0 {
+		return "", false
+	}
+	return rest[:j], true
+}
+
+func certificateLeafClause(text string) (string, bool) {
+	const prefix = `certificate leaf = H"`
+	hash, ok := quotedAfter(text, prefix)
+	if !ok || len(hash) == 0 {
+		return "", false
+	}
+	for _, r := range hash {
+		if !strings.ContainsRune("0123456789abcdefABCDEF", r) {
+			return "", false
+		}
+	}
+	return prefix + hash + `"`, true
+}
+
+func certificateTeamClause(text string) (string, bool) {
+	if !strings.Contains(text, "anchor apple generic") {
+		return "", false
+	}
+	team, ok := quotedAfter(text, `certificate leaf[subject.OU] = "`)
+	if !ok || team == "" || strings.ContainsAny(team, `"\`) {
+		return "", false
+	}
+	return `anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "` + team + `"`, true
 }
 
 func isGoVaultTarget(target string) bool { return strings.HasSuffix(target, bundleSuffix) }

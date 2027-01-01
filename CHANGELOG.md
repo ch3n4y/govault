@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.14 — 2027-01-01
+
+- **`gv` shares GoVault's sign-in and unlock.** On macOS, when the desktop app is logged in and unlocked, `gv` reuses that session instead of keeping a separate login. When the app is locked (or signed out), `gv` commands and `gv unlock` raise GoVault's unlock or sign-in window and continue once the vault opens; `gv unlock --raw` returns a session key as before. `gv status`, `gv lock` and `gv logout` follow the shared state, and locking or logging out in GoVault invalidates CLI sessions. The local bridge socket is private to the user and accepts only the same user's `gv` signed with GoVault's certificate. Turning off **Settings → Command Line → Share sign-in with gv** (or setting `GOVAULT_CLI_INTEGRATION=0`) returns `gv` to its own login; without the desktop app it falls back to the original CLI flow.
+- **Installing the gv command works on self-signed releases again.** The Settings check no longer requires an Apple Developer ID team: it verifies the app and its bundled `gv` against the app's own signing identity and certificate (`GoVault Code Signing` or an Apple-issued certificate), so the Install button appears for release builds.
+
 ## 0.10.13 — 2027-01-01
 
 - **No more Mac login-password prompts.** GoVault never asks for the login Keychain password to migrate items earlier builds stored under the plain service. Their access lists and partition IDs name the earlier build, so macOS would ask once per item to read them and again to delete them; 0.10.12 retried a failed deletion on every launch, which could repeat the prompts. GoVault now reads legacy items only with Keychain prompts disabled, records an item it cannot read without a prompt as settled, leaves the old item untouched, and never retries deleting it. If your saved sign-in came from a build before the keychain helper, sign in once more with your master password; new items go to the helper and stay prompt-free across updates. Existing helper items are kept.

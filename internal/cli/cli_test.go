@@ -13,6 +13,7 @@ import (
 	"unicode"
 
 	"github.com/ch3n4y/govault/internal/fakeserver"
+	"github.com/ch3n4y/govault/internal/vaultcore/desktopbridge"
 	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
 	"github.com/ch3n4y/govault/internal/vaultcore/totp"
 )
@@ -47,6 +48,7 @@ type gvTest struct {
 	// stdout, when set, receives standard output instead of the result.
 	stdout  io.Writer
 	openURL func(string) error
+	desktop *fakeDesktop
 }
 
 type result struct {
@@ -88,6 +90,16 @@ func (g *gvTest) run(args ...string) result {
 	}
 	if g.openURL != nil {
 		env.OpenURL = g.openURL
+	}
+	if g.desktop != nil {
+		env.DesktopClient = &desktopbridge.Client{VerifyServer: func(int) error { return nil }}
+		env.LaunchDesktop = func() error {
+			g.desktop.launched++
+			if g.desktop.onLaunch != nil {
+				return g.desktop.onLaunch()
+			}
+			return nil
+		}
 	}
 	code := Run(env)
 	return result{stdout.String(), stderr.String(), code}

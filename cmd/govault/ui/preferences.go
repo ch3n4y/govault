@@ -24,25 +24,28 @@ type UserPrefs struct {
 	// system's.
 	Appearance string `json:"appearance,omitempty"`
 	AccountPrefs
-	LockOnSleep           bool                  `json:"lockOnSleep"`
-	ShowFavicons          *bool                 `json:"showFavicons,omitempty"`
-	ClipboardClearSeconds int                   `json:"clipboardClearSeconds"`
-	LaunchAtLogin         bool                  `json:"launchAtLogin"`
-	HideDockIcon          bool                  `json:"hideDockIcon"`
-	GlobalHotkeyEnabled   bool                  `json:"globalHotkeyEnabled"`
-	GlobalShortcut        string                `json:"globalShortcut"`
-	ShowTrayIcon          bool                  `json:"showTrayIcon"`
-	SidebarWidth          float32               `json:"sidebarWidth"`
-	ListWidth             float32               `json:"listWidth"`
-	CategoriesCollapsed   bool                  `json:"categoriesCollapsed,omitempty"`
-	FoldersCollapsed      bool                  `json:"foldersCollapsed"`
-	CollectionsCollapsed  bool                  `json:"collectionsCollapsed"`
-	ToolsCollapsed        bool                  `json:"toolsCollapsed,omitempty"`
-	GeneratorMode         string                `json:"generatorMode"`
-	PasswordOpts          gen.PasswordOptions   `json:"passwordOpts"`
-	PassphraseOpts        gen.PassphraseOptions `json:"passphraseOpts"`
-	UsernameGen           UsernameGenPrefs      `json:"usernameGen"`
-	MainWindow            *WindowState          `json:"mainWindow,omitempty"`
+	LockOnSleep           bool   `json:"lockOnSleep"`
+	ShowFavicons          *bool  `json:"showFavicons,omitempty"`
+	ClipboardClearSeconds int    `json:"clipboardClearSeconds"`
+	LaunchAtLogin         bool   `json:"launchAtLogin"`
+	HideDockIcon          bool   `json:"hideDockIcon"`
+	GlobalHotkeyEnabled   bool   `json:"globalHotkeyEnabled"`
+	GlobalShortcut        string `json:"globalShortcut"`
+	ShowTrayIcon          bool   `json:"showTrayIcon"`
+	// CLIIntegration lets gv share this app's sign-in and unlock. Nil
+	// means on, as for existing installs.
+	CLIIntegration       *bool                 `json:"cliIntegration,omitempty"`
+	SidebarWidth         float32               `json:"sidebarWidth"`
+	ListWidth            float32               `json:"listWidth"`
+	CategoriesCollapsed  bool                  `json:"categoriesCollapsed,omitempty"`
+	FoldersCollapsed     bool                  `json:"foldersCollapsed"`
+	CollectionsCollapsed bool                  `json:"collectionsCollapsed"`
+	ToolsCollapsed       bool                  `json:"toolsCollapsed,omitempty"`
+	GeneratorMode        string                `json:"generatorMode"`
+	PasswordOpts         gen.PasswordOptions   `json:"passwordOpts"`
+	PassphraseOpts       gen.PassphraseOptions `json:"passphraseOpts"`
+	UsernameGen          UsernameGenPrefs      `json:"usernameGen"`
+	MainWindow           *WindowState          `json:"mainWindow,omitempty"`
 	// ListSort orders the vault list; "" keeps the default order.
 	ListSort      ListSort                `json:"listSort,omitempty"`
 	OtherAccounts map[string]AccountPrefs `json:"otherAccounts,omitempty"`
@@ -87,6 +90,20 @@ func DefaultUserPrefs() UserPrefs {
 }
 
 func (p UserPrefs) FaviconsEnabled() bool { return p.ShowFavicons == nil || *p.ShowFavicons }
+
+// CLIIntegrationEnabled reports whether gv may share this app's session.
+func (p UserPrefs) CLIIntegrationEnabled() bool { return p.CLIIntegration == nil || *p.CLIIntegration }
+
+// SetCLIIntegration changes whether gv shares this app's session.
+func (m *AppModel) SetCLIIntegration(on bool) {
+	m.UpdatePrefs(func(p UserPrefs) UserPrefs {
+		p.CLIIntegration = &on
+		return p
+	})
+	if m.Hooks.OnCLIIntegrationChanged != nil {
+		m.Hooks.OnCLIIntegrationChanged(on)
+	}
+}
 
 func (p *UserPrefs) UnmarshalJSON(data []byte) error {
 	type plain UserPrefs

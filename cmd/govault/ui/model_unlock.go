@@ -450,6 +450,34 @@ func (m *AppModel) ToggleBiometric(cx *core.Scope, enable bool) {
 	})
 }
 
+// FocusForCLIUnlock raises the unlock field after gv asked the app to
+// unlock.
+func (m *AppModel) FocusForCLIUnlock() {
+	if m.LockState.Get() == state.StatusLocked && !m.ReSignIn.Get() {
+		m.LockPasswordRef.Focus()
+	}
+}
+
+// LogoutFromCLI logs the current account out without the confirmation
+// dialog, for gv's `logout` when the session is shared.
+func (m *AppModel) LogoutFromCLI() {
+	id, attempt := m.Prefs.Get().AccountID, m.Core.AuthAttempt()
+	m.RevokePending()
+	if m.Hooks.SSHAgent != nil {
+		m.Hooks.SSHAgent.Clear()
+	}
+	secrets := m.Hooks.Secrets
+	ctx := state.WithAuthAttempt(context.Background(), attempt)
+	go func() {
+		err := m.Core.Logout(ctx, secrets)
+		m.Scope.Post(func() {
+			if m.Prefs.Get().AccountID == id {
+				m.finishLogout(err)
+			}
+		})
+	}()
+}
+
 func (m *AppModel) Lock() {
 	m.RevokePending()
 	m.Core.Lock()

@@ -55,3 +55,30 @@ func TestSettingsInstallsTheCommandLineTool(t *testing.T) {
 		t.Fatalf("applied %v, want one install", got)
 	}
 }
+
+func TestSettingsSharesSignInWithCLI(t *testing.T) {
+	tool := &fakeCLITool{report: clitool.Report{State: clitool.Installed, Path: clitool.LinkPath}}
+	var changes []bool
+	var model *AppModel
+	app := nsgotest.Start(t, func(cx *core.Scope) core.Node {
+		model = NewAppModel(cx, newMockVaultService(state.StatusUnlocked), PlatformHooks{
+			CommandLineTool:         tool,
+			OnCLIIntegrationChanged: func(on bool) { changes = append(changes, on) },
+		})
+		model.MainWinVisible.Set(true)
+		return MainWindowView(cx, model)
+	}, nsgotest.Size(1100, 760))
+	app.Post(func() { model.Route.Set(RouteSettings) })
+	app.WaitFor("id:settings-cli-integration", 2*time.Second)
+	app.Press("id:settings-cli-integration")
+	if len(changes) != 1 || changes[0] {
+		t.Fatalf("changes = %v, want one false", changes)
+	}
+	if model.Prefs.Get().CLIIntegrationEnabled() {
+		t.Fatal("integration still on after switch off")
+	}
+	app.Press("id:settings-cli-integration")
+	if len(changes) != 2 || !changes[1] {
+		t.Fatalf("changes = %v, want true after second press", changes)
+	}
+}

@@ -397,3 +397,42 @@ func TestScriptFailsClosedWhenTheListingFails(t *testing.T) {
 		t.Fatalf("a failed listing = %v, want exit %d", err, exitChanged)
 	}
 }
+
+func TestParseDesignatedRequirement(t *testing.T) {
+	// Self-signed release: leaf certificate hash.
+	id, clause, err := parseDesignatedRequirement(`designated => identifier "com.ch3n4y.govault" and certificate leaf = H"25dd03d60c5f43151866fa296a43e60def9733a7"`)
+	if err != nil || id != "com.ch3n4y.govault" || clause != `certificate leaf = H"25dd03d60c5f43151866fa296a43e60def9733a7"` {
+		t.Fatalf("self-signed = %q, %q, %v", id, clause, err)
+	}
+	// Apple-issued certificate: team identifier.
+	id, clause, err = parseDesignatedRequirement(`designated => identifier "com.ch3n4y.govault" and anchor apple generic and certificate 1[field.1.2.840.113635.100.6.2.6] exists and certificate leaf[field.1.2.840.113635.100.6.1.13] exists and certificate leaf[subject.OU] = "ABCDE12345"`)
+	if err != nil || id != "com.ch3n4y.govault" || !strings.Contains(clause, `certificate leaf[subject.OU] = "ABCDE12345"`) || !strings.HasPrefix(clause, "anchor apple generic and ") {
+		t.Fatalf("team = %q, %q, %v", id, clause, err)
+	}
+	for _, bad := range []string{
+		``,
+		`identifier "com.ch3n4y.govault"`,
+		`identifier "com.ch3n4y.govault" and cdhash H"abc"`,
+		`identifier "com.ch3n4y.govault" and certificate leaf = H"xyz"`,
+	} {
+		if _, _, err := parseDesignatedRequirement(bad); err == nil {
+			t.Errorf("parseDesignatedRequirement(%q) succeeded", bad)
+		}
+	}
+}
+
+// The installed signed release is trusted by its own certificate, not an
+// Apple Developer ID. Skipped where GoVault is not installed.
+func TestTrustAcceptsInstalledSignedApp(t *testing.T) {
+	t.Setenv(DeveloperOverride, "")
+	if _, err := os.Stat(TrustedBundle); err != nil {
+		t.Skip("GoVault is not installed in /Applications")
+	}
+	bundled := TrustedBundle + "/Contents/MacOS/gv"
+	if _, err := os.Stat(bundled); err != nil {
+		t.Skip("the installed app carries no gv")
+	}
+	if err := trustInstall(bundled, "/usr/local/bin"); err != nil {
+		t.Fatalf("trustInstall(installed app) = %v", err)
+	}
+}

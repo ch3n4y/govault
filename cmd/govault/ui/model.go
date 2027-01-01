@@ -78,6 +78,9 @@ type PlatformHooks struct {
 	Updates UpdateService
 	// ShowUpdates opens the window for an update a background check found.
 	ShowUpdates func()
+	// OnCLIIntegrationChanged publishes the setting that lets gv share
+	// this app's session.
+	OnCLIIntegrationChanged func(bool)
 }
 
 var ErrHelloUnsupported = errors.New("persistent Windows Hello unsupported")

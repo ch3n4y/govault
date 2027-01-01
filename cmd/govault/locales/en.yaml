@@ -1204,6 +1204,8 @@ commandLineToolPrompt:
   description: The reason macOS shows when it asks for an administrator password.
 commandLineToolChanged: The gv command changed in the meantime. Review its status and try again.
 commandLineToolFailed: Could not change the gv command
+cliIntegration: Share sign-in with gv
+cliIntegrationDetail: gv uses GoVault's unlocked vault and asks GoVault to unlock when needed. Turn this off to let gv keep its own sign-in.
 biometricUnavailable: Touch ID unavailable on this Mac — pair a Touch ID keyboard or enroll in System Settings.
 windowsHelloDetail: After unlocking GoVault once per launch, use your Windows PIN, face, or fingerprint.
 windowsHelloPersistent: Works after you quit and reopen GoVault.

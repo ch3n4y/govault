@@ -12,6 +12,7 @@ import (
 
 	"github.com/ch3n4y/govault/internal/vaultcore/api"
 	"github.com/ch3n4y/govault/internal/vaultcore/crypto"
+	"github.com/ch3n4y/govault/internal/vaultcore/desktopbridge"
 	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
 
@@ -24,9 +25,28 @@ func (a *app) status(p *parsed) response {
 	if err != nil {
 		return errResponse(err)
 	}
+	info := a.desktopInfoFor(false)
+	if info.active {
+		switch info.status.State {
+		case desktopbridge.StateUnlocked:
+			if sess, st, err := a.desktopSession(false); err == nil {
+				if key, err := a.adoptDesktopSession(prof, sess, st); err == nil {
+					a.flags.session = key
+				}
+			}
+		case desktopbridge.StateLocked, desktopbridge.StateLoggedOut:
+			_ = a.invalidateLinkedSession(prof, info.status)
+		}
+	}
 	st, err := prof.Status(a.flags.session)
 	if err != nil {
 		return errResponse(err)
+	}
+	if info.active && info.status.State == desktopbridge.StateLocked && st.State == profile.Unauthenticated && info.status.AccountID != "" {
+		t := obj{}.set("serverUrl", nullIfEmpty(info.status.ServerURL)).set("lastSync", nil)
+		t = t.opt("userEmail", info.status.Email).opt("userId", info.status.AccountID)
+		t = t.set("status", "locked")
+		return success(templateData{template: t})
 	}
 	t := obj{}.set("serverUrl", nullIfEmpty(st.Server))
 	if st.LastSync.IsZero() {
@@ -166,14 +186,71 @@ func (a *app) unlock(p *parsed) response {
 	if err != nil {
 		return errResponse(err)
 	}
-	if _, err := prof.Account(); err != nil {
-		return errResponse(err)
-	}
 	if p.has("check") {
+		info := a.desktopInfoFor(false)
+		if info.active && info.reachable {
+			if info.status.State == desktopbridge.StateUnlocked {
+				if sess, st, err := a.desktopSession(false); err == nil {
+					if key, err := a.adoptDesktopSession(prof, sess, st); err == nil {
+						a.flags.session = key
+					}
+				}
+			} else {
+				_ = a.invalidateLinkedSession(prof, info.status)
+			}
+		}
+		if _, err := prof.Account(); err != nil {
+			if a.desktopLockedAccount() {
+				return failure("Vault is locked.")
+			}
+			return errResponse(err)
+		}
 		if err := prof.CheckSession(a.flags.session); err != nil {
 			return errResponse(err)
 		}
 		return msg("Vault is unlocked!")
+	}
+
+	// The desktop app is the shared sign-in when integration is on. gv
+	// unlock asks it to unlock (or sign in) and reuses its session.
+	allowUI := !a.flags.noInteraction
+	info := a.desktopInfoFor(allowUI)
+	if info.active {
+		_, linked := prof.DesktopLinked()
+		_, acctErr := prof.Account()
+		standalone := acctErr == nil && !linked
+		switch {
+		case info.reachable && info.status.State == desktopbridge.StateUnlocked:
+			sess, st, err := a.desktopSession(false)
+			if err == nil {
+				key, err := a.adoptDesktopSession(prof, sess, st)
+				if err == nil {
+					a.flags.session = key
+					return success(sessionMessage("Your vault is now unlocked!", key))
+				}
+			}
+		case !standalone && allowUI:
+			sess, st, err := a.desktopSession(true)
+			if err == nil {
+				key, err := a.adoptDesktopSession(prof, sess, st)
+				if err == nil {
+					a.flags.session = key
+					return success(sessionMessage("Your vault is now unlocked!", key))
+				}
+			}
+			if errors.Is(err, desktopbridge.ErrLoggedOut) {
+				return failure("You are not logged in.")
+			}
+			if !errors.Is(err, desktopbridge.ErrUnavailable) && !errors.Is(err, desktopbridge.ErrDisabled) {
+				return failure("Vault is locked.")
+			}
+		case info.reachable && info.status.State == desktopbridge.StateLocked:
+			_ = a.invalidateLinkedSession(prof, info.status)
+		}
+	}
+
+	if _, err := prof.Account(); err != nil {
+		return errResponse(err)
 	}
 	pw, fail := a.password(p.arg(0), p, unlockPasswordRequired)
 	if fail != nil {
@@ -195,7 +272,18 @@ func (a *app) lock(p *parsed) response {
 	if err != nil {
 		return errResponse(err)
 	}
+	info := a.desktopInfoFor(false)
+	lockedDesktop := false
+	if info.active && info.reachable {
+		if st, err := a.desktopControl("lock"); err == nil {
+			lockedDesktop = true
+			_ = a.invalidateLinkedSession(prof, st)
+		}
+	}
 	if err := prof.Lock(); err != nil {
+		if errors.Is(err, profile.ErrNotLoggedIn) && lockedDesktop {
+			return msg("Your vault is locked.")
+		}
 		return errResponse(err)
 	}
 	return msg("Your vault is locked.")
@@ -206,7 +294,18 @@ func (a *app) logout(p *parsed) response {
 	if err != nil {
 		return errResponse(err)
 	}
+	info := a.desktopInfoFor(false)
+	desktopLoggedOut := false
+	if info.active && info.reachable {
+		if st, err := a.desktopControl("logout"); err == nil {
+			desktopLoggedOut = true
+			_ = a.invalidateLinkedSession(prof, st)
+		}
+	}
 	if err := prof.Logout(); err != nil {
+		if errors.Is(err, profile.ErrNotLoggedIn) && desktopLoggedOut {
+			return msg("You have logged out.")
+		}
 		return errResponse(err)
 	}
 	return msg("You have logged out.")
@@ -216,6 +315,14 @@ func (a *app) sync(p *parsed) response {
 	prof, err := a.openProfile()
 	if err != nil {
 		return errResponse(err)
+	}
+	if _, err := a.syncDesktopForProfile(prof, false); err != nil {
+		if errors.Is(err, desktopbridge.ErrLoggedOut) {
+			return errResponse(profile.ErrNotLoggedIn)
+		}
+		if !errors.Is(err, desktopbridge.ErrUnavailable) && !errors.Is(err, desktopbridge.ErrDisabled) {
+			return errResponse(err)
+		}
 	}
 	if _, err := prof.Account(); err != nil {
 		return errResponse(err)
@@ -260,11 +367,42 @@ func (a *app) unlocked(fn func(v *profile.Vault) response) response {
 	return r
 }
 
-// ensureUnlocked unlocks a locked vault by prompting when interaction is
-// allowed, as bw does before a command that needs the vault.
+// ensureUnlocked unlocks a locked vault by asking the desktop app or, when
+// it is not available, prompting, as bw does before a command that needs
+// the vault.
 func (a *app) ensureUnlocked(prof *profile.Profile) *response {
 	fail := func(r response) *response { return &r }
+	_, linked := prof.DesktopLinked()
+	// A standalone CLI session that already works needs no desktop app.
+	if !linked {
+		if _, err := prof.Account(); err == nil {
+			if err := prof.CheckSession(a.flags.session); err == nil {
+				return nil
+			}
+		}
+	}
+	{
+		if _, err := a.syncDesktopForProfile(prof, !a.flags.noInteraction); err != nil {
+			switch {
+			case errors.Is(err, desktopbridge.ErrLoggedOut):
+				if linked {
+					return fail(errResponse(profile.ErrNotLoggedIn))
+				}
+			case errors.Is(err, desktopbridge.ErrLocked):
+				if linked {
+					return fail(errResponse(profile.ErrLocked))
+				}
+			case errors.Is(err, desktopbridge.ErrDisabled), errors.Is(err, desktopbridge.ErrUnavailable):
+				// Fall back to the CLI's own sign-in and unlock.
+			default:
+				return fail(errResponse(err))
+			}
+		}
+	}
 	if _, err := prof.Account(); err != nil {
+		if a.desktopLockedAccount() {
+			return fail(errResponse(profile.ErrLocked))
+		}
 		return fail(errResponse(err))
 	}
 	if err := prof.CheckSession(a.flags.session); !errors.Is(err, profile.ErrLocked) || !a.canPrompt() {
@@ -308,6 +446,9 @@ func (a *app) login(p *parsed) response {
 	}
 	if email, err := prof.Account(); err == nil {
 		return failure("You are already logged in as " + email + ".")
+	}
+	if info := a.desktopInfoFor(false); info.active && info.status.State != desktopbridge.StateLoggedOut && info.status.Email != "" {
+		return failure("You are already logged in as " + info.status.Email + ".")
 	}
 	if p.has("sso") {
 		return a.loginSSO(prof, p)

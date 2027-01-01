@@ -104,10 +104,25 @@ func commandLineSection(m *AppModel) core.Node {
 			}
 			buttons = append(buttons, b)
 		}
-		return card(settingsRow(
-			locales.CommandLineTool(cx),
-			commandLineToolStatus(cx, r),
-			core.View{Class: "flex-row items-center gap-2", Children: buttons},
-		))
+		return core.View{
+			Class: "gap-3",
+			Children: []core.Node{
+				card(settingsRow(
+					locales.CommandLineTool(cx),
+					commandLineToolStatus(cx, r),
+					core.View{Class: "flex-row items-center gap-2", Children: buttons},
+				)),
+				card(settingsRow(
+					locales.CliIntegration(cx),
+					locales.CliIntegrationDetail(cx),
+					ui.Switch{
+						TestID:   "settings-cli-integration",
+						Label:    locales.CliIntegration(cx),
+						Checked:  func() bool { return m.Prefs.Get().CLIIntegrationEnabled() },
+						OnChange: m.SetCLIIntegration,
+					},
+				)),
+			},
+		}
 	}))
 }

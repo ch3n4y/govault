@@ -512,6 +512,9 @@ func (p *Profile) finishLogout(acct *accountState) error {
 	if err := removeIfExists(p.path(sessionFile)); err != nil {
 		return err
 	}
+	if err := removeIfExists(p.path(desktopLinkFile)); err != nil {
+		return err
+	}
 	if err := p.store.DeleteSnapshot(acct.AccountID); err != nil {
 		return err
 	}

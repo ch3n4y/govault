@@ -17,8 +17,10 @@ import (
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 	"time"
 
+	"github.com/ch3n4y/govault/internal/vaultcore/desktopbridge"
 	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
 	"github.com/ch3n4y/govault/internal/vaultcore/profile"
 )
@@ -42,7 +44,13 @@ type Environment struct {
 	// OpenURL opens a URL in the user's browser for interactive flows such
 	// as SSO. When nil, Run uses the platform's browser launcher.
 	OpenURL func(string) error
-	Version string
+	// DesktopClient overrides the connection to the GoVault desktop app;
+	// nil uses the app's user-private socket.
+	DesktopClient *desktopbridge.Client
+	// LaunchDesktop opens the GoVault desktop app when gv needs it. Nil
+	// disables launching (the real environment opens the installed app).
+	LaunchDesktop func() error
+	Version       string
 	// GOOS selects platform defaults; runtime.GOOS when empty.
 	GOOS string
 	Now  func() time.Time
@@ -68,6 +76,12 @@ type app struct {
 	flags flags
 	ctx   context.Context
 	prof  *profile.Profile
+
+	desktopOnce    sync.Once
+	desktopClient  *desktopbridge.Client
+	desktopDataDir string
+	desktopErr     error
+	launchTried    bool
 }
 
 // Run executes gv with env and returns the exit status.
@@ -289,6 +303,7 @@ func StdEnvironment(version string) *Environment {
 	}
 	env.Keyring = keyring.System
 	env.OpenURL = func(raw string) error { return openBrowserURL(runtime.GOOS, raw) }
+	env.LaunchDesktop = desktopbridge.Launch
 	return env
 }
 

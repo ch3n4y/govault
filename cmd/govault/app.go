@@ -51,6 +51,7 @@ type DesktopShell struct {
 	sshAgent     *sshAgentHost
 	service      *state.Service
 	model        *govaultui.AppModel
+	bridge       *cliBridge
 
 	mainWin     *desktop.Window
 	windowScope *core.Scope
@@ -75,6 +76,7 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 		clipboard: clip,
 		sshAgent:  newSSHAgentHost(runtime.GOOS, dataDir),
 	}
+	shell.bridge = newCLIBridge(shell, dataDir)
 	if cacheDir := app.CacheDir(); cacheDir != "" {
 		shell.favicons = govaultui.NewFaviconStore(govaultui.FaviconStoreConfig{CacheDir: filepath.Join(cacheDir, "icons")})
 	}
@@ -127,6 +129,9 @@ func (s *DesktopShell) initialize(prepare func() (func(), error)) {
 			}
 			complete()
 			s.ready.Set(true)
+			if s.bridge != nil && s.model != nil {
+				s.bridge.Start(s.model.Prefs.Get().CLIIntegrationEnabled())
+			}
 		})
 	}()
 }
@@ -159,6 +164,9 @@ func (shell *DesktopShell) prepare(initialPrefs govaultui.UserPrefs, stores cred
 		OnStatusChange: func(st state.LockStatus, attempt uint64) {
 			if shell.service.AuthAttempt() != attempt {
 				return
+			}
+			if shell.bridge != nil {
+				shell.bridge.ServiceChanged(st)
 			}
 			if st != state.StatusUnlocked {
 				if m := shell.model; m != nil {
@@ -275,6 +283,11 @@ func (s *DesktopShell) platformHooks(secrets store.SecretStore) govaultui.Platfo
 		},
 		SetTrayVisible:     s.SetTrayVisible,
 		ReleaseSecureInput: ReleaseSecureInput,
+		OnCLIIntegrationChanged: func(on bool) {
+			if s.bridge != nil {
+				s.bridge.SetEnabled(on)
+			}
+		},
 		SleepLockSupported: sleepLockSupported,
 		Favicons:           s.favicons,
 		Updates:            desktopUpdates{scope: app},
@@ -331,6 +344,9 @@ func (s *DesktopShell) finishSetup() {
 	app.Cleanup(func() {
 		if shell.winTrack != nil {
 			shell.winTrack.Flush()
+		}
+		if shell.bridge != nil {
+			shell.bridge.Shutdown()
 		}
 		clip.ClearOnQuit()
 		shell.removeTray()
