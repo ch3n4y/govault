@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.5 — 2027-01-01
+
+- **Focused builds**: GoVault now targets macOS (Apple silicon) and Windows (x64) only. Linux support (Secret Service keyring, AppStream metadata, install scripts) is removed, and the shipped catalogs are English, Simplified Chinese and Traditional Chinese; a system or saved language without a catalog falls back to English.
+- The demo vault moved behind the `dev` build tag (`-tags dev`): release builds carry neither the `-demo` flag nor the demo package.
+- **Trusted Device Encryption**: the device approval screen has a **Remember this device** choice (ticked by default). Unticking keeps the device untrusted for later SSO sign-ins, unlocking with the master password trusts the device when ticked, and a device that still holds a device key the server has lost reports the trust loss (`POST /api/devices/lost-trust`).
+- CI: macOS CI runs beside Windows CI, and pushing a `v*` tag builds both targets and publishes the GitHub release.
+
 ## 0.10.4 — 2026-12-31
 
 - **SSO device approval**: an SSO sign-in with Trusted Device Encryption (Vaultwarden `sso_trusted_device_encryption` / Bitwarden TDE) now offers **Approve from your other device** alongside the master password. GoVault asks another of your devices with an auth request, shows the fingerprint phrase to compare there, unlocks as soon as it is approved, and registers this device's trusted-device keys so later SSO sign-ins unlock straight away. Ten locales, desktop app.
