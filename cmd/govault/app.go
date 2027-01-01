@@ -14,7 +14,6 @@ import (
 
 	"github.com/ch3n4y/govault/cmd/govault/locales"
 	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
-	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
 	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
@@ -57,7 +56,8 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	}
 
 	dataDir := ensureDataDir(app)
-	keychain := NewBiometricSecretStore(app.Secrets(), newHardwareKeychain())
+	ownSecrets, localUnlockStore := platformSecrets(app, dataDir)
+	keychain := NewBiometricSecretStore(ownSecrets, newHardwareKeychain())
 	var secrets store.SecretStore = keychain
 	var session *sessionKeys
 	if runtime.GOOS == "windows" {
@@ -88,7 +88,7 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	}
 
 	svc, err := state.NewService(state.ServiceConfig{
-		LocalUnlockStore: keyring.System,
+		LocalUnlockStore: localUnlockStore,
 		Store:            store.NewFileStore(dataDir),
 		Secrets:          secrets,
 		AccountID:        accountID,

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.11 — 2027-01-01
+
+- **Updates stop asking for the Mac login password.** macOS records a Keychain item's access list as the *cdhash* of the binary that created it, so every new GoVault build was a stranger to its own Keychain items — the code-signing certificate in 0.10.7 did not change that (the password was asked again after every update). GoVault now keeps its Keychain items through a small **keychain helper** (`cmd/keychainbroker`) whose binary never changes: the items' access lists name the helper's cdhash, and every GoVault release keeps reading them without a prompt. The helper serves only GoVault signed with GoVault's certificate.
+- On first launch GoVault moves the items earlier builds left in the login Keychain to the helper: **one last round of prompts** (one per item — choose **Always Allow**), then no more. Items that cannot be read (Deny) stay where they are and are tried again at the next launch.
+- The keychain helper is built reproducibly by `scripts/build-keychain-broker.sh` and committed; `TestKeychainBrokerIsUnchanged` fails if the embedded binary loses its recorded cdhash.
+
 ## 0.10.10 — 2027-01-01
 
 - A test release with no changes of its own, for trying the in-app update from 0.10.8 and 0.10.9: check for updates, watch the progress bar while the package downloads, and let GoVault restart into this version.

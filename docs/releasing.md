@@ -23,7 +23,7 @@ scripts/build-release.sh -target macos_arm64 -installers -output /tmp/out
 
 GoVault for macOS is signed with a **self-signed code signing certificate**, `GoVault Code Signing` (SHA-1 `25DD03D60C5F43151866FA296A43E60DEF9733A7`). It is not an Apple Developer ID, so builds are not notarized: macOS asks for confirmation the first time a downloaded copy opens (**System Settings → Privacy & Security → Open Anyway**). Windows has no Authenticode certificate either; SmartScreen may ask.
 
-The certificate is what keeps the macOS Keychain working across updates. Keychain items GoVault creates trust the app that created them through its code signature's designated requirement. Ad hoc signing makes that requirement the binary's cdhash, which changes with every build, so each update asked for the login Keychain's password once per item (`refresh_token:<id>`, `access_token:<id>`, `device_key:<id>`, `userkey:<id>`, `signin:<id>`, `twofactor_remember:<id>`). Signed with the certificate, the requirement is `identifier "com.ch3n4y.govault" and certificate leaf = H"25dd…"`, which every later build meets: after one **Always Allow** the item is read without a prompt.
+The certificate gives the app a stable identity (so the keychain helper can recognise it, below), but it does **not** keep Keychain access across updates: macOS records a Keychain item's access list as the **cdhash** of the binary that created it — for ad hoc and for certificate-signed code alike — so every new build of GoVault was a stranger to those items and asked for the login Keychain's password once per item (`refresh_token:<id>`, `access_token:<id>`, `device_key:<id>`, `userkey:<id>`, `signin:<id>`).
 
 The identity lives outside the repository:
 
@@ -34,7 +34,7 @@ The identity lives outside the repository:
 | `~/Library/Keychains/govault-signing.keychain-db` | the keychain local builds sign from; password in `~/Library/Keychains/govault-signing.password` |
 | GitHub secrets `MACOS_SIGN_P12`, `MACOS_SIGN_PASSWORD` | base64 of `signer.p12` and its password, for the Release workflow |
 
-Back `~/.govault-signing` up. A build without the certificate is ad hoc signed again, and users are asked for the Keychain password after every update; replacing the certificate has the same one-off cost, because the items' ACLs name the old one.
+Back `~/.govault-signing` up. A build without the certificate is ad hoc signed again: the keychain helper refuses it as a parent, so GoVault falls back to the login Keychain and asks for its password after every update. Replacing the certificate means updating `requirement` in `cmd/keychainbroker/main.go` and rebuilding the helper — which also asks for the password one more time, since the old items name the old helper.
 
 `scripts/macos-signing.sh` imports the identity (`GOVAULT_SIGN_P12` and `GOVAULT_SIGN_P12_PASSWORD`; an existing keychain is unlocked from its password file, so on a Mac that already has it the script needs no variables). The Release workflow runs it, builds with `-sign "GoVault Code Signing"` and then checks that the built app's designated requirement names the certificate. Local release builds pass the identity too:
 
@@ -44,6 +44,38 @@ NSGO_UPDATES_KEY="$(cat ~/.govault-updates.key)" \
 ```
 
 Builds without `-sign`, which is how development builds run, stay ad hoc signed.
+
+### macOS keychain helper
+
+GoVault keeps its Keychain items in the **keychain helper**,
+`cmd/keychainbroker`, built into `cmd/govault/assets/keychain-broker/govault-keychain`
+and embedded in the app. The helper writes the items and reads them for
+GoVault, so the items' access lists name the helper's cdhash, and the helper's
+bytes never change: `scripts/build-keychain-broker.sh` builds it
+reproducibly, and `TestKeychainBrokerIsUnchanged` fails if the embedded binary
+stops having the recorded cdhash `e1f8ccc9fe5c983a6a701e85d9da0f24f4aadf7d`.
+A new GoVault build therefore keeps reading the items without a prompt.
+
+- On first launch the app writes the helper to
+  `~/Library/Application Support/com.ch3n4y.govault/keychain-broker/govault-keychain`
+  (never replaced once there: the existing one is the binary the items
+  trust) and checks that it answers (`ping`).
+- The helper serves only its parent process, and only when that parent meets
+  `identifier "com.ch3n4y.govault" and certificate leaf = H"25dd…"` (the
+  requirement in `cmd/keychainbroker/main.go`). Development builds are ad hoc
+  signed, fail that check, and fall back to the login Keychain directly.
+- Items the helper owns live under the service name with a `.broker` suffix
+  (`com.ch3n4y.govault.broker`, `GoVault Local Unlock.broker`). On launch,
+  `migrateKeychainToBroker` moves the items earlier builds left under the
+  plain service: each is read once (one last **Always Allow** prompt), written
+  through the helper and removed from the plain service.
+- `gv` (the CLI) and other apps keep their own Keychain items; the helper is
+  GoVault's alone.
+
+Rebuilding the helper on purpose means one more round of prompts for everyone
+who already has items: bump `brokerCDHash`, commit the new binary, and note it
+in the changelog. There is no way around that: the old items name the old
+cdhash.
 
 ### Updates key
 

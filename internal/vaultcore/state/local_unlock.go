@@ -37,7 +37,8 @@ type LocalUnlockStatus struct {
 }
 
 const (
-	localUnlockServiceName = "GoVault Local Unlock"
+	LocalUnlockServiceName = "GoVault Local Unlock"
+	localUnlockServiceName = LocalUnlockServiceName
 	localUnlockVersion     = 1
 	localUnlockAttempts    = 5
 	localUnlockMinChars    = 6

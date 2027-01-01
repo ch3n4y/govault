@@ -30,10 +30,14 @@ type keychainFuncs struct {
 	CFRelease                 func(uintptr)
 	CFDictionaryCreateMutable func(alloc uintptr, capacity int, keyCB, valueCB uintptr) uintptr
 	CFDictionarySetValue      func(dict, key, value uintptr)
+	CFDictionaryGetValue      func(dict, key uintptr) uintptr
 	CFDataCreate              func(alloc uintptr, bytes *byte, length int) uintptr
 	CFDataGetBytePtr          func(data uintptr) *byte
 	CFDataGetLength           func(data uintptr) int
+	CFArrayGetCount           func(arr uintptr) int
+	CFArrayGetValueAtIndex    func(arr uintptr, idx int) uintptr
 	CFStringCreateWithCString func(alloc uintptr, s *byte, encoding uint32) uintptr
+	CFStringGetCString        func(s uintptr, buf *byte, size int, encoding uint32) bool
 	SecItemAdd                func(attrs uintptr, result *uintptr) int32
 	SecItemUpdate             func(query, attrs uintptr) int32
 	SecItemCopyMatching       func(query uintptr, result *uintptr) int32
@@ -43,7 +47,8 @@ type keychainFuncs struct {
 type keychainConsts struct {
 	keyCallbacks, valueCallbacks, booleanTrue                        uintptr
 	class, classGenericPassword, attrService, attrAccount, attrLabel uintptr
-	valueData, returnData, matchLimit, matchLimitOne                 uintptr
+	valueData, returnData, returnAttributes                          uintptr
+	matchLimit, matchLimitOne, matchLimitAll                         uintptr
 	accessible, accessibleWhenUnlocked                               uintptr
 }
 
@@ -73,6 +78,10 @@ func loadKeychain() error {
 		purego.RegisterLibFunc(&kf.CFDataGetBytePtr, cfLib, "CFDataGetBytePtr")
 		purego.RegisterLibFunc(&kf.CFDataGetLength, cfLib, "CFDataGetLength")
 		purego.RegisterLibFunc(&kf.CFStringCreateWithCString, cfLib, "CFStringCreateWithCString")
+		purego.RegisterLibFunc(&kf.CFStringGetCString, cfLib, "CFStringGetCString")
+		purego.RegisterLibFunc(&kf.CFDictionaryGetValue, cfLib, "CFDictionaryGetValue")
+		purego.RegisterLibFunc(&kf.CFArrayGetCount, cfLib, "CFArrayGetCount")
+		purego.RegisterLibFunc(&kf.CFArrayGetValueAtIndex, cfLib, "CFArrayGetValueAtIndex")
 		purego.RegisterLibFunc(&kf.SecItemAdd, secLib, "SecItemAdd")
 		purego.RegisterLibFunc(&kf.SecItemUpdate, secLib, "SecItemUpdate")
 		purego.RegisterLibFunc(&kf.SecItemCopyMatching, secLib, "SecItemCopyMatching")
@@ -100,8 +109,10 @@ func loadKeychain() error {
 			"kSecAttrLabel":                  &kc.attrLabel,
 			"kSecValueData":                  &kc.valueData,
 			"kSecReturnData":                 &kc.returnData,
+			"kSecReturnAttributes":           &kc.returnAttributes,
 			"kSecMatchLimit":                 &kc.matchLimit,
 			"kSecMatchLimitOne":              &kc.matchLimitOne,
+			"kSecMatchLimitAll":              &kc.matchLimitAll,
 			"kSecAttrAccessible":             &kc.accessible,
 			"kSecAttrAccessibleWhenUnlocked": &kc.accessibleWhenUnlocked,
 		} {
