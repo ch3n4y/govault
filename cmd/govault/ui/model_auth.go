@@ -276,7 +276,7 @@ func (m *AppModel) reconcileCommittedLockedSSO(serverURL string) {
 	m.UpdatePrefs(func(p UserPrefs) UserPrefs {
 		if serverURL != "" {
 			p.ServerURL = strings.TrimRight(serverURL, "/")
-		} else if trusted := m.Core.TrustedServerURL(acct.ID); trusted != "" {
+		} else if trusted := m.Core.CachedTrustedServerURL(acct.ID); trusted != "" {
 			p.ServerURL = strings.TrimRight(trusted, "/")
 		}
 		if acct.Email != "" {
@@ -713,7 +713,7 @@ func (m *AppModel) emailSentNotice(hint string) string {
 func (m *AppModel) SignInAgain() {
 	m.signInViewGen++
 	acct := m.Core.Account()
-	trusted := m.Core.TrustedServerURL(acct.ID)
+	trusted := m.Core.CachedTrustedServerURL(acct.ID)
 	m.ReSignIn.Set(true)
 	m.AddingAccount.Set(false)
 	m.Lock()

@@ -1031,3 +1031,6 @@ github.com/nsgo-dev/nsgo/base/textview/locales:
   alertImportant: 重要
   alertWarning: 警告
   alertCaution: 注意
+keychainPreparing: 正在準備安全儲存空間…
+keychainRetry: 請解鎖登入鑰匙圈後再試一次。若輔助程式驗證失敗，請先將 govault-keychain 移出 GoVault 的 keychain-broker 資料夾。
+keychainIncomplete: 部分鑰匙圈項目無法移轉或清除。GoVault 將在下次啟動時重試。

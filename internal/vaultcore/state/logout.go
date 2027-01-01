@@ -110,8 +110,7 @@ func (s *Service) cleanupLoggedOutAccount(accountID string, snapshot *store.Snap
 	}
 	if serverURL != "" {
 		if err := s.retireAccountEnrollment(&store.Snapshot{AccountID: accountID, ServerURL: serverURL}); err != nil {
-			s.persistMu.Unlock()
-			return err
+			errs = append(errs, fmt.Errorf("state: retire local unlock: %w", err))
 		}
 	}
 	defer s.persistMu.Unlock()
@@ -121,13 +120,18 @@ func (s *Service) cleanupLoggedOutAccount(accountID string, snapshot *store.Snap
 	if s.cfg.Secrets != nil && s.cfg.Secrets != secrets {
 		stores = append(stores, s.cfg.Secrets)
 	}
+	s.trustedServers.Delete(accountID)
+	keys := []string{refreshTokenKeyPrefix + accountID, accessTokenKeyPrefix + accountID, deviceKeyPrefix + accountID, userKeyPrefix + accountID, signInRecordPrefix + accountID}
+	if snapshot != nil && snapshot.Email != "" {
+		keys = append(keys, twoFactorRememberKey(serverURL, snapshot.Email))
+	}
 	for _, sec := range stores {
 		if sec == nil {
 			continue
 		}
-		for _, key := range []string{refreshTokenKeyPrefix + accountID, accessTokenKeyPrefix + accountID, deviceKeyPrefix + accountID, userKeyPrefix + accountID, signInRecordPrefix + accountID} {
+		for _, key := range keys {
 			if err := sec.Delete(key); err != nil {
-				errs = append(errs, fmt.Errorf("state: delete %s: %w", strings.TrimSuffix(key, accountID), err))
+				errs = append(errs, fmt.Errorf("state: delete %s: %w", strings.SplitN(key, ":", 2)[0], err))
 			}
 		}
 	}

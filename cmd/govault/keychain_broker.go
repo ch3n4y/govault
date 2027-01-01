@@ -14,6 +14,8 @@ import (
 // apart and migrated.
 const brokerSuffix = ".broker"
 
+var errBrokerUnavailable = errors.New("Keychain helper unavailable")
+
 // brokerRequest is one request to the helper: get, set or delete the item of
 // Service and Account, or ping. Value is the secret in base64.
 type brokerRequest struct {
@@ -35,7 +37,8 @@ type brokerResponse struct {
 // (cmd/keychainbroker).
 type keychainBroker struct {
 	// path is the helper on macOS.
-	path string
+	path      string
+	migration *migration
 	// request asks the helper; tests replace it.
 	request func(brokerRequest) (brokerResponse, error)
 }
@@ -88,14 +91,52 @@ type brokerKeyring struct{ broker *keychainBroker }
 func (k brokerKeyring) Name() string { return "macos-keychain-helper" }
 
 func (k brokerKeyring) Get(service, account string) ([]byte, error) {
-	return k.broker.get(service+brokerSuffix, account)
+	b := k.broker
+	if m := b.migration; m != nil {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		id := itemID(service, account)
+		if m.items[id] == deleting {
+			return nil, keyring.ErrNotFound
+		}
+		// A failed enumeration must not turn a still-present credential
+		// into a silent miss. Retry the transfer, never use a legacy value
+		// directly or supersede a newer destination.
+		if m.incomplete && m.items[id] == "" {
+			if err := b.migrateItem(service, account); err != nil && m.items[id] != owned {
+				return nil, err
+			}
+		}
+	}
+	return b.get(service+brokerSuffix, account)
 }
 
 func (k brokerKeyring) Set(service, account string, secret []byte) error {
-	return k.broker.set(service+brokerSuffix, account, secret)
+	b := k.broker
+	if m := b.migration; m != nil {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		id := itemID(service, account)
+		if m.items[id] == deleting {
+			// A new sign-in may supersede a failed legacy cleanup. Remove
+			// the old destination before making the slot readable again.
+			if err := b.delete(service+brokerSuffix, account); err != nil {
+				return err
+			}
+			if err := m.mark(id, owned); err != nil {
+				return err
+			}
+		}
+	}
+	return b.set(service+brokerSuffix, account, secret)
 }
 
 func (k brokerKeyring) Delete(service, account string) error {
+	if m := k.broker.migration; m != nil {
+		m.mu.Lock()
+		defer m.mu.Unlock()
+		return k.broker.removeBoth(service, account)
+	}
 	return k.broker.delete(service+brokerSuffix, account)
 }
 
@@ -108,7 +149,7 @@ type brokerSecrets struct {
 }
 
 func (s brokerSecrets) Get(account string) (string, bool, error) {
-	data, err := s.broker.get(s.service+brokerSuffix, account)
+	data, err := brokerKeyring{s.broker}.Get(s.service, account)
 	switch {
 	case errors.Is(err, keyring.ErrNotFound):
 		return "", false, nil
@@ -119,35 +160,9 @@ func (s brokerSecrets) Get(account string) (string, bool, error) {
 }
 
 func (s brokerSecrets) Set(account, value string) error {
-	return s.broker.set(s.service+brokerSuffix, account, []byte(value))
+	return brokerKeyring{s.broker}.Set(s.service, account, []byte(value))
 }
 
 func (s brokerSecrets) Delete(account string) error {
-	return s.broker.delete(s.service+brokerSuffix, account)
-}
-
-// migrateKeychainToBroker moves the items earlier builds left in the login
-// Keychain under services to the helper, which takes them under
-// service + brokerSuffix. Each item is read once — which asks for the login
-// Keychain's password one last time, where Always Allow grants this build
-// access to that item — then written through the helper and removed. An item
-// that cannot be read or written stays where it is and is tried again at the
-// next launch.
-func migrateKeychainToBroker(legacy keyring.Store, list func(service string) ([]string, error), broker *keychainBroker, services []string) {
-	for _, service := range services {
-		accounts, err := list(service)
-		if err != nil {
-			continue
-		}
-		for _, account := range accounts {
-			data, err := legacy.Get(service, account)
-			if err != nil {
-				continue
-			}
-			if err := broker.set(service+brokerSuffix, account, data); err != nil {
-				continue
-			}
-			_ = legacy.Delete(service, account)
-		}
-	}
+	return brokerKeyring{s.broker}.Delete(s.service, account)
 }

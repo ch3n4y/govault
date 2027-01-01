@@ -902,3 +902,6 @@ bulkMoveStopped: 移动未完成
 bulkMoveMaybePartial: "{reason} 部分项目可能已在文件夹中。"
 expiredCard: 卡片已过期
 weakPassword: 弱密码
+keychainPreparing: 正在准备安全存储…
+keychainRetry: 请解锁登录钥匙串后重试。如果助手校验失败，请先将 govault-keychain 移出 GoVault 的 keychain-broker 文件夹。
+keychainIncomplete: 部分钥匙串条目未能迁移或清除。GoVault 将在下次启动时重试。

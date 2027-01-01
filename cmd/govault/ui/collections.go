@@ -14,6 +14,7 @@ import (
 
 type DesktopVault interface {
 	state.VaultService
+	CachedTrustedServerURL(accountID string) string
 	CollectionDestination(orgID, id string) (state.Collection, error)
 	CheckCollectionSource(id string) error
 	SetCipherCollections(context.Context, string, []string) (*state.Cipher, error)

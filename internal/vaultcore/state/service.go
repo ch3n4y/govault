@@ -57,7 +57,8 @@ type TokenSource interface {
 }
 
 type Service struct {
-	cfg ServiceConfig
+	trustedServers sync.Map // account ID -> server, for desktop display only
+	cfg            ServiceConfig
 
 	mu             sync.RWMutex
 	status         LockStatus

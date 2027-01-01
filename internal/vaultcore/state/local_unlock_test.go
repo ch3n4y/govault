@@ -480,3 +480,26 @@ func TestLogoutRetriesRetirementAfterSnapshotRollback(t *testing.T) {
 	}
 	assertSnapshotRejectsPIN(t, cfg, enrolled, pin)
 }
+
+func TestLogoutRetirementFailureStillClearsCredentials(t *testing.T) {
+	ring := keyring.NewMemory()
+	cfg, svc, env := localUnlockFixture(t, ring)
+	id := cfg.AccountID
+	secrets := newMemSecretStore()
+	secrets.m = map[string]string{
+		refreshTokenKeyPrefix + id: "refresh", accessTokenKeyPrefix + id: "access",
+		userKeyPrefix + id: "biometric", deviceKeyPrefix + id: "device",
+		signInRecordPrefix + id: "signin", twoFactorRememberKey(env.server.URL, env.email): "remember",
+	}
+	ring.Fail = errors.New("cleanup denied")
+	if err := svc.Logout(context.Background(), secrets); !errors.Is(err, ring.Fail) || svc.Status() != StatusLocked {
+		t.Fatalf("incomplete cleanup did not keep logout retryable: %v", err)
+	}
+	if len(secrets.m) != 0 {
+		t.Fatalf("%d credentials left", len(secrets.m))
+	}
+	ring.Fail = nil
+	if err := svc.Logout(context.Background(), secrets); err != nil || svc.Status() != StatusLoggedOut {
+		t.Fatalf("retry: %v", err)
+	}
+}

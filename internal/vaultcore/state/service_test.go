@@ -990,10 +990,32 @@ func TestService_TwoFactorLoginAndRememberDevice(t *testing.T) {
 		t.Fatalf("status = %v after 2FA login", svc.Status())
 	}
 
+	svc.Lock()
+	if err := svc.Login(ctx, req); err != nil {
+		t.Fatalf("remembered device login: %v", err)
+	}
 	if err := svc.Logout(ctx, secrets); err != nil {
 		t.Fatal(err)
 	}
-	if err := svc.Login(ctx, req); err != nil {
-		t.Fatalf("remembered device login: %v", err)
+	if err := svc.Login(ctx, req); !errors.Is(err, api.ErrTwoFactorRequired) {
+		t.Fatalf("login after logout = %v, want a new two-factor challenge", err)
+	}
+}
+
+func TestTrustedServerDisplayCacheDoesNotReadOrAuthorize(t *testing.T) {
+	secrets := newMemSecretStore()
+	svc, err := NewService(ServiceConfig{Store: store.NewFileStore(t.TempDir()), Secrets: secrets})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.saveSignInRecord("a", "https://example.com"); err != nil {
+		t.Fatal(err)
+	}
+	if err := svc.LoadTrustedServer("a"); err != nil {
+		t.Fatal(err)
+	}
+	_ = secrets.Delete(signInRecordPrefix + "a")
+	if svc.CachedTrustedServerURL("a") != "https://example.com" || svc.TrustedServerURL("a") != "" {
+		t.Fatal("display cache and authorization must be independent")
 	}
 }

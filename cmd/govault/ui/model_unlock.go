@@ -284,21 +284,37 @@ func (m *AppModel) UnlockWithBiometric(cx *core.Scope) {
 		readKey()
 		return
 	}
-	if m.Hooks.BiometricHardwareBound != nil && m.Hooks.BiometricHardwareBound(accountID) {
-		readKey()
+	prompt := func() {
+		m.authenticate(cx, locales.BiometricUnlockReason(m.Scope), func(res core.BiometricResult) {
+			if res != core.BiometricSuccess {
+				msg := ""
+				if res != core.BiometricCancelled {
+					msg = locales.BiometricFailed(m.Scope)
+				}
+				m.unlockFailed(msg)
+				return
+			}
+			readKey()
+		})
+	}
+	if check := m.Hooks.BiometricHardwareBound; check != nil {
+		go func() {
+			bound := check(accountID)
+			postCurrent(func() {
+				if cx.Disposed() {
+					m.LockBusy.Set(false)
+					return
+				}
+				if bound {
+					readKey()
+				} else {
+					prompt()
+				}
+			})
+		}()
 		return
 	}
-	m.authenticate(cx, locales.BiometricUnlockReason(m.Scope), func(res core.BiometricResult) {
-		if res != core.BiometricSuccess {
-			msg := ""
-			if res != core.BiometricCancelled {
-				msg = locales.BiometricFailed(m.Scope)
-			}
-			m.unlockFailed(msg)
-			return
-		}
-		readKey()
-	})
+	prompt()
 }
 
 func (m *AppModel) ToggleBiometric(cx *core.Scope, enable bool) {

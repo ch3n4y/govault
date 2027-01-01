@@ -58,7 +58,7 @@ func (m *AppModel) serverLabels(group []AccountSnapshotMeta) map[string]string {
 	labels := make(map[string]string, len(group))
 	nonHTTPS := make(map[string]bool)
 	for _, a := range group {
-		trusted := m.Core.TrustedServerURL(a.AccountID)
+		trusted := m.Core.CachedTrustedServerURL(a.AccountID)
 		if trusted == "" && a.ServerURL == "" {
 			// The default US cloud is stored as an empty base URL.
 			labels[a.AccountID] = "https://bitwarden.com"
@@ -205,7 +205,7 @@ func (m *AppModel) switchToAccount(accountID string) {
 
 	m.UpdatePrefs(func(p UserPrefs) UserPrefs {
 		p.AccountID, p.Email, p.KDF = meta.AccountID, meta.Email, meta.KDF
-		p.ServerURL = strings.TrimRight(m.Core.TrustedServerURL(meta.AccountID), "/")
+		p.ServerURL = strings.TrimRight(m.Core.CachedTrustedServerURL(meta.AccountID), "/")
 		return p
 	})
 	m.LastSync.Set(meta.LastSyncAt)

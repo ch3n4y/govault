@@ -34,7 +34,7 @@ The identity lives outside the repository:
 | `~/Library/Keychains/govault-signing.keychain-db` | the keychain local builds sign from; password in `~/Library/Keychains/govault-signing.password` |
 | GitHub secrets `MACOS_SIGN_P12`, `MACOS_SIGN_PASSWORD` | base64 of `signer.p12` and its password, for the Release workflow |
 
-Back `~/.govault-signing` up. A build without the certificate is ad hoc signed again: the keychain helper refuses it as a parent, so GoVault falls back to the login Keychain and asks for its password after every update. Replacing the certificate means updating `requirement` in `cmd/keychainbroker/main.go` and rebuilding the helper — which also asks for the password one more time, since the old items name the old helper.
+Back `~/.govault-signing` up. Only ad hoc development builds use the login Keychain directly. A certificate-signed build requires a working helper, including on first launch. Follow the rotation steps below when changing the signing identity.
 
 `scripts/macos-signing.sh` imports the identity (`GOVAULT_SIGN_P12` and `GOVAULT_SIGN_P12_PASSWORD`; an existing keychain is unlocked from its password file, so on a Mac that already has it the script needs no variables). The Release workflow runs it, builds with `-sign "GoVault Code Signing"` and then checks that the built app's designated requirement names the certificate. Local release builds pass the identity too:
 
@@ -56,26 +56,18 @@ reproducibly, and `TestKeychainBrokerIsUnchanged` fails if the embedded binary
 stops having the recorded cdhash `e1f8ccc9fe5c983a6a701e85d9da0f24f4aadf7d`.
 A new GoVault build therefore keeps reading the items without a prompt.
 
-- On first launch the app writes the helper to
-  `~/Library/Application Support/com.ch3n4y.govault/keychain-broker/govault-keychain`
-  (never replaced once there: the existing one is the binary the items
-  trust) and checks that it answers (`ping`).
-- The helper serves only its parent process, and only when that parent meets
-  `identifier "com.ch3n4y.govault" and certificate leaf = H"25dd…"` (the
-  requirement in `cmd/keychainbroker/main.go`). Development builds are ad hoc
-  signed, fail that check, and fall back to the login Keychain directly.
-- Items the helper owns live under the service name with a `.broker` suffix
-  (`com.ch3n4y.govault.broker`, `GoVault Local Unlock.broker`). On launch,
-  `migrateKeychainToBroker` moves the items earlier builds left under the
-  plain service: each is read once (one last **Always Allow** prompt), written
-  through the helper and removed from the plain service.
-- `gv` (the CLI) and other apps keep their own Keychain items; the helper is
-  GoVault's alone.
+- The app stages the embedded helper in the destination directory, verifies its signature against `brokerCDHash` and installs it by atomic rename at
+  `~/Library/Application Support/com.ch3n4y.govault/keychain-broker/govault-keychain`.
+  It checks the installed bytes before each launch and the running process’s cdhash before sending a request. The helper accepts only a parent matching the certificate and identifier in `cmd/keychainbroker/main.go`. Startup requires a successful `ping`. Each request has a 30-second deadline.
+- Startup runs on a worker. A signed build that cannot start the helper shows **Try Again**. Close other GoVault instances and unlock the login Keychain. If verification failed, quit GoVault and move only `govault-keychain` out of the directory. Reopen the signed app to install its verified copy. Preserve `migration.json` and the Keychain items.
+- The helper owns `com.ch3n4y.govault.broker` and `GoVault Local Unlock.broker`. Existing destinations win. The journal records only hashed service/account pairs and migration or deletion status. A failed copy can be retried on demand or at next launch. A failed removal is retried without importing the old value. Logout, disabling biometrics and deleting a persistent local unlock record attempt both services. Only one signed instance can own the journal at a time.
+- `gv` and other apps keep their own items.
 
-Rebuilding the helper on purpose means one more round of prompts for everyone
-who already has items: bump `brokerCDHash`, commit the new binary, and note it
-in the changelog. There is no way around that: the old items name the old
-cdhash.
+#### Rotating the helper or signing certificate
+
+1. For a certificate change, update the signing identity and its GitHub secrets, the certificate hash checked by the workflow, and the parent requirement in `cmd/keychainbroker/main.go`.
+2. Add the outgoing `brokerCDHash` to `previousBrokerCDHashes` in `cmd/govault/keychain_broker_darwin.go`. Retain earlier supported hashes for users skipping releases. Run `scripts/build-keychain-broker.sh`, set `brokerCDHash` to its new output and commit the binary with the code. Keep the same service names and journal.
+3. Test a signed upgrade with the previous helper installed. Only a valid, explicitly listed old signature permits replacement. The new helper must pass verification and ping before migration. Check access to existing items, token rotation, local unlock and logout after restarting. Mention the possible new Keychain prompts in the changelog because existing access lists name the earlier helper.
 
 ### Updates key
 

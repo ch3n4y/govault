@@ -231,7 +231,7 @@ func (m *AppModel) ApplySnapshotMeta(meta *AccountSnapshotMeta) {
 	m.UpdatePrefs(func(p UserPrefs) UserPrefs {
 		// Another account's vault, as after a logout: its server comes from
 		// its trusted sign-in record, never from the editable snapshot.
-		if trusted := m.Core.TrustedServerURL(meta.AccountID); meta.AccountID != p.AccountID && (trusted != "" || p.AccountID != "") {
+		if trusted := m.Core.CachedTrustedServerURL(meta.AccountID); meta.AccountID != p.AccountID && (trusted != "" || p.AccountID != "") {
 			p.ServerURL = strings.TrimRight(trusted, "/")
 		}
 		p.AccountID = meta.AccountID

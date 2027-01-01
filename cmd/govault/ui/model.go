@@ -47,6 +47,7 @@ type PlatformHooks struct {
 	DiscoverSnapshot     func(preferredAccountID string) *AccountSnapshotMeta
 	// ListAccounts and SwitchAccount offer the accounts with a vault on
 	// this device; nil hides the account switcher.
+	InitialAccounts        []AccountSnapshotMeta
 	ListAccounts           func() []AccountSnapshotMeta
 	SwitchAccount          func(accountID string) (*AccountSnapshotMeta, error)
 	ClearSessionEnrollment func()
@@ -535,7 +536,11 @@ func NewAppModel(app *core.Scope, coreSvc DesktopVault, hooks PlatformHooks) *Ap
 		m.RefreshVaultData()
 	}
 
-	m.refreshAccounts()
+	if hooks.InitialAccounts != nil {
+		m.savedAccounts.Set(hooks.InitialAccounts)
+	} else {
+		m.refreshAccounts()
+	}
 	return m
 }
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.10.12 — 2027-01-01
+
+- **Safer macOS Keychain migration.** GoVault verifies the installed helper and the running process before handing it a request. Signed builds show a recovery screen if the helper is unavailable. This release keeps the same helper identity.
+- Restarting a partial migration preserves rotated tokens and local unlock attempts. GoVault retries cleanup without restoring deleted entries, including biometric keys and exhausted PIN records. Long account names now migrate in full.
+- **Logging out** clears credentials from both Keychain services and reports incomplete cleanup so you can retry. Logging out also clears the remembered two-step verification token. Locking the vault still remembers the device.
+- Secure storage opens in the background. The lock screen and account menus use cached server names, so reopening a menu no longer starts a helper per account.
+
 ## 0.10.11 — 2027-01-01
 
 - **Updates stop asking for the Mac login password.** macOS records a Keychain item's access list as the *cdhash* of the binary that created it, so every new GoVault build was a stranger to its own Keychain items — the code-signing certificate in 0.10.7 did not change that (the password was asked again after every update). GoVault now keeps its Keychain items through a small **keychain helper** (`cmd/keychainbroker`) whose binary never changes: the items' access lists name the helper's cdhash, and every GoVault release keeps reading them without a prompt. The helper serves only GoVault signed with GoVault's certificate.

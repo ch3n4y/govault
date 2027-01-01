@@ -3,17 +3,19 @@ package main
 import (
 	"context"
 	_ "embed"
+	"errors"
 	"path/filepath"
 	"runtime"
 
-	"github.com/ch3n4y/govault/cmd/govault/clitool"
-
 	"github.com/nsgo-dev/nsgo/core"
 	"github.com/nsgo-dev/nsgo/desktop"
+	"github.com/nsgo-dev/nsgo/ui"
 	"github.com/nsgo-dev/nsgo/updater"
 
+	"github.com/ch3n4y/govault/cmd/govault/clitool"
 	"github.com/ch3n4y/govault/cmd/govault/locales"
 	govaultui "github.com/ch3n4y/govault/cmd/govault/ui"
+	"github.com/ch3n4y/govault/internal/vaultcore/keyring"
 	"github.com/ch3n4y/govault/internal/vaultcore/state"
 	"github.com/ch3n4y/govault/internal/vaultcore/store"
 )
@@ -31,14 +33,24 @@ var trayTemplatePNG []byte
 //go:embed assets/TrayIcon.png
 var trayColorPNG []byte
 
+type credentialStores struct {
+	secrets store.SecretStore
+	ring    func() (keyring.Store, error)
+	warning error
+}
+
 type DesktopShell struct {
-	scope     *core.Scope
-	dataDir   string
-	clipboard *ClipboardAdapter
-	favicons  *govaultui.FaviconStore
-	sshAgent  *sshAgentHost
-	service   *state.Service
-	model     *govaultui.AppModel
+	ready        *core.Signal[bool]
+	startupError *core.Signal[string]
+	retry        func()
+	placement    *govaultui.WindowState
+	scope        *core.Scope
+	dataDir      string
+	clipboard    *ClipboardAdapter
+	favicons     *govaultui.FaviconStore
+	sshAgent     *sshAgentHost
+	service      *state.Service
+	model        *govaultui.AppModel
 
 	mainWin     *desktop.Window
 	windowScope *core.Scope
@@ -56,18 +68,7 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	}
 
 	dataDir := ensureDataDir(app)
-	ownSecrets, localUnlockStore := platformSecrets(app, dataDir)
-	keychain := NewBiometricSecretStore(ownSecrets, newHardwareKeychain())
-	var secrets store.SecretStore = keychain
-	var session *sessionKeys
-	if runtime.GOOS == "windows" {
-		session = &sessionKeys{credentials: keychain.fallback}
-		secrets = session
-		app.Cleanup(session.Clear)
-	}
 	clip := NewClipboardAdapter(app)
-	app.Effect(func() { keychain.SetPrompt(locales.For(app).KeychainPromptReason()) })
-
 	shell := &DesktopShell{
 		scope:     app,
 		dataDir:   dataDir,
@@ -81,7 +82,67 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 	tempPrefs := core.NewPersisted(app, govaultui.DefaultPrefsKey, govaultui.DefaultUserPrefs(), core.PersistOptions{Version: 1})
 	initialPrefs := govaultui.EnsureDeviceID(tempPrefs)
 
-	meta := DiscoverAccountSnapshot(dataDir, initialPrefs.AccountID)
+	if initialPrefs.Language != "" {
+		app.SetLocale(initialPrefs.Language)
+	}
+	shell.placement = initialPrefs.MainWindow
+	shell.ready = core.NewSignal(app, false)
+	shell.startupError = core.NewSignal(app, "")
+	own, ctx := app.Secrets(), app.Context()
+	shell.retry = func() {
+		shell.initialize(func() (func(), error) {
+			attempt, cancel := context.WithCancel(ctx)
+			stores, err := platformSecrets(attempt, own, dataDir)
+			if err != nil {
+				cancel()
+				return nil, err
+			}
+			complete, err := shell.prepare(initialPrefs, stores)
+			if err != nil {
+				cancel()
+				return nil, err
+			}
+			return func() { app.Cleanup(cancel); complete() }, nil
+		})
+	}
+	desktop.OnReopen(app, shell.OpenMainWindow)
+	if !desktop.LaunchedAtLogin(app) || !initialPrefs.ShowTrayIcon {
+		shell.OpenMainWindow()
+	}
+	shell.retry()
+	return shell
+}
+
+// The worker must finish installing and migrating before any vault action
+// or menu is available. A failed attempt leaves only Retry and Quit.
+func (s *DesktopShell) initialize(prepare func() (func(), error)) {
+	s.startupError.Set("")
+	go func() {
+		complete, err := prepare()
+		s.scope.Post(func() {
+			if err != nil {
+				s.startupError.Set(err.Error())
+				s.OpenMainWindow()
+				return
+			}
+			complete()
+			s.ready.Set(true)
+		})
+	}()
+}
+
+func (shell *DesktopShell) prepare(initialPrefs govaultui.UserPrefs, stores credentialStores) (func(), error) {
+	app, dataDir := shell.scope, shell.dataDir
+	ownSecrets, localUnlockStore := stores.secrets, stores.ring
+	keychain := NewBiometricSecretStore(ownSecrets, newHardwareKeychain())
+	var secrets store.SecretStore = keychain
+	var session *sessionKeys
+	if runtime.GOOS == "windows" {
+		session = &sessionKeys{credentials: keychain.fallback}
+		secrets = session
+	}
+	accounts := append([]govaultui.AccountSnapshotMeta{}, ListAccountSnapshots(dataDir)...)
+	meta := govaultui.PreferredSnapshot(accounts, initialPrefs.AccountID)
 	accountID := initialPrefs.AccountID
 	if meta != nil {
 		accountID = meta.AccountID
@@ -135,48 +196,66 @@ func NewDesktopShell(app *core.Scope, demoMode bool) *DesktopShell {
 		},
 	})
 	if err != nil {
-		panic(err)
+		return nil, err
 	}
-	shell.service = svc
-
-	hooks := shell.platformHooks(secrets)
-	hooks.LocalUnlock = svc
-	hooks.BiometricHardwareBound = keychain.HardwareBound
-	if session != nil {
-		session.hello = platformHelloStore(svc.TrustedServerURL)
-		if h := session.hello; h != nil {
-			hooks.EnrollHello = func(id string, attempt uint64, reason string) error {
-				return svc.EnrollUserKey(id, attempt, func(raw []byte, commit func(func() error) error) error { return h.enroll(id, raw, reason, commit) })
+	for _, a := range accounts {
+		if err := svc.LoadTrustedServer(a.AccountID); err != nil {
+			if errors.Is(err, errBrokerUnavailable) {
+				return nil, err
 			}
-			hooks.UnlockHello = h.unlock
-			hooks.HasPersistentHello = h.hasReceipt
+			stores.warning = errors.Join(stores.warning, err)
 		}
-		hooks.SessionKeyAvailable = session.Has
-		hooks.ClearSessionKey = session.Clear
 	}
-	hooks.ListAccounts = func() []govaultui.AccountSnapshotMeta { return ListAccountSnapshots(dataDir) }
-	hooks.SwitchAccount = svc.SwitchAccount
-	hooks.ClearSessionEnrollment = svc.ClearSessionEnrollment
-	hooks.SetAccountBiometric = svc.SetAccountBiometric
-	hooks.VerifyMasterPassword = func(accountID string, password []byte) error {
-		return VerifyMasterPasswordOffline(dataDir, accountID, password)
-	}
+	return func() {
+		app.Effect(func() { keychain.SetPrompt(locales.For(app).KeychainPromptReason()) })
+		if session != nil {
+			app.Cleanup(session.Clear)
+		}
+		shell.service = svc
 
-	shell.model = govaultui.NewAppModel(app, svc, hooks)
-	if meta != nil {
-		shell.model.ApplySnapshotMeta(meta)
-	}
-	if session != nil && session.hello != nil && accountID != "" && session.hello.hasReceipt(accountID) {
-		shell.model.UpdatePrefs(func(p govaultui.UserPrefs) govaultui.UserPrefs {
-			if p.AccountID == accountID {
-				p.PersistentHello = true
-				p.BiometricEnabled = true
+		hooks := shell.platformHooks(secrets)
+		hooks.LocalUnlock = svc
+		hooks.InitialAccounts = accounts
+		hooks.BiometricHardwareBound = keychain.HardwareBound
+		if session != nil {
+			session.hello = platformHelloStore(svc.TrustedServerURL)
+			if h := session.hello; h != nil {
+				hooks.EnrollHello = func(id string, attempt uint64, reason string) error {
+					return svc.EnrollUserKey(id, attempt, func(raw []byte, commit func(func() error) error) error { return h.enroll(id, raw, reason, commit) })
+				}
+				hooks.UnlockHello = h.unlock
+				hooks.HasPersistentHello = h.hasReceipt
 			}
-			return p
-		})
-	}
-	shell.finishSetup()
-	return shell
+			hooks.SessionKeyAvailable = session.Has
+			hooks.ClearSessionKey = session.Clear
+		}
+		hooks.ListAccounts = func() []govaultui.AccountSnapshotMeta { return ListAccountSnapshots(dataDir) }
+		hooks.SwitchAccount = svc.SwitchAccount
+		hooks.ClearSessionEnrollment = svc.ClearSessionEnrollment
+		hooks.SetAccountBiometric = svc.SetAccountBiometric
+		hooks.VerifyMasterPassword = func(accountID string, password []byte) error {
+			return VerifyMasterPasswordOffline(dataDir, accountID, password)
+		}
+
+		shell.model = govaultui.NewAppModel(app, svc, hooks)
+		if meta != nil {
+			shell.model.ApplySnapshotMeta(meta)
+		}
+		if session != nil && session.hello != nil && accountID != "" && session.hello.hasReceipt(accountID) {
+			shell.model.UpdatePrefs(func(p govaultui.UserPrefs) govaultui.UserPrefs {
+				if p.AccountID == accountID {
+					p.PersistentHello = true
+					p.BiometricEnabled = true
+				}
+				return p
+			})
+		}
+		shell.finishSetup()
+		if stores.warning != nil {
+			shell.OpenMainWindow()
+			app.Post(func() { shell.model.ShowToast(ui.ToastError, locales.KeychainIncomplete(app), stores.warning.Error()) })
+		}
+	}, nil
 }
 
 func (s *DesktopShell) platformHooks(secrets store.SecretStore) govaultui.PlatformHooks {
@@ -226,7 +305,9 @@ func (s *DesktopShell) finishSetup() {
 	shell.SetTrayVisible(p.ShowTrayIcon)
 	shell.model.BindGlobalShortcut(app, shell.toggleMainWindow)
 
-	desktop.OnReopen(app, shell.OpenMainWindow)
+	if shell.ready == nil {
+		desktop.OnReopen(app, shell.OpenMainWindow)
+	}
 
 	app.Effect(func() {
 		if app.Env().Lifecycle() != core.LifecycleActive {
@@ -255,7 +336,7 @@ func (s *DesktopShell) finishSetup() {
 		shell.removeTray()
 	})
 
-	if !desktop.LaunchedAtLogin(app) || !p.ShowTrayIcon {
+	if shell.ready == nil && (!desktop.LaunchedAtLogin(app) || !p.ShowTrayIcon) {
 		shell.OpenMainWindow()
 	}
 }
@@ -320,6 +401,9 @@ func (s *DesktopShell) toggleMainWindow() {
 
 // LaunchServices can promote a running accessory app when reopening its bundle.
 func (s *DesktopShell) restoreHiddenDock() {
+	if s.model == nil {
+		return
+	}
 	p := s.model.Prefs.Get()
 	if p.HideDockIcon && p.ShowTrayIcon && s.model.Hooks.SetDockVisible != nil {
 		s.model.Hooks.SetDockVisible(false)
@@ -333,8 +417,16 @@ func (s *DesktopShell) OpenMainWindow() {
 		return
 	}
 
-	frame, width, height, maximize := govaultui.MainWindowPlacement(s.model.Prefs.Get().MainWindow)
-	track := govaultui.NewWindowTracker(s.model.SaveMainWindow, s.scope.Post)
+	placement := s.placement
+	if s.model != nil {
+		placement = s.model.Prefs.Get().MainWindow
+	}
+	frame, width, height, maximize := govaultui.MainWindowPlacement(placement)
+	track := govaultui.NewWindowTracker(func(st govaultui.WindowState) {
+		if s.model != nil {
+			s.model.SaveMainWindow(st)
+		}
+	}, s.scope.Post)
 	s.winTrack = track
 	s.mainWin = desktop.OpenWindow(s.scope, desktop.WindowOptions{
 		Title:  "GoVault",
@@ -364,6 +456,9 @@ func (s *DesktopShell) OpenMainWindow() {
 			})
 		}
 		cx.Effect(func() {
+			if s.ready != nil && !s.ready.Get() {
+				return
+			}
 			vis := win.Visible() && !desktop.Minimized(cx)
 			s.model.SetMainWindowVisible(vis)
 		})
@@ -373,6 +468,10 @@ func (s *DesktopShell) OpenMainWindow() {
 			}
 		})
 		win.OnClosing(cx, func(ev *desktop.WindowClosing) {
+			if s.model == nil {
+				s.scope.Quit()
+				return
+			}
 			if s.model.EditMode.Get() && s.model.EditDirty.Get() {
 				ev.Cancel()
 				s.model.GuardDirty(cx, func() {
@@ -382,10 +481,20 @@ func (s *DesktopShell) OpenMainWindow() {
 		})
 		cx.Cleanup(func() {
 			track.Flush()
-			s.model.SetMainWindowVisible(false)
+			if s.model != nil {
+				s.model.SetMainWindowVisible(false)
+			}
 			s.restoreHiddenDock()
 		})
-		return govaultui.MainWindowView(cx, s.model)
+		if s.ready == nil {
+			return govaultui.MainWindowView(cx, s.model)
+		}
+		return core.Dynamic(func(cx *core.Scope) core.Node {
+			if s.ready.Get() {
+				return core.Func(func(cx *core.Scope) core.Node { return govaultui.MainWindowView(cx, s.model) })
+			}
+			return s.startupView(cx)
+		})
 	})
 	desktop.SetMainWindow(s.scope, s.mainWin)
 }
@@ -472,4 +581,17 @@ func (u desktopUpdates) Install(done func(error)) { updater.Install(u.scope, don
 func (u desktopUpdates) Status() govaultui.UpdateStatus {
 	s := core.UpdaterStatus(u.scope)
 	return govaultui.UpdateStatus{Phase: s.Phase, Loaded: s.Loaded, Total: s.Total, LastCheck: s.LastCheck, CheckInterval: s.CheckInterval}
+}
+
+func (s *DesktopShell) startupView(cx *core.Scope) core.Node {
+	body := []core.Node{core.Text{Content: locales.KeychainPreparing(cx)}}
+	if message := s.startupError.Get(); message != "" {
+		body = []core.Node{
+			core.Text{Content: locales.KeychainUnavailable(cx), Class: "font-semibold"},
+			core.Text{Content: message, Class: "text-center"},
+			core.Text{Content: locales.KeychainRetry(cx), Class: "text-center"},
+			ui.Button{TestID: "keychain-retry", Text: locales.UpdateButtonRetry(cx), OnPress: s.retry},
+		}
+	}
+	return core.View{TestID: "keychain-startup", Class: "flex-1 items-center justify-center gap-3 px-12", Children: body}
 }

@@ -127,11 +127,11 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) error {
 	s.secretMu.Lock()
 	if s.attemptGen() == gen {
 		_ = s.saveAccessToken(accountID, snap.ServerURL, tok.AccessToken, accessExpiry(tok))
+		if s.cfg.Secrets != nil && tok.TwoFactorToken != "" {
+			_ = s.cfg.Secrets.Set(rememberKey, tok.TwoFactorToken)
+		}
 	}
 	s.secretMu.Unlock()
-	if s.cfg.Secrets != nil && tok.TwoFactorToken != "" {
-		_ = s.cfg.Secrets.Set(rememberKey, tok.TwoFactorToken)
-	}
 
 	s.mu.Lock()
 	if s.sessionGen != gen {
@@ -145,6 +145,9 @@ func (s *Service) Login(ctx context.Context, req LoginRequest) error {
 		s.userKey.Zero()
 	}
 	s.accountID = accountID
+	if s.cfg.Secrets != nil && tok.RefreshToken != "" {
+		s.trustedServers.Store(accountID, snap.ServerURL)
+	}
 	s.snapshot = snap
 	s.apiClient = client
 	s.accessToken = tok.AccessToken
@@ -405,6 +408,9 @@ func (s *Service) commitSSODurable(gen uint64, client *api.Client, accountID, se
 	}
 	s.clearDataLocked()
 	s.accountID = accountID
+	if s.cfg.Secrets != nil && tok.RefreshToken != "" {
+		s.trustedServers.Store(accountID, snap.ServerURL)
+	}
 	s.snapshot = snap
 	s.apiClient = client
 	// The sign-in's token outlives the locked status: unlocking is what
@@ -547,6 +553,24 @@ func (s *Service) Account() Account {
 		return Account{}
 	}
 	return Account{ID: snap.AccountID, Email: snap.Email}
+}
+
+// LoadTrustedServer primes the UI cache on a startup worker, before the
+// service is published. Only committed sign-ins update it afterwards.
+func (s *Service) LoadTrustedServer(id string) error {
+	url, err := s.signInServer(id)
+	if err == nil {
+		s.trustedServers.Store(id, url)
+	}
+	return err
+}
+
+// CachedTrustedServerURL never performs I/O. Authorization and token
+// binding still consult the current sign-in record through TrustedServerURL.
+func (s *Service) CachedTrustedServerURL(id string) string {
+	value, _ := s.trustedServers.Load(id)
+	url, _ := value.(string)
+	return url
 }
 
 // TrustedServerURL is the server accountID last signed in to, from the

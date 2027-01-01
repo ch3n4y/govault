@@ -1413,3 +1413,6 @@ expiredCard:
 weakPassword:
   message: Weak password
   description: A short warning under a login's password in the item details.
+keychainPreparing: Preparing secure storage…
+keychainRetry: Check that the login Keychain is unlocked and try again. If the helper fails verification, move govault-keychain out of GoVault’s keychain-broker folder before retrying.
+keychainIncomplete: Some Keychain items could not be moved or removed. GoVault will retry at next launch.

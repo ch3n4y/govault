@@ -540,7 +540,8 @@ func (m *mockVaultService) Account() state.Account {
 	return state.Account{ID: "acct-1", Email: "alice@example.com"}
 }
 
-func (m *mockVaultService) TrustedServerURL(string) string { return m.trustedServer }
+func (m *mockVaultService) CachedTrustedServerURL(string) string { return m.trustedServer }
+func (m *mockVaultService) TrustedServerURL(string) string       { return m.trustedServer }
 
 func (m *mockVaultService) AuthAttempt() uint64 {
 	m.mu.RLock()
