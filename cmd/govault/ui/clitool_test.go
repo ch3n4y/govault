@@ -71,14 +71,17 @@ func TestSettingsSharesSignInWithCLI(t *testing.T) {
 	app.Post(func() { model.Route.Set(RouteSettings) })
 	app.WaitFor("id:settings-cli-integration", 2*time.Second)
 	app.Press("id:settings-cli-integration")
-	if len(changes) != 1 || changes[0] {
-		t.Fatalf("changes = %v, want one false", changes)
-	}
-	if model.Prefs.Get().CLIIntegrationEnabled() {
-		t.Fatal("integration still on after switch off")
+	app.WaitUntil(2*time.Second, func() bool {
+		return len(changes) == 1 && !changes[0] && !model.Prefs.Get().CLIIntegrationEnabled()
+	})
+	if len(changes) != 1 || changes[0] || model.Prefs.Get().CLIIntegrationEnabled() {
+		t.Fatalf("after switch off: changes = %v, enabled = %v", changes, model.Prefs.Get().CLIIntegrationEnabled())
 	}
 	app.Press("id:settings-cli-integration")
-	if len(changes) != 2 || !changes[1] {
-		t.Fatalf("changes = %v, want true after second press", changes)
+	app.WaitUntil(2*time.Second, func() bool {
+		return len(changes) == 2 && changes[1] && model.Prefs.Get().CLIIntegrationEnabled()
+	})
+	if len(changes) != 2 || !changes[1] || !model.Prefs.Get().CLIIntegrationEnabled() {
+		t.Fatalf("after switch on: changes = %v, enabled = %v", changes, model.Prefs.Get().CLIIntegrationEnabled())
 	}
 }
