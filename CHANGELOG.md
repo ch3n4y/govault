@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.9 — 2027-01-01
+
+- No changes of its own: this release exists so a copy already on 0.10.8 can check for updates and see GoVault's own update dialog — the spinner while checking, the progress bar with bytes and percentage while downloading, and the restart into this version. Copies on 0.10.7 or earlier still take NSGo's alert for this one update.
+
 ## 0.10.8 — 2027-01-01
 
 - **Updates show their progress.** Checking, downloading and installing now appear in GoVault's own dialog: a spinner while GoVault checks and while the package installs, and a progress bar with the bytes and percentage while it downloads (`4.2 MB of 10.5 MB downloaded (42%)`). A new release offers its notes with **Update** and **Later**; a failed check, download or install says why and offers **Try Again**; a release this copy cannot install opens its release page. The dialog shows before sign-in too, and cannot be dismissed while downloading or installing.
