@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.6 — 2027-01-01
+
+- **V2 encryption support**: accounts whose user key is an XAES-256-GCM COSE key now sign in, sync, read and write. Type 7 (`COSE_Encrypt0`) fields decrypt and encrypt with content-format and key-ID checks, and the account's V2 key material — the ML-DSA-44 signing key pair, the signed public key and the signed security state — is verified at sync before anything decrypts; missing, substituted or downgraded state refuses the vault. Writes under a COSE key carry `encryptedByKeyId`, and Windows Hello envelopes gain a v4 form for the longer V2 key while v3 still opens. V1 accounts are unchanged.
+- Known limits: not yet checked against a real V2 account (needs a Vaultwarden 1.38+ or bitwarden.eu account); blob-encrypted items written by official clients at security version 2 are listed but stay unreadable, and ML-KEM organization items stay unreadable.
+
 ## 0.10.5 — 2027-01-01
 
 - **Focused builds**: GoVault now targets macOS (Apple silicon) and Windows (x64) only. Linux support (Secret Service keyring, AppStream metadata, install scripts) is removed, and the shipped catalogs are English, Simplified Chinese and Traditional Chinese; a system or saved language without a catalog falls back to English.
