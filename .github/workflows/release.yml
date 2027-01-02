@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   release:
-    runs-on: superci/os=macos
+    runs-on: macos-latest
     timeout-minutes: 45
     env:
       # Signs GoVault and its gv with the certificate in MACOS_SIGN_P12. The
