@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          # The self-hosted Mac keeps its own Go cache; no Actions cache round-trip.
+          cache: false
       - name: Import the macOS signing identity
         env:
           GOVAULT_SIGN_P12: ${{ secrets.MACOS_SIGN_P12 }}

@@ -17,4 +17,7 @@ jobs:
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod
+          # The self-hosted Mac keeps its own Go cache; uploading it through
+          # the proxy takes longer than the job. GitHub-hosted fork PRs still cache.
+          cache: ${{ github.event.pull_request.head.repo.fork && 'true' || 'false' }}
       - run: go test -count=1 ./...
